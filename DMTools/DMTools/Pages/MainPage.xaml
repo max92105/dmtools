@@ -39,23 +39,11 @@
     </Page.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="70"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
         <!-- Full-page background, fully visible -->
-        <Image Grid.RowSpan="2" Source="/Ressource/DNDBackground.png" Stretch="UniformToFill"/>
-
-        <!-- Header: translucent dark band + title -->
-        <Rectangle Grid.Row="0" Fill="#CC0A0000"/>
-        <TextBlock Grid.Row="0" Text="DM Tools"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontFamily="Georgia" FontSize="42" FontWeight="Bold"
-                   Foreground="#E69A28"/>
+        <Image Source="/Ressource/DNDBackground.png" Stretch="UniformToFill"/>
 
         <!-- Centered menu card (scrolls on very small screens) -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <Border HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,12"
                 Width="400" Background="#E6100800"
                 BorderBrush="#E69A28" BorderThickness="1">
