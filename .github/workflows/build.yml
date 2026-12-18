@@ -1,0 +1,19 @@
+# Builds the solution on a fresh Windows machine on every push / PR.
+# If this goes red, a fresh clone of the repo will not build either.
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore and build
+        working-directory: DMTools
+        run: msbuild DMTools.sln -restore -p:Configuration=Release -m -v:minimal
