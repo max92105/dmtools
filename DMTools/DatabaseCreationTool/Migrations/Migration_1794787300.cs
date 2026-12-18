@@ -11,19 +11,18 @@ using T = DatabaseCreationTool.FiveETools.FiveEToolsText;
 namespace DatabaseCreationTool.Migrations
 {
     /// <summary>
-    /// Imports the 5e.tools item data ("5etools - Items" folder): every item, the mundane base items and the
-    /// magic item groups, plus the Dungeon Master's Guide loot tables (Magic Item Tables A-I, gemstones, art objects).
+    /// Imports the 5e.tools item data ("5etools - Items" folder): every item the site lists (see
+    /// <see cref="FiveEToolsItemLoader"/>), plus the Dungeon Master's Guide loot tables (Magic Item Tables A-I,
+    /// gemstones, art objects).
     /// </summary>
     public class Migration_1794787300 : LiteDbMigration
     {
         public override long Version => 1794787300;
         public override string Description => "Import the 5e.tools items and the DMG loot tables";
 
-        private const string DataFolderName = "5etools - Items";
-
         public override void Up(LiteDatabase db)
         {
-            string folder = FindDataFolder();
+            string folder = FiveEToolsItemLoader.FindDataFolder();
             Console.WriteLine("  Data folder: " + folder);
 
             var itemsCol = db.GetCollection<Item>("items");
@@ -31,27 +30,16 @@ namespace DatabaseCreationTool.Migrations
             var entriesCol = db.GetCollection<LootTableEntry>("lootTableEntries");
 
             // ── Items ──
-            var itemsJson = JObject.Parse(File.ReadAllText(Path.Combine(folder, "items.json")));
-            var baseJson = File.Exists(Path.Combine(folder, "items-base.json"))
-                ? JObject.Parse(File.ReadAllText(Path.Combine(folder, "items-base.json"))) : new JObject();
-
-            var raw = new List<JObject>();
-            raw.AddRange(((itemsJson["item"] as JArray) ?? new JArray()).OfType<JObject>());
-            raw.AddRange(((baseJson["baseitem"] as JArray) ?? new JArray()).OfType<JObject>());
-            // Magic item groups ("Ioun Stone", "Figurine of Wondrous Power"...) are referenced by the DMG tables.
-            raw.AddRange(((itemsJson["itemGroup"] as JArray) ?? new JArray()).OfType<JObject>()
-                .Where(g => !string.Equals((string)g["rarity"], "None", StringComparison.OrdinalIgnoreCase)));
-
             var items = new List<Item>();
             if (itemsCol.Count() == 0)
             {
-                var resolver = new FiveEToolsCopyResolver(raw, null);
-                foreach (var entry in raw)
+                var warnings = new List<string>();
+                foreach (var entry in FiveEToolsItemLoader.Load(folder, warnings))
                 {
-                    try { items.Add(FiveEToolsItemMapper.Map(resolver.Resolve(entry))); }
+                    try { items.Add(FiveEToolsItemMapper.Map(entry)); }
                     catch (Exception ex) { Console.WriteLine($"  {entry["name"]} ({entry["source"]}) not imported: {ex.Message}"); }
                 }
-                foreach (string w in resolver.Warnings) Console.WriteLine("  " + w);
+                foreach (string w in warnings) Console.WriteLine("  " + w);
 
                 itemsCol.InsertBulk(items);
                 itemsCol.EnsureIndex(i => i.Name);
@@ -163,26 +151,6 @@ namespace DatabaseCreationTool.Migrations
                     });
                 }
             }
-        }
-
-        /// <summary>DMTOOLS_ITEMS_PATH, else "5etools - Items" next to the tool or in a parent folder, else asked.</summary>
-        private static string FindDataFolder()
-        {
-            string fromEnv = Environment.GetEnvironmentVariable("DMTOOLS_ITEMS_PATH");
-            if (!string.IsNullOrWhiteSpace(fromEnv) && Directory.Exists(fromEnv)) return fromEnv;
-
-            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
-            while (dir != null)
-            {
-                string candidate = Path.Combine(dir.FullName, DataFolderName);
-                if (Directory.Exists(candidate)) return candidate;
-                dir = dir.Parent;
-            }
-
-            Console.Write($"  Folder \"{DataFolderName}\" not found. Enter its full path: ");
-            string typed = (Console.ReadLine() ?? "").Trim('"', ' ');
-            if (Directory.Exists(typed)) return typed;
-            throw new DirectoryNotFoundException($"5e.tools items folder not found (\"{DataFolderName}\").");
         }
     }
 }

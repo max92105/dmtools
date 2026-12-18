@@ -7,7 +7,7 @@ using T = DatabaseCreationTool.FiveETools.FiveEToolsText;
 
 namespace DatabaseCreationTool.FiveETools
 {
-    /// <summary>Converts a resolved 5e.tools item (items.json / items-base.json) to a DM Tools <see cref="Item"/>.</summary>
+    /// <summary>Converts a resolved 5e.tools item (see <see cref="FiveEToolsItemLoader"/>) to a DM Tools <see cref="Item"/>.</summary>
     public static class FiveEToolsItemMapper
     {
         private static readonly Dictionary<string, string> Categories = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -15,10 +15,13 @@ namespace DatabaseCreationTool.FiveETools
             ["M"] = "Weapon", ["R"] = "Weapon", ["A"] = "Ammunition", ["AF"] = "Ammunition",
             ["LA"] = "Armor", ["MA"] = "Armor", ["HA"] = "Armor", ["S"] = "Shield",
             ["P"] = "Potion", ["RG"] = "Ring", ["RD"] = "Rod", ["SC"] = "Scroll", ["WD"] = "Wand",
-            ["$"] = "Treasure", ["G"] = "Adventuring Gear", ["AT"] = "Tools", ["T"] = "Tools", ["GS"] = "Tools",
-            ["INS"] = "Instrument", ["SCF"] = "Spellcasting Focus", ["TG"] = "Trade Good", ["FD"] = "Food & Drink",
+            ["$"] = "Treasure", ["$A"] = "Treasure", ["$C"] = "Treasure", ["$G"] = "Treasure",
+            ["G"] = "Adventuring Gear", ["AT"] = "Tools", ["T"] = "Tools", ["GS"] = "Tools",
+            ["INS"] = "Instrument", ["SCF"] = "Spellcasting Focus", ["TG"] = "Trade Good", ["TB"] = "Trade Good",
+            ["FD"] = "Food & Drink",
             ["TAH"] = "Mounts & Vehicles", ["MNT"] = "Mounts & Vehicles", ["VEH"] = "Mounts & Vehicles",
-            ["SHP"] = "Mounts & Vehicles", ["AIR"] = "Mounts & Vehicles", ["EXP"] = "Explosive", ["OTH"] = "Other",
+            ["SHP"] = "Mounts & Vehicles", ["AIR"] = "Mounts & Vehicles", ["SPC"] = "Mounts & Vehicles",
+            ["EXP"] = "Explosive", ["OTH"] = "Other",
         };
 
         private static readonly Dictionary<string, string> DamageTypes = new Dictionary<string, string>
@@ -72,14 +75,23 @@ namespace DatabaseCreationTool.FiveETools
 
             // Item groups ("Ioun Stone", "Figurine of Wondrous Power"...): list the members
             if (it["items"] is JArray members && members.Count > 0)
-                description.Add("Includes: " + string.Join(", ", members.Select(m => ((string)m).Split('|')[0])) + ".");
+                description.Add("Includes: " + string.Join(", ", members.Select(m => m is JObject mo ? (string)mo["name"] : ((string)m).Split('|')[0])) + ".");
+
+            // Generic magic variants ("+1 Weapon", "Antimagic Armor"...): list the base items they apply to
+            if (it["_baseItemNames"] is JArray baseNames && baseNames.Count > 0)
+                description.Add("Base items: " + string.Join(", ", baseNames.Select(n => (string)n)) + ".");
 
             item.Description = string.Join("\n", description);
             return item;
         }
 
+        /// <summary>Category of a resolved item: Weapon, Armor, Wondrous Item, Potion...</summary>
+        public static string CategoryOf(JObject it) => MapCategory(it);
+
         private static string MapCategory(JObject it)
         {
+            // Set by the loader on generic magic variants: the category shared by the items they apply to.
+            if (it["_category"] != null) return (string)it["_category"];
             if ((bool?)it["staff"] == true) return "Staff";
             string type = ((string)it["type"] ?? "").Split('|')[0];
             if (type.Length > 0 && Categories.TryGetValue(type, out string category)) return category;
@@ -116,7 +128,7 @@ namespace DatabaseCreationTool.FiveETools
                 parts.Add(T.StripTags((string)it["dmg1"]) + dmgType);
             }
 
-            foreach (var p in ((it["property"] as JArray) ?? new JArray()).Select(x => ((string)x).Split('|')[0]))
+            foreach (var p in ((it["property"] as JArray) ?? new JArray()).Select(x => FiveEToolsItemLoader.PropertyUid(x).Split('|')[0]))
             {
                 if (!WeaponProperties.TryGetValue(p, out string name)) continue;
                 if (p == "V" && it["dmg2"] != null) name += " (" + T.StripTags((string)it["dmg2"]) + ")";
