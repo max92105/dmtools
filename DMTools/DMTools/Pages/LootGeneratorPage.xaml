@@ -355,6 +355,9 @@
                                   IsChecked="True" Click="tbItemsMode_Click"/>
                     <ToggleButton x:Name="tbTablesMode" Content="LOOT TABLES" Style="{StaticResource ModeBtn}"
                                   Margin="-1,0,0,0" Click="tbTablesMode_Click"/>
+                    <ToggleButton x:Name="tbTreasureMode" Content="TREASURE" Style="{StaticResource ModeBtn}"
+                                  Margin="-1,0,0,0" Click="tbTreasureMode_Click"
+                                  ToolTip="DMG treasure by challenge rating, coins and spell scrolls"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -450,6 +453,70 @@
                             </StackPanel>
                         </Border>
                     </Grid>
+
+                    <!-- Treasure: DMG treasure, coins, spell scrolls -->
+                    <ScrollViewer x:Name="panelTreasure" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="14">
+                            <TextBlock Text="DMG TREASURE" Style="{StaticResource Lbl}" Margin="0,0,0,6"/>
+                            <WrapPanel Margin="0,0,0,10">
+                                <ToggleButton x:Name="tbIndividual" Content="Individual" Style="{StaticResource Chip}" IsChecked="True"
+                                              Click="TreasureKind_Click" ToolTip="Coins carried by each creature"/>
+                                <ToggleButton x:Name="tbHoard" Content="Hoard" Style="{StaticResource Chip}"
+                                              Click="TreasureKind_Click" ToolTip="Coins + gems, art objects and magic items"/>
+                            </WrapPanel>
+
+                            <TextBlock Text="CHALLENGE RATING" Style="{StaticResource Lbl}"/>
+                            <ComboBox x:Name="cmbTreasureCr" Style="{StaticResource DarkCombo}" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+
+                            <TextBlock x:Name="tbTreasureCountLabel" Text="CREATURES" Style="{StaticResource Lbl}"/>
+                            <TextBox x:Name="txtTreasureCount" Text="1" Style="{StaticResource DarkInput}" Margin="0,0,0,12"
+                                     ToolTip="One roll per creature (individual) or per hoard"/>
+
+                            <Button Content="⚄ Roll treasure" Style="{StaticResource AmberBtn}" HorizontalAlignment="Stretch"
+                                    Click="btnRollTreasure_Click"/>
+                            <TextBlock x:Name="tbTreasureMissing" Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       FontFamily="Georgia" FontSize="11" FontStyle="Italic" Foreground="#CCDD7766"
+                                       Text="No treasure tables yet — run the database tool (option 1) to import them."/>
+
+                            <Border Height="1" Background="#33E69A28" Margin="0,18,0,14"/>
+
+                            <TextBlock Text="COINS" Style="{StaticResource Lbl}"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="64"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="txtCoinDice" Grid.Column="0" Text="3d6*10" Style="{StaticResource DarkInput}"
+                                         KeyDown="txtCoinDice_KeyDown" ToolTip="A number or dice: 150, 2d6, 4d6*100"/>
+                                <ComboBox x:Name="cmbCoin" Grid.Column="2" Style="{StaticResource DarkCombo}"/>
+                            </Grid>
+                            <Button Content="⚄ Roll coins" Style="{StaticResource GhostBtn}" HorizontalAlignment="Stretch"
+                                    Click="btnRollCoins_Click"/>
+
+                            <Border Height="1" Background="#33E69A28" Margin="0,18,0,14"/>
+
+                            <TextBlock Text="SPELL SCROLL" Style="{StaticResource Lbl}"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="44"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="cmbScrollLevel" Grid.Column="0" Style="{StaticResource DarkCombo}"/>
+                                <TextBox x:Name="txtScrollCount" Grid.Column="2" Text="1" TextAlignment="Center"
+                                         Style="{StaticResource DarkInput}" ToolTip="How many scrolls"/>
+                            </Grid>
+                            <TextBlock Text="CLASS LIST" Style="{StaticResource Lbl}"/>
+                            <ComboBox x:Name="cmbScrollClass" Style="{StaticResource DarkCombo}" Margin="0,0,0,8"
+                                      ToolTip="Only spells of this class (e.g. a scroll your wizard can use)"/>
+                            <Button Content="⚄ Roll spell scroll" Style="{StaticResource GhostBtn}" HorizontalAlignment="Stretch"
+                                    Click="btnRollScroll_Click"/>
+                            <TextBlock x:Name="tbSpellsMissing" Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       FontFamily="Georgia" FontSize="11" FontStyle="Italic" Foreground="#CCDD7766"
+                                       Text="No spells yet — run the database tool (option 1) to import them."/>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
 
@@ -469,8 +536,8 @@
                                     ToolTip="Pick random items among the ones listed" Click="btnRollFromFilter_Click"/>
                             <TextBox x:Name="txtFilterRollCount" DockPanel.Dock="Right" Text="3" Width="44" TextAlignment="Center"
                                      Style="{StaticResource DarkInput}" Margin="0,0,6,0" ToolTip="How many items"/>
-                            <Button DockPanel.Dock="Right" Content="+ New Item" Style="{StaticResource GhostBtn}"
-                                    Margin="0,0,16,0" ToolTip="Create your own item" Click="btnNewItem_Click"/>
+                            <Button DockPanel.Dock="Right" Content="+ New Homebrew Item" Style="{StaticResource GhostBtn}"
+                                    Margin="0,0,16,0" ToolTip="Create your own item (source: Homebrew)" Click="btnNewItem_Click"/>
                         </DockPanel>
                     </Border>
                     <ListBox x:Name="lbItems" Grid.Row="1" Style="{StaticResource DarkList}"
@@ -578,8 +645,8 @@
                             <Grid Margin="0,0,8,0">
                                 <TextBox x:Name="txtNewEntry" Style="{StaticResource DarkInput}"
                                          KeyDown="txtNewEntry_KeyDown"
-                                         ToolTip="Add an entry that is not in the item list (e.g. '150 gp', 'Weapon +1')"/>
-                                <TextBlock Text="Add an entry by name — e.g. 150 gp, Weapon +1, Potion of Healing (or double-click an item in ITEMS)"
+                                         ToolTip="Coins such as '3d6*10 gp' are rolled; 'Spell Scroll (2nd Level)' gets a random spell"/>
+                                <TextBlock Text="Add an entry by name — e.g. 3d6*10 gp, Spell Scroll (2nd Level), Weapon +1 (or double-click an item in ITEMS)"
                                            IsHitTestVisible="False" Margin="9,0,0,0" VerticalAlignment="Center"
                                            FontFamily="Georgia" FontSize="11" FontStyle="Italic" Foreground="#55E6D3B8"
                                            TextTrimming="CharacterEllipsis">
@@ -597,6 +664,29 @@
                             </Grid>
                         </DockPanel>
                     </Border>
+                </Grid>
+
+                <!-- Treasure roll log -->
+                <Grid x:Name="panelTreasureLog" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="#F50A0000" BorderBrush="#33E69A28" BorderThickness="0,0,0,1" Padding="16,10">
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource GhostBtn}" FontSize="10" Padding="8,3"
+                                    VerticalAlignment="Center" Click="btnClearLog_Click"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Roll log" FontFamily="Georgia" FontSize="15" FontStyle="Italic" Foreground="#FFE69A28"/>
+                                <TextBlock Text="Every die rolled, so you can check or narrate the result. The loot itself goes to ROLLED LOOT."
+                                           FontFamily="Georgia" FontSize="10" FontStyle="Italic" Foreground="#77E6D3B8"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBox x:Name="txtTreasureLog" Grid.Row="1" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                             Padding="16,10" FontFamily="Consolas" FontSize="12" Foreground="#E6DCCB" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" SelectionBrush="#66E69A28"/>
                 </Grid>
             </Grid>
 
@@ -625,9 +715,12 @@
                                     <TextBlock x:Name="tbDetailRarity" Style="{StaticResource RarityText}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="tbDetailMeta" FontFamily="Georgia" FontSize="11" Foreground="#99E6D3B8"
                                                Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <StackPanel x:Name="pnlItemButtons" Orientation="Horizontal" Margin="0,8,0,0">
                                         <Button Content="✎ Edit" Style="{StaticResource GhostBtn}" FontSize="11" Padding="10,3"
                                                 Margin="0,0,6,0" Click="btnEditItem_Click"/>
+                                        <Button Content="⧉ Copy as homebrew" Style="{StaticResource GhostBtn}" FontSize="11" Padding="10,3"
+                                                Margin="0,0,6,0" Click="btnCopyItem_Click"
+                                                ToolTip="Start a new homebrew item from this one"/>
                                         <Button Content="Delete" Style="{StaticResource DangerBtn}" FontSize="11" Padding="10,3"
                                                 Click="btnDeleteItem_Click"/>
                                     </StackPanel>
@@ -680,7 +773,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{Binding QuantityText}" FontSize="13" FontWeight="Bold"
                                                    Foreground="#FFE69A28" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <StackPanel Grid.Column="1">
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#F5E6D3" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Rarity}" Style="{StaticResource RarityText}" FontSize="10"/>
                                         </StackPanel>

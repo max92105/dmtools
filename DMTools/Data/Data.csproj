@@ -126,6 +126,12 @@
     <Compile Include="Objects\Monster.cs" />
     <Compile Include="Objects\Item.cs" />
     <Compile Include="Objects\LootTable.cs" />
+    <Compile Include="Objects\Feat.cs" />
+    <Compile Include="Objects\CharacterClass.cs" />
+    <Compile Include="Objects\HouseRule.cs" />
+    <Compile Include="Objects\Race.cs" />
+    <Compile Include="Objects\Spell.cs" />
+    <Compile Include="Objects\TreasureTable.cs" />
     <Compile Include="Objects\MonsterJsonImport.cs" />
     <Compile Include="Objects\ObjectBase.cs" />
     <Compile Include="Objects\PlayerCharacter.cs" />

@@ -6,12 +6,32 @@ using System.Linq;
 
 namespace Controllers.Controllers
 {
-    /// <summary>Item library and loot tables (collections "items", "lootTables", "lootTableEntries").</summary>
+    /// <summary>
+    /// Item library and loot tables (collections "items", "lootTables", "lootTableEntries"),
+    /// plus the read-only data the treasure generator rolls on ("spells", "treasureTables").
+    /// </summary>
     public static class LootGeneratorDataController
     {
         private const string Items = "items";
         private const string Tables = "lootTables";
         private const string Entries = "lootTableEntries";
+        private const string Spells = "spells";
+        private const string TreasureTables = "treasureTables";
+
+        // ── Spells / DMG treasure tables ─────────────────────────────────────
+
+        public static List<Spell> LoadSpells()
+        {
+            using (var db = DatabaseHelper.GetDatabase())
+                return db.GetCollection<Spell>(Spells).FindAll().OrderBy(s => s.Level).ThenBy(s => s.Name).ToList();
+        }
+
+        public static List<TreasureTable> LoadTreasureTables()
+        {
+            using (var db = DatabaseHelper.GetDatabase())
+                return db.GetCollection<TreasureTable>(TreasureTables).FindAll()
+                    .OrderBy(t => t.Kind).ThenBy(t => t.MinCr).ToList();
+        }
 
         // ── Items ────────────────────────────────────────────────────────────
 

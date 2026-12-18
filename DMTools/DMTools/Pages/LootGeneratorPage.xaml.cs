@@ -40,6 +40,10 @@ namespace DMTools.Pages
         private readonly DispatcherTimer _filterTimer;
         private bool _suppressFilter;
         private Item _detailsItem; // item shown in the details panel
+        private List<Spell> _spells = new List<Spell>();
+        private List<TreasureTable> _treasureTables = new List<TreasureTable>();
+
+        private const string AnyClass = "Any class";
 
         public LootGeneratorPage()
         {
@@ -61,6 +65,7 @@ namespace DMTools.Pages
                 BuildFilters();
                 ApplyFilter();
                 LoadTables();
+                LoadTreasureData();
             }
             catch (Exception ex)
             {
@@ -70,18 +75,24 @@ namespace DMTools.Pages
 
         // ── Mode ─────────────────────────────────────────────────────────────
 
-        private void tbItemsMode_Click(object sender, RoutedEventArgs e) => SetMode(tables: false);
-        private void tbTablesMode_Click(object sender, RoutedEventArgs e) => SetMode(tables: true);
+        private enum Mode { Items, Tables, Treasure }
 
-        private void SetMode(bool tables)
+        private void tbItemsMode_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Items);
+        private void tbTablesMode_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Tables);
+        private void tbTreasureMode_Click(object sender, RoutedEventArgs e) => SetMode(Mode.Treasure);
+
+        private void SetMode(Mode mode)
         {
-            tbItemsMode.IsChecked = !tables;
-            tbTablesMode.IsChecked = tables;
-            panelFilters.Visibility = tables ? Visibility.Collapsed : Visibility.Visible;
-            panelItems.Visibility = tables ? Visibility.Collapsed : Visibility.Visible;
-            panelTables.Visibility = tables ? Visibility.Visible : Visibility.Collapsed;
-            panelEntries.Visibility = tables ? Visibility.Visible : Visibility.Collapsed;
-            if (tables && lbTables.SelectedItem == null && _tables.Count > 0) lbTables.SelectedIndex = 0;
+            tbItemsMode.IsChecked = mode == Mode.Items;
+            tbTablesMode.IsChecked = mode == Mode.Tables;
+            tbTreasureMode.IsChecked = mode == Mode.Treasure;
+            panelFilters.Visibility = mode == Mode.Items ? Visibility.Visible : Visibility.Collapsed;
+            panelItems.Visibility = mode == Mode.Items ? Visibility.Visible : Visibility.Collapsed;
+            panelTables.Visibility = mode == Mode.Tables ? Visibility.Visible : Visibility.Collapsed;
+            panelEntries.Visibility = mode == Mode.Tables ? Visibility.Visible : Visibility.Collapsed;
+            panelTreasure.Visibility = mode == Mode.Treasure ? Visibility.Visible : Visibility.Collapsed;
+            panelTreasureLog.Visibility = mode == Mode.Treasure ? Visibility.Visible : Visibility.Collapsed;
+            if (mode == Mode.Tables && lbTables.SelectedItem == null && _tables.Count > 0) lbTables.SelectedIndex = 0;
         }
 
         // ── Filters ──────────────────────────────────────────────────────────
@@ -193,6 +204,7 @@ namespace DMTools.Pages
             pnlAddToTable.Visibility = item != null && allowAddToTable ? Visibility.Visible : Visibility.Collapsed;
             if (item == null) return;
 
+            pnlItemButtons.Visibility = Visibility.Visible;
             pnlDetails.DataContext = null; // re-evaluate the rarity colour even for the same (edited) item
             pnlDetails.DataContext = item;
             tbDetailName.Text = item.Name;
@@ -216,6 +228,33 @@ namespace DMTools.Pages
             tbDetailsEmpty.Text = name + " — not in the item list (no details).";
         }
 
+        /// <summary>The spell of a rolled spell scroll.</summary>
+        private void ShowSpell(Spell spell, Item scroll)
+        {
+            _detailsItem = null;
+            pnlDetails.Visibility = Visibility.Visible;
+            tbDetailsEmpty.Visibility = Visibility.Collapsed;
+            pnlAddToTable.Visibility = Visibility.Collapsed;
+            pnlItemButtons.Visibility = Visibility.Collapsed;
+
+            pnlDetails.DataContext = null;
+            tbDetailName.Text = spell.Name;
+            tbDetailRarity.Text = spell.GetLevelSchoolText();
+
+            var meta = new List<string> { scroll?.Name ?? TreasureGenerator.ScrollName(spell.Level), spell.Classes, spell.Source };
+            tbDetailMeta.Text = string.Join(" · ", meta.Where(m => !string.IsNullOrEmpty(m)));
+
+            tbDetailProperties.Text = string.Join("\n", new[]
+            {
+                "Casting time: " + spell.CastingTime,
+                "Range: " + spell.Range,
+                "Components: " + spell.Components,
+                "Duration: " + spell.Duration,
+            });
+            tbDetailProperties.Visibility = Visibility.Visible;
+            tbDetailDescription.Text = string.IsNullOrEmpty(spell.Description) ? "No description." : spell.Description;
+        }
+
         // ── Create / edit / delete items ─────────────────────────────────────
 
         private void btnNewItem_Click(object sender, RoutedEventArgs e) => EditItem(null);
@@ -225,11 +264,17 @@ namespace DMTools.Pages
             if (_detailsItem != null) EditItem(_detailsItem);
         }
 
-        private void EditItem(Item existing)
+        /// <summary>A new homebrew item that starts as a copy of the one shown.</summary>
+        private void btnCopyItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_detailsItem != null) EditItem(_detailsItem, asHomebrewCopy: true);
+        }
+
+        private void EditItem(Item existing, bool asHomebrewCopy = false)
         {
             try
             {
-                var window = new ItemEditWindow(existing, _allItems.Select(i => i.Category), _allItems.Select(i => i.Source))
+                var window = new ItemEditWindow(existing, _allItems.Select(i => i.Category), _allItems.Select(i => i.Source), asHomebrewCopy)
                 {
                     Owner = Window.GetWindow(this)
                 };
@@ -237,6 +282,8 @@ namespace DMTools.Pages
 
                 var saved = window.Result;
                 LootGeneratorDataController.SaveItem(saved);
+
+                if (asHomebrewCopy) existing = null; // the copy is a new item: the original stays as it was
 
                 Item shown;
                 if (existing == null)
@@ -494,23 +541,20 @@ namespace DMTools.Pages
             if (_filteredItems.Count == 0) return;
             int count = ParseCount(txtFilterRollCount);
             foreach (var item in LootRoller.PickDistinct(_filteredItems, count))
-                AddResult(item.Name, item, 1);
+                AddResult(new RolledLoot { Name = item.Name, Item = item, Quantity = 1 });
             UpdateResultsTotal();
         }
 
         private void btnRollTable_Click(object sender, RoutedEventArgs e)
         {
-            var entries = _entries.ToList();
+            var entries = _entries.Select(x => x.Entry).ToList();
             if (_currentTable == null || entries.Count == 0) return;
 
             int rolls = ParseCount(txtTableRollCount);
-            for (int i = 0; i < rolls; i++)
-            {
-                var picked = LootRoller.PickWeighted(entries, x => x.Weight);
-                if (picked == null) break;
-                int quantity = LootRoller.RollQuantity(picked.Quantity);
-                if (quantity > 0) AddResult(picked.Name, picked.Item, quantity);
-            }
+            var log = new List<string> { $"{rolls} roll{(rolls == 1 ? "" : "s")} on {_currentTable.Name}" };
+            var loot = CreateGenerator().RollEntries(entries, rolls, log);
+            AppendLog(log);
+            foreach (var r in loot) AddResult(r);
             UpdateResultsTotal();
         }
 
@@ -522,31 +566,161 @@ namespace DMTools.Pages
             return n;
         }
 
-        /// <summary>Adds to the rolled loot, merging identical results.</summary>
-        private void AddResult(string name, Item item, int quantity)
+        /// <summary>Adds to the rolled loot, merging identical results. Coins stay on top, pp first.</summary>
+        private void AddResult(RolledLoot loot)
         {
-            var existing = _results.FirstOrDefault(r => item != null ? r.Item?.Id == item.Id : r.Item == null && r.Name == name);
+            if (loot == null || loot.Quantity <= 0) return;
+
+            var existing = _results.FirstOrDefault(r => r.IsSameAs(loot));
             if (existing != null)
             {
-                existing.Quantity += quantity;
+                existing.Quantity += loot.Quantity;
                 return;
             }
-            _results.Add(new ResultView(name, item, quantity));
+
+            var view = new ResultView(loot);
+            if (loot.Coin == null)
+            {
+                _results.Add(view);
+                return;
+            }
+            int order = Array.IndexOf(TreasureGenerator.CoinOrder, loot.Coin);
+            int index = _results.Count(r => r.Coin != null && Array.IndexOf(TreasureGenerator.CoinOrder, r.Coin) < order);
+            _results.Insert(index, view);
         }
 
         private void UpdateResultsTotal()
         {
-            decimal total = _results.Where(r => r.Item?.ValueGp != null).Sum(r => r.Item.ValueGp.Value * r.Quantity);
-            int count = _results.Sum(r => r.Quantity);
-            tbResultsTotal.Text = count == 0 ? "" : $"{count} item{(count == 1 ? "" : "s")}" + (total > 0 ? $" · known value {FormatGp(total)}" : "");
+            decimal total = _results.Sum(r => r.TotalValueGp ?? 0);
+            decimal coins = _results.Where(r => r.Coin != null).Sum(r => r.TotalValueGp ?? 0);
+            int count = _results.Where(r => r.Coin == null).Sum(r => r.Quantity);
+
+            var parts = new List<string>();
+            if (count > 0) parts.Add($"{count} item{(count == 1 ? "" : "s")}");
+            if (coins > 0) parts.Add($"coins worth {FormatGp(coins)}");
+            if (total > coins) parts.Add($"known value {FormatGp(total)}");
+            tbResultsTotal.Text = string.Join(" · ", parts);
         }
 
         private void lbResults_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!(lbResults.SelectedItem is ResultView result)) return;
-            if (result.Item != null) ShowDetails(result.Item, allowAddToTable: false);
+            if (result.Spell != null) ShowSpell(result.Spell, result.Item);
+            else if (result.Item != null) ShowDetails(result.Item, allowAddToTable: false);
+            else if (result.Coin != null)
+            {
+                ShowDetails(null, false);
+                tbDetailsEmpty.Text = $"{result.QuantityText} ({result.Name}) — worth {FormatGp(result.TotalValueGp ?? 0)}.";
+            }
             else ShowNameOnly(result.Name);
         }
+
+        // ── Treasure: DMG tables, coins, spell scrolls ───────────────────────
+
+        private void LoadTreasureData()
+        {
+            _spells = LootGeneratorDataController.LoadSpells();
+            _treasureTables = LootGeneratorDataController.LoadTreasureTables();
+
+            cmbCoin.ItemsSource = new[] { "cp", "sp", "ep", "gp", "pp" };
+            cmbCoin.SelectedItem = "gp";
+
+            cmbScrollLevel.ItemsSource = Enumerable.Range(0, 10).Select(Spell.GetLevelText).ToList();
+            cmbScrollLevel.SelectedIndex = 1;
+
+            var classes = new List<string> { AnyClass };
+            classes.AddRange(CreateGenerator().SpellClasses());
+            cmbScrollClass.ItemsSource = classes;
+            cmbScrollClass.SelectedIndex = 0;
+
+            tbSpellsMissing.Visibility = _spells.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            tbTreasureMissing.Visibility = _treasureTables.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            RefreshTreasureTables();
+        }
+
+        private TreasureGenerator CreateGenerator()
+            => new TreasureGenerator(_itemsById, _spells, _tables, LootGeneratorDataController.LoadEntries);
+
+        private bool IsHoard => tbHoard.IsChecked == true;
+
+        private void TreasureKind_Click(object sender, RoutedEventArgs e)
+        {
+            bool hoard = sender == tbHoard;
+            tbHoard.IsChecked = hoard;
+            tbIndividual.IsChecked = !hoard;
+            tbTreasureCountLabel.Text = hoard ? "HOARDS" : "CREATURES";
+            RefreshTreasureTables();
+        }
+
+        /// <summary>Fills the challenge rating list for the chosen kind, keeping the same CR band.</summary>
+        private void RefreshTreasureTables()
+        {
+            int? minCr = (cmbTreasureCr.SelectedItem as TreasureTable)?.MinCr;
+            string kind = IsHoard ? TreasureTable.HoardKind : TreasureTable.IndividualKind;
+            var tables = _treasureTables.Where(t => t.Kind == kind).OrderBy(t => t.MinCr).ToList();
+            cmbTreasureCr.ItemsSource = tables;
+            cmbTreasureCr.SelectedItem = tables.FirstOrDefault(t => t.MinCr == minCr) ?? tables.FirstOrDefault();
+        }
+
+        private void btnRollTreasure_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(cmbTreasureCr.SelectedItem is TreasureTable table)) return;
+            int count = ParseCount(txtTreasureCount);
+            var log = new List<string>();
+            var loot = CreateGenerator().RollTreasure(table, count, log);
+            AppendLog(log);
+            foreach (var r in loot) AddResult(r);
+            UpdateResultsTotal();
+        }
+
+        private void txtCoinDice_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter) btnRollCoins_Click(sender, e);
+        }
+
+        private void btnRollCoins_Click(object sender, RoutedEventArgs e)
+        {
+            string dice = (txtCoinDice.Text ?? "").Trim();
+            if (!LootRoller.IsValidQuantity(dice))
+            {
+                MessageBox.Show("Enter a number or dice, e.g. 150, 2d6, 4d6*100.", "Coins", MessageBoxButton.OK, MessageBoxImage.Information);
+                txtCoinDice.Focus();
+                return;
+            }
+            var log = new List<string>();
+            AddResult(CreateGenerator().RollCoins(dice, cmbCoin.SelectedItem as string ?? "gp", log));
+            AppendLog(log);
+            UpdateResultsTotal();
+        }
+
+        private void btnRollScroll_Click(object sender, RoutedEventArgs e)
+        {
+            int level = Math.Max(0, cmbScrollLevel.SelectedIndex);
+            string cls = cmbScrollClass.SelectedItem as string;
+            if (cls == AnyClass) cls = null;
+            int count = ParseCount(txtScrollCount);
+
+            var generator = CreateGenerator();
+            var log = new List<string>();
+            for (int i = 0; i < count; i++)
+            {
+                var scroll = generator.SpellScroll(level, cls, log);
+                if (scroll.Spell != null) log.Add(scroll.Name);
+                AddResult(scroll);
+            }
+            AppendLog(log);
+            UpdateResultsTotal();
+        }
+
+        private void AppendLog(List<string> lines)
+        {
+            if (lines == null || lines.Count == 0) return;
+            string text = string.Join(Environment.NewLine, lines);
+            txtTreasureLog.Text = txtTreasureLog.Text.Length == 0 ? text : txtTreasureLog.Text + Environment.NewLine + Environment.NewLine + text;
+            txtTreasureLog.ScrollToEnd();
+        }
+
+        private void btnClearLog_Click(object sender, RoutedEventArgs e) => txtTreasureLog.Clear();
 
         private void btnClearResults_Click(object sender, RoutedEventArgs e)
         {
@@ -560,10 +734,15 @@ namespace DMTools.Pages
             var sb = new StringBuilder();
             foreach (var r in _results)
             {
+                if (r.Coin != null)
+                {
+                    sb.AppendLine(r.QuantityText);
+                    continue;
+                }
                 sb.Append(r.Quantity > 1 ? r.Quantity + " × " : "").Append(r.Name);
                 var extra = new List<string>();
                 if (r.Item != null && r.Item.IsMagic) extra.Add(r.Item.Rarity + (r.Item.RequiresAttunement ? ", attunement" : ""));
-                if (r.Item?.ValueGp != null) extra.Add(FormatGp(r.Item.ValueGp.Value * r.Quantity));
+                if (r.TotalValueGp != null) extra.Add(FormatGp(r.TotalValueGp.Value));
                 if (extra.Count > 0) sb.Append(" (").Append(string.Join(", ", extra)).Append(")");
                 sb.AppendLine();
             }
@@ -623,11 +802,31 @@ namespace DMTools.Pages
         {
             private int _quantity;
 
-            public ResultView(string name, Item item, int quantity) { Name = name; Item = item; _quantity = quantity; }
+            public ResultView(RolledLoot loot)
+            {
+                Name = loot.Name;
+                Item = loot.Item;
+                Spell = loot.Spell;
+                Coin = loot.Coin;
+                UnitValueGp = loot.UnitValueGp ?? loot.Item?.ValueGp;
+                _quantity = loot.Quantity;
+            }
 
             public string Name { get; }
             public Item Item { get; }
+            public Spell Spell { get; }
+            public string Coin { get; }
+            public decimal? UnitValueGp { get; }
             public string Rarity => Item != null && Item.IsMagic ? Item.Rarity : "";
+
+            /// <summary>Same coin, same spell on the same scroll, or same item / name and value.</summary>
+            public bool IsSameAs(RolledLoot loot)
+            {
+                if (Coin != null || loot.Coin != null) return Coin == loot.Coin;
+                if (Spell?.Id != loot.Spell?.Id) return false;
+                if (UnitValueGp != (loot.UnitValueGp ?? loot.Item?.ValueGp)) return false;
+                return Item != null || loot.Item != null ? Item?.Id == loot.Item?.Id && Name == loot.Name : Name == loot.Name;
+            }
 
             public int Quantity
             {
@@ -641,8 +840,12 @@ namespace DMTools.Pages
                 }
             }
 
-            public string QuantityText => _quantity + "×";
-            public string ValueText => Item?.ValueGp != null ? FormatGp(Item.ValueGp.Value * _quantity) : "";
+            public decimal? TotalValueGp => UnitValueGp * _quantity;
+
+            public string QuantityText => Coin != null ? _quantity.ToString("#,0", CultureInfo.InvariantCulture) + " " + Coin : _quantity + "×";
+
+            /// <summary>Gold pieces need no "= x gp".</summary>
+            public string ValueText => TotalValueGp != null && Coin != "gp" ? FormatGp(TotalValueGp.Value) : "";
         }
     }
 }

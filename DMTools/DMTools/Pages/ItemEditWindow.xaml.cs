@@ -19,10 +19,11 @@ namespace DMTools.Pages
         public Item Result { get; private set; }
 
         /// <param name="item">Item to edit, or null to create one.</param>
-        public ItemEditWindow(Item item, IEnumerable<string> categories, IEnumerable<string> sources)
+        /// <param name="asHomebrewCopy">Create a new homebrew item filled from <paramref name="item"/> (which is left unchanged).</param>
+        public ItemEditWindow(Item item, IEnumerable<string> categories, IEnumerable<string> sources, bool asHomebrewCopy = false)
         {
             InitializeComponent();
-            _original = item;
+            _original = asHomebrewCopy ? null : item;
 
             cboCategory.ItemsSource = categories.Where(c => !string.IsNullOrEmpty(c)).Distinct().OrderBy(c => c).ToList();
             cboSource.ItemsSource = sources.Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s).ToList();
@@ -54,6 +55,12 @@ namespace DMTools.Pages
                 txtAttunementNote.Text = item.AttunementNote;
                 txtProperties.Text = item.Properties;
                 txtDescription.Text = item.Description;
+
+                if (asHomebrewCopy)
+                {
+                    Title = tbHeader.Text = "New Homebrew Item (from " + item.Name + ")";
+                    cboSource.Text = "Homebrew";
+                }
             }
 
             Loaded += (s, e) => { txtName.Focus(); txtName.SelectAll(); };

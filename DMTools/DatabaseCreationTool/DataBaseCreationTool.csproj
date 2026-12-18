@@ -122,6 +122,12 @@
     <Compile Include="Migrations\Migration_1536196904.cs" />
     <Compile Include="Migrations\Migration_1794787200.cs" />
     <Compile Include="Migrations\Migration_1794787300.cs" />
+    <Compile Include="Migrations\Migration_1794787400.cs" />
+    <Compile Include="Migrations\Migration_1794787500.cs" />
+    <Compile Include="FiveETools\FiveEToolsClassMapper.cs" />
+    <Compile Include="FiveETools\FiveEToolsDataFolder.cs" />
+    <Compile Include="FiveETools\FiveEToolsFeatMapper.cs" />
+    <Compile Include="FiveETools\FiveEToolsSpellMapper.cs" />
     <Compile Include="FiveETools\FiveEToolsItemMapper.cs" />
     <Compile Include="FiveETools\FiveEToolsText.cs" />
     <Compile Include="FiveETools\FiveEToolsCopyResolver.cs" />

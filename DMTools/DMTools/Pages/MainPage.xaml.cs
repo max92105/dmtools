@@ -47,6 +47,26 @@ namespace DMTools.Pages
             NavigationService.Navigate(new LootGeneratorPage());
         }
 
+        private void btnRaces_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new RacesPage());
+        }
+
+        private void btnClasses_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new ClassesPage());
+        }
+
+        private void btnHouseRules_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new HouseRulesPage());
+        }
+
+        private void btnFeats_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new FeatsPage());
+        }
+
         private void btnConfiguration_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new ConfigurationPage());

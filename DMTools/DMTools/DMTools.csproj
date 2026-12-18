@@ -183,9 +183,39 @@
     <Compile Include="Helpers\StatBlockHelper.cs" />
     <Compile Include="Helpers\WindowScreenHelper.cs" />
     <Compile Include="Helpers\LootRoller.cs" />
+    <Compile Include="Helpers\TreasureGenerator.cs" />
+    <Compile Include="Helpers\ClassTableHelper.cs" />
+    <Compile Include="Helpers\RuleTextRenderer.cs" />
     <Compile Include="Helpers\DarkWindow.cs" />
     <Compile Include="Pages\LootGeneratorPage.xaml.cs">
       <DependentUpon>LootGeneratorPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ClassesPage.xaml.cs">
+      <DependentUpon>ClassesPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\ClassEditWindow.xaml.cs">
+      <DependentUpon>ClassEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\HouseRulesPage.xaml.cs">
+      <DependentUpon>HouseRulesPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\HouseRuleEditWindow.xaml.cs">
+      <DependentUpon>HouseRuleEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RacesPage.xaml.cs">
+      <DependentUpon>RacesPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RaceTraitEditWindow.xaml.cs">
+      <DependentUpon>RaceTraitEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RaceEditWindow.xaml.cs">
+      <DependentUpon>RaceEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\FeatsPage.xaml.cs">
+      <DependentUpon>FeatsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\FeatEditWindow.xaml.cs">
+      <DependentUpon>FeatEditWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\ItemEditWindow.xaml.cs">
       <DependentUpon>ItemEditWindow.xaml</DependentUpon>
@@ -247,6 +277,46 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\ItemEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\DarkStyles.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\ClassesPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\ClassEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\HouseRulesPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\HouseRuleEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\RacesPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\RaceTraitEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\RaceEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\FeatsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\FeatEditWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

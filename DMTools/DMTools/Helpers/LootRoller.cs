@@ -10,29 +10,42 @@ namespace DMTools.Helpers
     {
         private static readonly Random _random = new Random();
 
-        /// <summary>Rolls "3", "1d4", "2d6+1", "1d6 - 1"... Invalid or empty text counts as 1.</summary>
+        /// <summary>"3", "1d4", "2d6+1", "4d6*100", "2d6 × 10" (the multiplier is optional).</summary>
+        public const string DicePattern = @"(?:\d{1,9}|\d{0,3}d\d{1,4}(?:[+-]\d{1,6})?)(?:\s*[*x×]\s*\d{1,6})?";
+
+        // Bounded digit counts: no overflow when parsing.
+        private static readonly Regex DiceRegex = new Regex(@"^(?:(\d{1,9})|(\d{0,3})d(\d{1,4})([+-]\d{1,6})?)(?:[*x×](\d{1,6}))?$", RegexOptions.Compiled);
+
+        /// <summary>Rolls "3", "1d4", "2d6+1", "4d6*100"... Invalid or empty text counts as 1.</summary>
         public static int RollQuantity(string expression)
         {
-            string e = (expression ?? "").Replace(" ", "").ToLowerInvariant();
+            string e = Normalize(expression);
             if (e.Length == 0) return 1;
-            if (int.TryParse(e, out int fixedValue)) return Math.Max(0, fixedValue);
 
-            var m = Regex.Match(e, @"^(\d*)d(\d+)([+-]\d+)?$");
+            var m = DiceRegex.Match(e);
             if (!m.Success) return 1;
 
-            int count = m.Groups[1].Value.Length > 0 ? int.Parse(m.Groups[1].Value) : 1;
-            int faces = int.Parse(m.Groups[2].Value);
-            int total = m.Groups[3].Success ? int.Parse(m.Groups[3].Value) : 0;
-            for (int i = 0; i < count; i++) total += _random.Next(1, faces + 1);
-            return Math.Max(0, total);
+            long total;
+            if (m.Groups[1].Success) total = long.Parse(m.Groups[1].Value);
+            else
+            {
+                int count = m.Groups[2].Value.Length > 0 ? int.Parse(m.Groups[2].Value) : 1;
+                int faces = Math.Max(1, int.Parse(m.Groups[3].Value));
+                total = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 0;
+                for (int i = 0; i < Math.Min(count, 1000); i++) total += _random.Next(1, faces + 1);
+            }
+            if (m.Groups[5].Success) total *= long.Parse(m.Groups[5].Value);
+            return (int)Math.Max(0, Math.Min(int.MaxValue, total));
         }
 
-        /// <summary>True when the text is a valid quantity ("2", "1d4", "2d6+1").</summary>
+        /// <summary>True when the text is a valid quantity ("2", "1d4", "2d6+1", "3d6*10").</summary>
         public static bool IsValidQuantity(string expression)
         {
-            string e = (expression ?? "").Replace(" ", "");
-            return e.Length > 0 && (int.TryParse(e, out _) || Regex.IsMatch(e, @"^\d*d\d+([+-]\d+)?$", RegexOptions.IgnoreCase));
+            string e = Normalize(expression);
+            return e.Length > 0 && DiceRegex.IsMatch(e);
         }
+
+        private static string Normalize(string expression) => (expression ?? "").Replace(" ", "").ToLowerInvariant();
 
         /// <summary>Picks one element, each with a chance proportional to its weight.</summary>
         public static T PickWeighted<T>(IList<T> items, Func<T, int> weight)

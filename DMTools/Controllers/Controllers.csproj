@@ -107,6 +107,10 @@
     <Compile Include="Controllers\InitiativeManagerPageDataController.cs" />
     <Compile Include="Controllers\LegacyMigrationController.cs" />
     <Compile Include="Controllers\LootGeneratorDataController.cs" />
+    <Compile Include="Controllers\FeatsDataController.cs" />
+    <Compile Include="Controllers\ClassesDataController.cs" />
+    <Compile Include="Controllers\HouseRulesDataController.cs" />
+    <Compile Include="Controllers\RacesDataController.cs" />
     <Compile Include="Controllers\MonsterEditionPageDataController.cs" />
     <Compile Include="Controllers\MonsterManagerPageDataController.cs" />
     <Compile Include="Controllers\SkillWindowDataController.cs" />

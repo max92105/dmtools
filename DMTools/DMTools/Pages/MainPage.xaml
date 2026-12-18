@@ -75,6 +75,10 @@
                 <Button Name="btnPcManager"         Content="PC Manager"        Style="{StaticResource MenuButtonStyle}" Click="btnPcManager_Click"/>
                 <Button Name="btnEncounterBuilder"  Content="Encounter Builder" Style="{StaticResource MenuButtonStyle}" Click="btnEncounterBuilder_Click"/>
                 <Button Name="btnLootGenerator"     Content="Loot Generator"    Style="{StaticResource MenuButtonStyle}" Click="btnLootGenerator_Click"/>
+                <Button Name="btnRaces"             Content="Races"             Style="{StaticResource MenuButtonStyle}" Click="btnRaces_Click"/>
+                <Button Name="btnClasses"           Content="Classes"           Style="{StaticResource MenuButtonStyle}" Click="btnClasses_Click"/>
+                <Button Name="btnFeats"             Content="Feats"             Style="{StaticResource MenuButtonStyle}" Click="btnFeats_Click"/>
+                <Button Name="btnHouseRules"        Content="House Rules"       Style="{StaticResource MenuButtonStyle}" Click="btnHouseRules_Click"/>
                 <Button Name="btnConfiguration"     Content="Configuration"     Style="{StaticResource MenuButtonStyle}" Click="btnConfiguration_Click"/>
 
                 <!-- Footer -->

@@ -1,0 +1,66 @@
+<h:DarkWindow x:Class="DMTools.Pages.RaceTraitEditWindow" xmlns:h="clr-namespace:DMTools.Helpers"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Trait" Width="720" Height="480" MinWidth="520" MinHeight="360"
+        ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
+        Background="#F2080000">
+    <h:DarkWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DMTools;component/Themes/DarkStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </h:DarkWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#F50A0000" BorderBrush="#55E69A28" BorderThickness="0,0,0,1" Padding="20,12">
+            <TextBlock x:Name="tbHeader" Text="Trait" FontFamily="Georgia" FontSize="20" FontStyle="Italic" Foreground="#FFE69A28"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16,14,16,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="180"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="NAME" Style="{StaticResource Lbl}"/>
+                    <TextBox x:Name="txtName" Style="{StaticResource FormInput}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="COST (RP)" Style="{StaticResource Lbl}"/>
+                    <TextBox x:Name="txtCost" Style="{StaticResource FormInput}" TextAlignment="Center"
+                             ToolTip="Race Points. Negative for a drawback that gives points back (e.g. -2)"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="RACE" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="cboRace" Style="{StaticResource DarkCombo}" DisplayMemberPath="Value"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="1" Text="DESCRIPTION" Style="{StaticResource Lbl}"/>
+            <TextBox x:Name="txtDescription" Grid.Row="2" Style="{StaticResource FormText}"/>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#F50A0000" BorderBrush="#33E69A28" BorderThickness="0,1,0,0" Padding="14,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource GhostBtn}" Margin="0,0,8,0" Padding="14,7" Click="btnCancel_Click"/>
+                <Button Content="Save" Style="{StaticResource AmberBtn}" Padding="14,7" Click="btnSave_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</h:DarkWindow>
