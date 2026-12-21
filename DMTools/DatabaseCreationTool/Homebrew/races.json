@@ -1,0 +1,1672 @@
+[
+ {
+  "Name": null,
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Minor)",
+    "Cost": 3,
+    "Description": "Gain +1 in an ability score of your choice. You can select this trait a maximum of 3 times. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Major)",
+    "Cost": 4,
+    "Description": "Gain +2 in an ability score of your choice. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Linguist",
+    "Cost": 2,
+    "Description": "You speak an extra language of your choice"
+   },
+   {
+    "Name": "Darkvision",
+    "Cost": 3,
+    "Description": "Gain darkvision 60 ft."
+   },
+   {
+    "Name": "Damage Resistance (Minor)",
+    "Cost": 3,
+    "Description": "Gain a d4 of resistance to a damage type of your choice."
+   },
+   {
+    "Name": "Damage Resistance (Major)",
+    "Cost": 5,
+    "Description": "Gain a d8 of resistance to a damage type of your choice."
+   },
+   {
+    "Name": "Damage Vulnerability (Minor)",
+    "Cost": -2,
+    "Description": "Gain a d4 of vulnerability to a damage type of your choice and gain race points in exchange. Can be only selected once."
+   },
+   {
+    "Name": "Damage Vulnerability (Major)",
+    "Cost": -4,
+    "Description": "Gain a d8 of vulnerability to a damage type of your choice and gain race points in exchange. Can be only selected once."
+   },
+   {
+    "Name": "Weapon Training",
+    "Cost": 2,
+    "Description": "You gain + 2 damages with three weapons of your choice."
+   },
+   {
+    "Name": "Fey Ancestry",
+    "Cost": 3,
+    "Description": "Gain advantage on charm saving throw."
+   },
+   {
+    "Name": "Climber",
+    "Cost": 3,
+    "Description": "Gain a climbing speed equals to your walking speed."
+   },
+   {
+    "Name": "Swimmer",
+    "Cost": 3,
+    "Description": "Gain a swimming speed equals to your walking speed."
+   },
+   {
+    "Name": "Natural Weapon",
+    "Cost": 3,
+    "Description": "Choose between Claws, Bite or a Tail. You can make an attack with it that deals 1d8 + strength or Dexterity."
+   },
+   {
+    "Name": "Natural Armor",
+    "Cost": 4,
+    "Description": "You gain a natural defense. Your base AC is 13 + Dexterity. It doesn’t apply when you wear armor."
+   },
+   {
+    "Name": "Fast Movement",
+    "Cost": 2,
+    "Description": "Gain +5 to walking speed. Can be taken multiple times until you reach a maximum of a base of 40 ft."
+   },
+   {
+    "Name": "Step Through",
+    "Cost": 2,
+    "Description": "Moving through allies’ space doesn’t take extra movement."
+   },
+   {
+    "Name": "Quick Stand",
+    "Cost": 2,
+    "Description": "Standing from prone only costs 5 ft."
+   },
+   {
+    "Name": "Jumper",
+    "Cost": 2,
+    "Description": "Your jump distance is doubled."
+   },
+   {
+    "Name": "Fast Runner",
+    "Cost": 5,
+    "Description": "Once per turn you can use your bonus action to Dash."
+   },
+   {
+    "Name": "Sneak Adept",
+    "Cost": 3,
+    "Description": "Gain +1d6 damage when you have advantage on your attack."
+   },
+   {
+    "Name": "Silent Movement",
+    "Cost": 2,
+    "Description": "You have no disadvantage on stealth while moving full speed."
+   },
+   {
+    "Name": "Backstabber",
+    "Cost": 4,
+    "Description": "Gain +1d6 damage on your attack once per turn when flanking."
+   },
+   {
+    "Name": "Minor Cantrip",
+    "Cost": 3,
+    "Description": "You learn 1 cantrip from any spell list."
+   },
+   {
+    "Name": "Spell Initiate",
+    "Cost": 4,
+    "Description": "You learn 1 spell of 1st level that you can cast once every long rest."
+   },
+   {
+    "Name": "Elemental Attunement",
+    "Cost": 3,
+    "Description": "Choose an element and ignore resistance thrice a day."
+   },
+   {
+    "Name": "Concentration Focus",
+    "Cost": 3,
+    "Description": "You have a +1d4 bonus to maintain concentration."
+   },
+   {
+    "Name": "Ritual Adept",
+    "Cost": 3,
+    "Description": "You can cast all known ritual spells."
+   },
+   {
+    "Name": "Arcane Pulse",
+    "Cost": 4,
+    "Description": "Once per turn, when you deal spell damage you can  add 1 damage die. You can do this a number of times equals to your proficiency every long rest."
+   },
+   {
+    "Name": "Battle Mage",
+    "Cost": 5,
+    "Description": "Once per turn, when you cast a spell of 1st level or more, you can make a weapon attack as a bonus action."
+   },
+   {
+    "Name": "Combat Initiator",
+    "Cost": 2,
+    "Description": "You gain a + 2 bonus to initiative."
+   },
+   {
+    "Name": "Fast Crafter",
+    "Cost": 2,
+    "Description": "You craft twice as fast."
+   },
+   {
+    "Name": "Extra Language",
+    "Cost": 1,
+    "Description": "Gain an extra language of your choice."
+   },
+   {
+    "Name": "Amphibious",
+    "Cost": 3,
+    "Description": "You can breathe air and water."
+   },
+   {
+    "Name": "Powerful Build",
+    "Cost": 4,
+    "Description": "You count as one size larger for carry and lift."
+   },
+   {
+    "Name": "Trance",
+    "Cost": 3,
+    "Description": "You don’t need to sleep anymore. You need to meditate for 4 hours to have the benefits of a long rest."
+   },
+   {
+    "Name": "Healthy Body",
+    "Cost": 2,
+    "Description": "You have advantage against contracting disease."
+   },
+   {
+    "Name": "Condition Invulnerability",
+    "Cost": 2,
+    "Description": "You have advantage to resist a condition of your choice. (eg. Fear, Stun, Prone)"
+   },
+   {
+    "Name": "Second Wind (Minor)",
+    "Cost": 3,
+    "Description": "Heal 1d6 + level twice per long rest."
+   },
+   {
+    "Name": "Tremorsense",
+    "Cost": 5,
+    "Description": "You gain the ability to sense ground vibration 10 ft. around you."
+   },
+   {
+    "Name": "Blindsight",
+    "Cost": 5,
+    "Description": "You cannot be blinded within 10 ft. around you."
+   },
+   {
+    "Name": "Magic Sense",
+    "Cost": 5,
+    "Description": "You gain the ability to sense magic 10 ft around you, you gain no information about the school."
+   },
+   {
+    "Name": "Saving Throw Proficiency",
+    "Cost": 4,
+    "Description": "Gain proficiency in a Saving Throw of your choice."
+   },
+   {
+    "Name": "Skilled",
+    "Cost": 3,
+    "Description": "Gain Proficiency in one skill of your choice."
+   },
+   {
+    "Name": "Tool Proficiency",
+    "Cost": 1,
+    "Description": "Gain proficiency in a tool or a music instrument."
+   },
+   {
+    "Name": "Expert",
+    "Cost": 4,
+    "Description": "Choose a skill, a tool or an instrument you are proficient in and gain expertise."
+   },
+   {
+    "Name": "Social",
+    "Cost": 2,
+    "Description": "You gain advantage on one of these skills (Persuasion, Deception, Intimidation, Performance, Insight) Can only be taken once."
+   },
+   {
+    "Name": "Knowledge",
+    "Cost": 2,
+    "Description": "You gain advantage on one of these skills (Arcana, History, Nature, Religion, Medicine, Investigation) Can only be taken once."
+   },
+   {
+    "Name": "Keen Sense",
+    "Cost": 2,
+    "Description": "You gain advantage on one of these skills (Perception, Investigation, Insight, Survival) Can only be taken once."
+   }
+  ]
+ },
+ {
+  "Name": "Elf",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Dexterity)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Dexterity. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Intelligence)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Intelligence. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Elvish)",
+    "Cost": 1,
+    "Description": "You speak Elvish"
+   },
+   {
+    "Name": "Innate Language (Sylvan)",
+    "Cost": 1,
+    "Description": "You speak Sylvan"
+   },
+   {
+    "Name": "Trance",
+    "Cost": 1,
+    "Description": "You don’t need to sleep anymore. You need to meditate for 4 hours to have the benefits of a long rest."
+   },
+   {
+    "Name": "Meditation Mastery",
+    "Cost": 3,
+    "Description": "During trance, choose one: gain 1d10 Temporary Hit Point or advantage on next initiative roll."
+   },
+   {
+    "Name": "Fey Resistance",
+    "Cost": 2,
+    "Description": "Gain 1d4 resistance to psychic damage."
+   },
+   {
+    "Name": "Timeless Focus",
+    "Cost": 2,
+    "Description": "You cannot be magically aged."
+   },
+   {
+    "Name": "Fleet of Foot",
+    "Cost": 3,
+    "Description": "Add +5 ft. to your walking movement speed."
+   },
+   {
+    "Name": "Fluid Movement",
+    "Cost": 2,
+    "Description": "Once per turn, moving 5ft. through enemy reach does not provoke opportunity attacks."
+   },
+   {
+    "Name": "Elven Agility",
+    "Cost": 3,
+    "Description": "When you take the Dash action, difficult terrain doesn’t cost extra movement this turn."
+   },
+   {
+    "Name": "Woodland Step",
+    "Cost": 2,
+    "Description": "Completely ignore plant-based difficult terrain."
+   },
+   {
+    "Name": "Reflexes",
+    "Cost": 2,
+    "Description": "Gain +2 AC against opportunity attacks."
+   },
+   {
+    "Name": "Superior Darkvision",
+    "Cost": 2,
+    "Description": "Gain elven darkvision. You can see in the dark up to 120 ft."
+   },
+   {
+    "Name": "Perceptive",
+    "Cost": 1,
+    "Description": "Gain proficiency in Perception"
+   },
+   {
+    "Name": "Eladrin Grace",
+    "Cost": 2,
+    "Description": "Gain proficiency in Acrobatics or Performance."
+   },
+   {
+    "Name": "Forest Affinity",
+    "Cost": 3,
+    "Description": "Gain Proficiency in Survival or in Nature."
+   },
+   {
+    "Name": "Animal Friend",
+    "Cost": 2,
+    "Description": "Gain proficiency in Animal Handling and can cast Speak with Animal once long rest."
+   },
+   {
+    "Name": "Glamour Presence",
+    "Cost": 2,
+    "Description": "Gain advantage on Performance or Persuasion checks once per long rest."
+   },
+   {
+    "Name": "Wild Camouflage",
+    "Cost": 3,
+    "Description": "Advantage on Stealth checks outside of cities."
+   },
+   {
+    "Name": "Patient Mind",
+    "Cost": 3,
+    "Description": "Add 1d4 to one failed Intelligence, Wisdom, or Charisma save per long rest."
+   },
+   {
+    "Name": "Otherworldly Grace",
+    "Cost": 2,
+    "Description": "When you fail a Dexterity save, you can add 1d4 once per long rest."
+   },
+   {
+    "Name": "Spider Affinity",
+    "Cost": 2,
+    "Description": "Advantage on climbing checks."
+   },
+   {
+    "Name": "Poison Familiarity",
+    "Cost": 2,
+    "Description": "Advantage on saves against poison."
+   },
+   {
+    "Name": "Ancient Memory",
+    "Cost": 2,
+    "Description": "Gain advantage on one History or Arcana check per long rest."
+   },
+   {
+    "Name": "Elven Weapon Training",
+    "Cost": 2,
+    "Description": "Gain proficiency with Longsword, Shortsword, Shortbow, Longbow"
+   },
+   {
+    "Name": "Blade Dancer",
+    "Cost": 3,
+    "Description": "When wielding a finesse weapon, gain +2 AC while wearing light armor or no armor."
+   },
+   {
+    "Name": "Elven Precision",
+    "Cost": 4,
+    "Description": "Once per turn, when you have advantage, you also have advantage on attack die."
+   },
+   {
+    "Name": "Swift Archer",
+    "Cost": 3,
+    "Description": "Ignore disadvantage when making ranged attacks at long range once per turn."
+   },
+   {
+    "Name": "Deadeye",
+    "Cost": 4,
+    "Description": "Once per turn, add +1d6 damage to ranged weapon attacks beyond their short range."
+   },
+   {
+    "Name": "Twinblade Adept",
+    "Cost": 3,
+    "Description": "When dual wielding, add your ability modifier to off-hand damage."
+   },
+   {
+    "Name": "Fey Ancestry",
+    "Cost": 3,
+    "Description": "You gain advantage against charm saves and gain immunity to magical sleep."
+   },
+   {
+    "Name": "High Magic Affinity",
+    "Cost": 3,
+    "Description": "Learn 1 cantrip from the wizard spell list. Choose your spell casting ability between Intelligence, Wisdom or Charisma."
+   },
+   {
+    "Name": "Innate Arcana",
+    "Cost": 4,
+    "Description": "Once per long rest, cast Detect Magic or Identify."
+   },
+   {
+    "Name": "Fey Step Adept",
+    "Cost": 4,
+    "Description": "You can cast Misty Step 1 short rest."
+   },
+   {
+    "Name": "Arcane Flow",
+    "Cost": 4,
+    "Description": "When casting a spell, gain +5 ft movement this turn."
+   },
+   {
+    "Name": "Darkness Adept",
+    "Cost": 3,
+    "Description": "Cast Darkness once per long rest."
+   }
+  ]
+ },
+ {
+  "Name": "Dwarf",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Strength)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Strength. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Constitution)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Constitution. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Dwarven)",
+    "Cost": 1,
+    "Description": "You speak Dwarven."
+   },
+   {
+    "Name": "Darkvision",
+    "Cost": 1,
+    "Description": "Gain Dwarven darkvision. You can see in the dark up to 60 ft."
+   },
+   {
+    "Name": "Stonecunning",
+    "Cost": 2,
+    "Description": "You double proficiency on stonework History checks even if you are not proficient in History."
+   },
+   {
+    "Name": "Dwarven Combat Training",
+    "Cost": 2,
+    "Description": "Gain proficiency with Battleaxe, Handaxe, Throwing Hammer, Warhammer"
+   },
+   {
+    "Name": "Stone Skin",
+    "Cost": 4,
+    "Description": "You can apply your Constitution Modifier instead of Dexterity Modifier to your Armor Class."
+   },
+   {
+    "Name": "Expert Crafter",
+    "Cost": 2,
+    "Description": "Gain proficiency with the Tool of your choice or expertise if already proficient."
+   },
+   {
+    "Name": "Sturdy Build",
+    "Cost": 2,
+    "Description": "You count as one size larger for carrying capacity."
+   },
+   {
+    "Name": "Forge Endurance",
+    "Cost": 3,
+    "Description": "Gain 1 additional hit point each level."
+   },
+   {
+    "Name": "Dwarven Resilience",
+    "Cost": 3,
+    "Description": "You gain advantage against poison saving throws."
+   },
+   {
+    "Name": "Iron Constitution",
+    "Cost": 3,
+    "Description": "Gain 1d6 resistance to poison or necrotic damage."
+   },
+   {
+    "Name": "Unyielding",
+    "Cost": 4,
+    "Description": "Once per short rest, reduce damage taken by 1d12 + your Constitution modifier."
+   },
+   {
+    "Name": "Thick Bones",
+    "Cost": 4,
+    "Description": "Gain 1d4 resistance to Slashing, Piercing and Bludgeoning damage."
+   },
+   {
+    "Name": "Harden",
+    "Cost": 3,
+    "Description": "Once every long rest, change critical hit to a normal hit."
+   },
+   {
+    "Name": "Indomitable Body",
+    "Cost": 4,
+    "Description": "Once every short rest, when Bloodied, gain temporary Hit Points equal to 2 x (your Proficiency Bonus + your Constitution Modifier)."
+   },
+   {
+    "Name": "Hardy",
+    "Cost": 2,
+    "Description": "Gain advantage on saves against disease."
+   },
+   {
+    "Name": "Shield Bearer",
+    "Cost": 3,
+    "Description": "Gain +1 AC while wielding a shield."
+   },
+   {
+    "Name": "Small Target",
+    "Cost": 3,
+    "Description": "You gain +2 AC vs creatures larger than you."
+   },
+   {
+    "Name": "Defensive Stance",
+    "Cost": 4,
+    "Description": "If you don’t move on your turn, you can use your bonus action to gain 1d4 damage resistance until the start of your next turn."
+   },
+   {
+    "Name": "Brace",
+    "Cost": 3,
+    "Description": "When an enemy enters your reach, gain +1 damage die on next melee attack against this creature (once per round)."
+   },
+   {
+    "Name": "Rooted Defender",
+    "Cost": 2,
+    "Description": "You gain advantage against shove or forced movement effects."
+   },
+   {
+    "Name": "Runic Resistance",
+    "Cost": 4,
+    "Description": "Gain 1d4 resistance against an element of your choice. (Fire, Cold, Lightning, Acid, Thunder)"
+   },
+   {
+    "Name": "Arcane Disruption",
+    "Cost": 4,
+    "Description": "Once per long rest, impose disadvantage on a spell attack targeting you."
+   },
+   {
+    "Name": "Spell Hardened",
+    "Cost": 3,
+    "Description": "You gain advantage on saves vs magical effects that cause charm or fear."
+   },
+   {
+    "Name": "Magebreaker",
+    "Cost": 3,
+    "Description": "When an enemy creature casts a spell adjacent to you, your next attack deals +1d6 damage."
+   },
+   {
+    "Name": "Runic Stability",
+    "Cost": 2,
+    "Description": "You gain advantage vs magical forced movement or teleport displacement."
+   },
+   {
+    "Name": "Master Smith",
+    "Cost": 2,
+    "Description": "Crafting costs 25% less materials."
+   },
+   {
+    "Name": "Metallurgist",
+    "Cost": 2,
+    "Description": "You gain advantage on checks related to metals or alloys."
+   },
+   {
+    "Name": "Deep Delver",
+    "Cost": 2,
+    "Description": "You gain advantage on perception checks in caves or underground environments."
+   },
+   {
+    "Name": "Stone Sense",
+    "Cost": 4,
+    "Description": "Tremorsense 10 ft while touching ground or stone surface."
+   },
+   {
+    "Name": "Tunnel Fighter",
+    "Cost": 3,
+    "Description": "Gain +2 AC in narrow spaces or tunnels. The space needs to be 15 wide at a maximum."
+   },
+   {
+    "Name": "Tireless",
+    "Cost": 2,
+    "Description": "Gain advantage on saves vs exhaustion effects."
+   },
+   {
+    "Name": "Relentless",
+    "Cost": 4,
+    "Description": "Once per long rest, when reduced to 0 HP, remain at 1 HP instead."
+   },
+   {
+    "Name": "Slow Metabolism",
+    "Cost": 2,
+    "Description": "Requires half as much food and water."
+   },
+   {
+    "Name": "Powerful Frame",
+    "Cost": 2,
+    "Description": "You gain advantage on grapple checks."
+   },
+   {
+    "Name": "Stone Grip",
+    "Cost": 2,
+    "Description": "You gain advantage on checks to resist being disarmed."
+   },
+   {
+    "Name": "Heavy Swing",
+    "Cost": 5,
+    "Description": "When using a heavy weapon, add your strength a second time to the damage."
+   },
+   {
+    "Name": "Mountain Toughness",
+    "Cost": 2,
+    "Description": "No speed penalty for heavy armor"
+   },
+   {
+    "Name": "Dwarven Focus",
+    "Cost": 3,
+    "Description": "Ignore 1 level of exhaustion 1/LR"
+   }
+  ]
+ },
+ {
+  "Name": "Human",
+  "Traits": [
+   {
+    "Name": "Human Potential",
+    "Cost": 2,
+    "Description": "Gain +1 to two different ability scores. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Linguist",
+    "Cost": 1,
+    "Description": "You speak an extra language of your choice"
+   },
+   {
+    "Name": "Versatile",
+    "Cost": 5,
+    "Description": "Gain one additional feat (RP cost applies)"
+   },
+   {
+    "Name": "Improviser",
+    "Cost": 2,
+    "Description": "Once every long rest you gain proficiency in a skill for 10 minutes."
+   },
+   {
+    "Name": "Quick Study",
+    "Cost": 2,
+    "Description": "Once every long rest you gain advantage on a skill check you are not proficient for 10 minutes."
+   },
+   {
+    "Name": "Generalist",
+    "Cost": 3,
+    "Description": "Gain proficiency in two different skills, tools, or languages."
+   },
+   {
+    "Name": "Practical Knowledge",
+    "Cost": 4,
+    "Description": "You add +1 to all ability checks where you are not proficient."
+   },
+   {
+    "Name": "Combat Training",
+    "Cost": 3,
+    "Description": "Gain proficiency with 4 simple or martial weapons or shields."
+   },
+   {
+    "Name": "Grit",
+    "Cost": 3,
+    "Description": "Once every long rest, when you fail a saving throw, add +1d4 to the result."
+   },
+   {
+    "Name": "Determined",
+    "Cost": 2,
+    "Description": "Once every long rest gain advantage on one saving throw."
+   },
+   {
+    "Name": "Comeback",
+    "Cost": 3,
+    "Description": "When you are bloodied, gain +1 to attack rolls and damage rolls."
+   },
+   {
+    "Name": "Learned Mind",
+    "Cost": 2,
+    "Description": "Gain expertise in one skill you are proficient in."
+   },
+   {
+    "Name": "Quick Adaptation",
+    "Cost": 4,
+    "Description": "When you need to repeat saving throws, you gain a +1 bonus for each failed attempt."
+   },
+   {
+    "Name": "Opportunistic",
+    "Cost": 3,
+    "Description": "Once per turn, your attack deals +2 damage if you are flanking."
+   },
+   {
+    "Name": "Balanced Fighter",
+    "Cost": 4,
+    "Description": "When you cast a spell, gain +1 to your next weapon attack rolls made in the same turn. When you make a weapon attack gain + 1 to your next spell attack made in the same turn."
+   },
+   {
+    "Name": "Survival Instinct",
+    "Cost": 4,
+    "Description": "Gain 1d4 resistance to damage during the first round of combat if not surprised."
+   },
+   {
+    "Name": "Inspiring Presence",
+    "Cost": 4,
+    "Description": "Once every short rest grant ally 1d4 bonus on attack or save."
+   },
+   {
+    "Name": "Diplomat",
+    "Cost": 2,
+    "Description": "Gain advantage on Persuasion or Insight checks once per long rest."
+   },
+   {
+    "Name": "Team Player",
+    "Cost": 3,
+    "Description": "Once every short rest when using Help action, target two allies instead of one."
+   },
+   {
+    "Name": "Survivor",
+    "Cost": 2,
+    "Description": "Gain proficiency in Survival and advantage to find food and water."
+   },
+   {
+    "Name": "Urban Expert",
+    "Cost": 2,
+    "Description": "Gain advantage on checks related to cities and settlements."
+   },
+   {
+    "Name": "Traveler",
+    "Cost": 2,
+    "Description": "Gain advantage on navigation checks and avoid becoming lost."
+   },
+   {
+    "Name": "Enduring",
+    "Cost": 2,
+    "Description": "Gain advantage on saves vs environmental effects (heat, cold, altitude)."
+   }
+  ]
+ },
+ {
+  "Name": "Halfling",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Dexterity)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Dexterity. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Wisdom)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Wisdom. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Linguist",
+    "Cost": 1,
+    "Description": "You speak an extra language of your choice"
+   },
+   {
+    "Name": "Lucky",
+    "Cost": 3,
+    "Description": "Reroll 1s on d20s"
+   },
+   {
+    "Name": "Fortunate",
+    "Cost": 3,
+    "Description": "Once every long rest add 1d4 to a d20 roll after seeing the result."
+   },
+   {
+    "Name": "Uncanny Luck",
+    "Cost": 4,
+    "Description": "Once per short rest, force the attacker to reroll the attack against you."
+   },
+   {
+    "Name": "Narrow Escape",
+    "Cost": 3,
+    "Description": "Once every short rest, when hit by an attack, reduce damage by 1d8 + Dexterity Modifier."
+   },
+   {
+    "Name": "Lucky Footwork",
+    "Cost": 2,
+    "Description": "Once every short rest, when you fail a Dex save, add +1d4."
+   },
+   {
+    "Name": "Resilient Spirit",
+    "Cost": 3,
+    "Description": "Once every long rest, you can reroll a failed wisdom saving throw."
+   },
+   {
+    "Name": "Fate Touched",
+    "Cost": 4,
+    "Description": "Once per long rest, reroll any d20 roll you take the new result."
+   },
+   {
+    "Name": "Serendipity",
+    "Cost": 3,
+    "Description": "Once every long rest, when an ally within 15 ft. rolls a 1, they may reroll."
+   },
+   {
+    "Name": "Underfoot",
+    "Cost": 4,
+    "Description": "Moving through hostile creature space doesn’t provoke opportunity attacks if the creature is larger than you. Each 5 ft. cost you 10 ft. of movement."
+   },
+   {
+    "Name": "Quick Escape",
+    "Cost": 3,
+    "Description": "When you disengage, gain +10 ft. movement."
+   },
+   {
+    "Name": "Small and Swift",
+    "Cost": 2,
+    "Description": "You gain +5 ft speed of movement."
+   },
+   {
+    "Name": "Tumble",
+    "Cost": 2,
+    "Description": "Advantage on checks to avoid grappling."
+   },
+   {
+    "Name": "Slip Away",
+    "Cost": 3,
+    "Description": "When an enemy misses you in melee, you can take your reaction to move 10 ft."
+   },
+   {
+    "Name": "Small Target",
+    "Cost": 5,
+    "Description": "You gain +2 AC vs creatures larger than you."
+   },
+   {
+    "Name": "Crowd Blend",
+    "Cost": 2,
+    "Description": "You gain advantage on Stealth checks in populated environments."
+   },
+   {
+    "Name": "Hide Instinct",
+    "Cost": 3,
+    "Description": "Once per combat, hide as bonus action."
+   },
+   {
+    "Name": "Unnoticed",
+    "Cost": 3,
+    "Description": "Creatures have disadvantage on perception checks to hear you."
+   },
+   {
+    "Name": "Sneaky Opportunist",
+    "Cost": 3,
+    "Description": "You gain +1 damage die once per turn against creatures unaware of you."
+   },
+   {
+    "Name": "Evasive",
+    "Cost": 3,
+    "Description": "You gain +1d6 resistance against area effects."
+   },
+   {
+    "Name": "Duck and Cover",
+    "Cost": 2,
+    "Description": "You gain advantage on Dexterity saving throw against traps."
+   },
+   {
+    "Name": "Tenacious",
+    "Cost": 2,
+    "Description": "You gain advantage on death saving throws."
+   },
+   {
+    "Name": "Second Chance",
+    "Cost": 3,
+    "Description": "Once per long rest, force the enemy to reroll a critical hit against you."
+   },
+   {
+    "Name": "Quick Hands",
+    "Cost": 2,
+    "Description": "You can draw or stow items as free action once per turn."
+   },
+   {
+    "Name": "Precise Aim",
+    "Cost": 2,
+    "Description": "You can ignore half cover once per turn."
+   },
+   {
+    "Name": "Sling Specialist",
+    "Cost": 4,
+    "Description": "You gain +1 damage die once per turn with a sling or thrown weapon."
+   },
+   {
+    "Name": "Opportunistic Strike",
+    "Cost": 3,
+    "Description": "You gain +2 damages when attacking creatures engaged with an ally."
+   },
+   {
+    "Name": "Careful Striker",
+    "Cost": 5,
+    "Description": "Once per turn, reroll damage dies from finesse weapons."
+   },
+   {
+    "Name": "Disarming Smile",
+    "Cost": 2,
+    "Description": "You gain proficiency in Performance."
+   },
+   {
+    "Name": "Friendly Face",
+    "Cost": 2,
+    "Description": "You gain proficiency in Persuasion."
+   },
+   {
+    "Name": "Halfling Agility",
+    "Cost": 2,
+    "Description": "You gain proficiency in Acrobatics or Sleight of Hand"
+   },
+   {
+    "Name": "Unthreatening",
+    "Cost": 2,
+    "Description": "Once every short rest, give disadvantage to all creatures on Insight checks to detect lies."
+   },
+   {
+    "Name": "Brave",
+    "Cost": 2,
+    "Description": "You gain advantage on fear saves."
+   },
+   {
+    "Name": "Nimbleness",
+    "Cost": 2,
+    "Description": "You can move through larger creatures."
+   }
+  ]
+ },
+ {
+  "Name": "Dragonborn",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Strength)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Strength. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Charisma)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Charisma. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Draconic)",
+    "Cost": 1,
+    "Description": "You speak Draconic"
+   },
+   {
+    "Name": "Draconic Breath",
+    "Cost": 2,
+    "Description": "Every short rest you can use your breath weapon. When you take this trait you choose the element you choose. It deals 2d6 + proficiency, 4d6 + proficiency at level 5, 6d6 + proficiency at level 11 and 8d6 + proficiency at level 17. You also choose between a 15 ft. cone or a 30 ft. straight line. The creature needs to make a DC of 8 + Constitution Modifier + Proficiency Dexterity saving throw."
+   },
+   {
+    "Name": "Wings Fly",
+    "Cost": 4,
+    "Description": "You gain a 30 ft. fly speed."
+   },
+   {
+    "Name": "Empowered Breath",
+    "Cost": 3,
+    "Description": "You increase breath weapon damage by +2 damage die."
+   },
+   {
+    "Name": "Focused Breath",
+    "Cost": 3,
+    "Description": "You double the range of your breath weapon."
+   },
+   {
+    "Name": "Lingering Element",
+    "Cost": 2,
+    "Description": "Targets damaged by your breath that fail their saving throw take 2d4 damage of the same type at the start of their next turn."
+   },
+   {
+    "Name": "Elemental Instinct",
+    "Cost": 2,
+    "Description": "Advantage on checks to detect or identify elemental magic."
+   },
+   {
+    "Name": "Draconic Resistance",
+    "Cost": 4,
+    "Description": "Gain 1d8 resistance in an element of your choice."
+   },
+   {
+    "Name": "Elemental Adaptation",
+    "Cost": 3,
+    "Description": "Once per short rest, when you receive elemental damage, you can use your reaction to gain 1d12 resistance to an element of your choice."
+   },
+   {
+    "Name": "Chromatic Warding",
+    "Cost": 3,
+    "Description": "Once per long rest, gain resistance 1d6 against all elemental damage for 1 minute."
+   },
+   {
+    "Name": "Elemental Fury",
+    "Cost": 3,
+    "Description": "Once per short rest, when you receive elemental damage,  your next attack deals +1 damage die of the same type."
+   },
+   {
+    "Name": "Commanding Voice",
+    "Cost": 3,
+    "Description": "You gain advantage on Intimidation checks."
+   },
+   {
+    "Name": "Sovereign Bearing",
+    "Cost": 2,
+    "Description": "Gain Proficiency in Persuasion or in Intimidation."
+   },
+   {
+    "Name": "Frightful Glare",
+    "Cost": 3,
+    "Description": "Once per long rest, frighten creatures within 20 ft. They must make a DC 8 + Proficiency + Charisma Modifier Wisdom saving throw."
+   },
+   {
+    "Name": "Draconic Majesty",
+    "Cost": 3,
+    "Description": "Once per long rest, creatures of your choice within 20 ft suffer disadvantage on attack rolls until the start of your next turn."
+   },
+   {
+    "Name": "Fearless",
+    "Cost": 2,
+    "Description": "Gain advantage on saves against fear effects."
+   },
+   {
+    "Name": "Scaled Hide",
+    "Cost": 2,
+    "Description": "You gain a natural defense. Your base Armor Class 13 + Dexterity Modifier"
+   },
+   {
+    "Name": "Thick Scale",
+    "Cost": 4,
+    "Description": "You can apply your Constitution Modifier instead of Dexterity Modifier to your Armor Class."
+   },
+   {
+    "Name": "Clawed Grip",
+    "Cost": 3,
+    "Description": "Gain advantage on grapple checks."
+   },
+   {
+    "Name": "Draconic Claws",
+    "Cost": 3,
+    "Description": "You gain claws as natural weapons dealing 1d8 slashing damage. You can add your strength or dexterity modifier to the attack and damage roll."
+   },
+   {
+    "Name": "Long Claws",
+    "Cost": 2,
+    "Description": "Your claws are Finesse."
+   },
+   {
+    "Name": "Large Claws",
+    "Cost": 2,
+    "Description": "Your claws are Heavy."
+   },
+   {
+    "Name": "Magical Claws",
+    "Cost": 3,
+    "Description": "Your Claws are considered magical."
+   },
+   {
+    "Name": "Powerful Tail",
+    "Cost": 3,
+    "Description": "As a bonus action you can make a tail attack dealing 1d6 bludgeoning damage once per turn. You can add your strength or dexterity modifier to the attack and damage roll."
+   },
+   {
+    "Name": "Wing Buffet",
+    "Cost": 3,
+    "Description": "Once per short rest, creatures adjacent to you must make a DC 8 + Proficiency + Strength Modifier strength saving throw or be pushed 10 ft. in a straight line."
+   },
+   {
+    "Name": "Draconic Fury",
+    "Cost": 3,
+    "Description": "When Bloodied, gain +1 to attack and damage roll."
+   },
+   {
+    "Name": "Relentless Assault",
+    "Cost": 3,
+    "Description": "When you deal elemental damage, gain +5 ft movement that turn."
+   },
+   {
+    "Name": "Predator Instinct",
+    "Cost": 2,
+    "Description": "Gain advantage on Perception checks relying on smell."
+   },
+   {
+    "Name": "Battle Roar",
+    "Cost": 3,
+    "Description": "Once per long rest, allies within 15 ft. as advantage on their next attack roll."
+   }
+  ]
+ },
+ {
+  "Name": "Tiefling",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Constitution)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Constitution. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Wisdom)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Wisdom. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Charisma)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Charisma. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Infernal)",
+    "Cost": 1,
+    "Description": "You speak Infernal."
+   },
+   {
+    "Name": "Devil's Tongue",
+    "Cost": 2,
+    "Description": "Proficiency in Deception or Persuasion"
+   },
+   {
+    "Name": "Hellfire Adept",
+    "Cost": 3,
+    "Description": "When you deal fire damage, add +2 damage."
+   },
+   {
+    "Name": "Infernal Cantrip",
+    "Cost": 2,
+    "Description": "Learn one cantrip from the Warlock spell list."
+   },
+   {
+    "Name": "Burning Rebuke",
+    "Cost": 3,
+    "Description": "Your first melee attack that hits each turn deals 1d4 fire damage ."
+   },
+   {
+    "Name": "Dark Invocation",
+    "Cost": 3,
+    "Description": "Learn one 1st level spell that you can cast once every long rest without using a spell slot."
+   },
+   {
+    "Name": "Ashen Step",
+    "Cost": 4,
+    "Description": "When you deal fire damage, gain +5 ft movement that turn."
+   },
+   {
+    "Name": "Eyes of the Pit",
+    "Cost": 4,
+    "Description": "You can see normally in magical darkness up to 30 ft."
+   },
+   {
+    "Name": "Cloak of Shadows",
+    "Cost": 3,
+    "Description": "Once per long rest, gain advantage on Stealth checks for 1 minute."
+   },
+   {
+    "Name": "Umbral Affinity",
+    "Cost": 3,
+    "Description": "You gain +1 damage die when attacking a creature in darkness."
+   },
+   {
+    "Name": "Shadow Resistance",
+    "Cost": 3,
+    "Description": "You gain 1d4 resistance against necrotic damage."
+   },
+   {
+    "Name": "Scorched Flesh",
+    "Cost": 3,
+    "Description": "You gain 1d4 resistance against fire damage."
+   },
+   {
+    "Name": "Hellish Vitality",
+    "Cost": 3,
+    "Description": "You gain +1 Hit Point per level."
+   },
+   {
+    "Name": "Infernal Recovery",
+    "Cost": 3,
+    "Description": "Once per long rest, heal 1d12 when you deal fire damage."
+   },
+   {
+    "Name": "Blood Price",
+    "Cost": 3,
+    "Description": "Once per turn, you may deal +1 damage die on any attack but also take the added damage."
+   },
+   {
+    "Name": "Reckless Spell",
+    "Cost": 4,
+    "Description": "Once per long rest, add +2 damage dice to a spell but suffer disadvantage on next saving throw."
+   },
+   {
+    "Name": "Infernal Surge",
+    "Cost": 3,
+    "Description": "When bloodied you deal an additional +2 damages."
+   },
+   {
+    "Name": "Aura of Dread",
+    "Cost": 2,
+    "Description": "Gain advantage on Intimidation checks against frightened creatures."
+   },
+   {
+    "Name": "Menacing",
+    "Cost": 2,
+    "Description": "Gain proficiency in Intimidation or expertise if already proficient."
+   },
+   {
+    "Name": "Terrifying Visage",
+    "Cost": 2,
+    "Description": "Once per short rest, a creature of your choice within 10 ft. of you makes a charisma saving throw DC (8 + Your Charisma Modifier + Proficiency). On a fail the creature is frightened."
+   },
+   {
+    "Name": "Silver Tongue of Hell",
+    "Cost": 2,
+    "Description": "Once per short rest, gain advantage on Deception checks of your choice."
+   },
+   {
+    "Name": "Barbed Tail",
+    "Cost": 3,
+    "Description": "Tail can make an attack as a bonus action that deals 1d8 + Strength or Dexterity."
+   },
+   {
+    "Name": "Demonic Hide",
+    "Cost": 3,
+    "Description": "You gain +1 AC when not wearing heavy armor."
+   },
+   {
+    "Name": "Legacy of Nessus",
+    "Cost": 4,
+    "Description": "You learn Thaumaturgy Cantrip 1st level, you can cast Hellish Rebuke once every long rest when reaching 3rd level, and Darkness once every long rest when reaching 5ft level. You use your spellcasting ability or charisma if you have any."
+   }
+  ]
+ },
+ {
+  "Name": "Gnome",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Constitution)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Constitution. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Wisdom)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Wisdom. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Intelligence)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Intelligence. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Gnomish)",
+    "Cost": 1,
+    "Description": "You speak Gnomish"
+   },
+   {
+    "Name": "Trickster Magic",
+    "Cost": 3,
+    "Description": "Learn one illusion cantrip."
+   },
+   {
+    "Name": "Arcane Curiosity",
+    "Cost": 3,
+    "Description": "Learn one additional wizard cantrip."
+   },
+   {
+    "Name": "Minor Enchantment",
+    "Cost": 3,
+    "Description": "Learn one enchantment cantrip."
+   },
+   {
+    "Name": "Illusion Savant",
+    "Cost": 2,
+    "Description": "You gain +1 to your spell save DC for illusion spells."
+   },
+   {
+    "Name": "Flicker Image",
+    "Cost": 3,
+    "Description": "Once every short rest you can create an illusory duplicate giving disadvantage on one attack against you."
+   },
+   {
+    "Name": "Illusory Escape",
+    "Cost": 3,
+    "Description": "Once every short rest you create an illusion of yourself using your bonus action and move 5 ft without provoking opportunity attacks."
+   },
+   {
+    "Name": "Mechanical Familiarity",
+    "Cost": 3,
+    "Description": "Advantage on checks involving constructs or mechanisms."
+   },
+   {
+    "Name": "Gadgeteer",
+    "Cost": 4,
+    "Description": "You add half your proficiency on tools you are not proficient in."
+   },
+   {
+    "Name": "Improvised Tools",
+    "Cost": 3,
+    "Description": "You can use improvised tools without disadvantage."
+   },
+   {
+    "Name": "Clockwork Insight",
+    "Cost": 3,
+    "Description": "Gain advantage on Investigation checks involving traps or mechanisms."
+   },
+   {
+    "Name": "Keen Mind",
+    "Cost": 2,
+    "Description": "You gain Arcana or Investigation proficiency."
+   },
+   {
+    "Name": "Analytical Mind",
+    "Cost": 3,
+    "Description": "Add +1 to Investigation and Arcana checks."
+   },
+   {
+    "Name": "Logical Defense",
+    "Cost": 3,
+    "Description": "Gain 1d4 resistance to psychic damage."
+   },
+   {
+    "Name": "Hyper Focus",
+    "Cost": 2,
+    "Description": "Once every long rest gain advantage on an Intelligence check."
+   },
+   {
+    "Name": "Pattern Recognition",
+    "Cost": 2,
+    "Description": "You have advantage on checks to identify illusions or magical effects."
+   },
+   {
+    "Name": "Rapid Calculation",
+    "Cost": 3,
+    "Description": "Once per long rest, add +1d6 to initiative."
+   },
+   {
+    "Name": "Magical Gadget",
+    "Cost": 3,
+    "Description": "When you take a long rest you can create a device replicating the effect of cantrip you know once per short rest. You can only have one device at a time."
+   },
+   {
+    "Name": "Experimental Magic",
+    "Cost": 3,
+    "Description": "Once per short rest, reroll all spell damage dice."
+   },
+   {
+    "Name": "Escape Artist",
+    "Cost": 2,
+    "Description": "Advantage on saves against grapple or restraint."
+   },
+   {
+    "Name": "Evasive Thinker",
+    "Cost": 2,
+    "Description": "Add +1d4 to Dexterity saving throws against traps."
+   },
+   {
+    "Name": "Clever Defense",
+    "Cost": 3,
+    "Description": "Once per turn, reduce damage taken by 1d8 dealt by a construct."
+   },
+   {
+    "Name": "Dismantle",
+    "Cost": 3,
+    "Description": "Once per turn add 1d8 damage to construct."
+   },
+   {
+    "Name": "Gnome Cunning",
+    "Cost": 4,
+    "Description": "Gain advantage on Intelligence, Wisdom, Charisma saving throw against magic."
+   },
+   {
+    "Name": "Artificer's Instinct",
+    "Cost": 2,
+    "Description": "You gain tinker’s tools or artisan tool proficiency"
+   }
+  ]
+ },
+ {
+  "Name": "Half-Orc",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Strength)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Strength. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Constitution)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Constitution. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Orcish)",
+    "Cost": 1,
+    "Description": "You speak Orcish"
+   },
+   {
+    "Name": "Darkvision",
+    "Cost": 1,
+    "Description": "Gain 60 ft. darkvision."
+   },
+   {
+    "Name": "Menacing Presence",
+    "Cost": 2,
+    "Description": "Proficiency in Intimidation."
+   },
+   {
+    "Name": "Brutal Strikes",
+    "Cost": 2,
+    "Description": "You add +1 damage when attacking with a melee weapon."
+   },
+   {
+    "Name": "Heavy Swing",
+    "Cost": 4,
+    "Description": "Once per turn, reroll your damage dice of a melee attack."
+   },
+   {
+    "Name": "Ferocious Assault",
+    "Cost": 3,
+    "Description": "When you hit a creature that has not acted yet, gain +1 damage die."
+   },
+   {
+    "Name": "Overpower",
+    "Cost": 3,
+    "Description": "When you deal melee damage, push the target 5 ft in any direction."
+   },
+   {
+    "Name": "Bloodthirsty",
+    "Cost": 4,
+    "Description": "Gain +1 damage die when attacking a bloodied enemy."
+   },
+   {
+    "Name": "Battle Rage",
+    "Cost": 3,
+    "Description": "When Bloodied, gain +2 on your damage roll with a melee weapon."
+   },
+   {
+    "Name": "Last Stand",
+    "Cost": 4,
+    "Description": "When Bloodied, gain 1d4 resistance to weapon damage."
+   },
+   {
+    "Name": "Adrenaline Surge",
+    "Cost": 3,
+    "Description": "When you become Bloodied, gain +10 ft movement for 1 turn."
+   },
+   {
+    "Name": "Brutal Critical",
+    "Cost": 3,
+    "Description": "When scoring a critical hit, add +1 additional damage die. It is not doubled."
+   },
+   {
+    "Name": "Executioner",
+    "Cost": 3,
+    "Description": "Gain +2 attack bonus against bloodied creature."
+   },
+   {
+    "Name": "Savage Momentum",
+    "Cost": 3,
+    "Description": "When you land a critical hit, gain +10 ft movement and +2 AC until next turn."
+   },
+   {
+    "Name": "Intimidating Build",
+    "Cost": 2,
+    "Description": "You have advantage on Intimidation checks vs smaller creatures."
+   },
+   {
+    "Name": "Iron Grip",
+    "Cost": 2,
+    "Description": "You gain advantage on grapple checks."
+   },
+   {
+    "Name": "Brutal Grappler",
+    "Cost": 3,
+    "Description": "Deal 1d8 + Strength Modifier damage per turn to grappled creature. The creature takes the damage at the start of its turn."
+   },
+   {
+    "Name": "Powerful Charge",
+    "Cost": 3,
+    "Description": "Once per turn, after moving 15 ft. in a straight line, your next attack deals an extra damage die."
+   },
+   {
+    "Name": "Hulking Frame",
+    "Cost": 2,
+    "Description": "You gain advantage on checks to shove or resist shove."
+   },
+   {
+    "Name": "Terrifying Roar",
+    "Cost": 3,
+    "Description": "Once per long rest, creatures of your choice within 30 ft. of you make a charisma saving throw DC (8 + Your Charisma Modifier + Proficiency). On a fail the creature is frightened."
+   },
+   {
+    "Name": "War Instinct",
+    "Cost": 2,
+    "Description": "You gain +2 bonus to initiative rolls."
+   },
+   {
+    "Name": "Predator Focus",
+    "Cost": 2,
+    "Description": "You gain advantage on Perception checks during combat to track invisible creatures."
+   },
+   {
+    "Name": "Combat Momentum",
+    "Cost": 2,
+    "Description": "When you reduce a creature to 0 HP, gain +2 damage on next attack."
+   },
+   {
+    "Name": "Relentless Endurance",
+    "Cost": 3,
+    "Description": "One per long rest, when you drop to 0 you drop to 1 HP instead."
+   },
+   {
+    "Name": "Unkillable",
+    "Cost": 3,
+    "Description": "When Relentless Endurance is triggered, you gain your level + Twice your constitution in temporary hit points."
+   },
+   {
+    "Name": "Last Stand",
+    "Cost": 3,
+    "Description": "When Relentless Endurance is triggered, until the end of your next turn you deal an extra damage die."
+   },
+   {
+    "Name": "Brutish Build",
+    "Cost": 2,
+    "Description": "You count as one size larger for carry and lift."
+   }
+  ]
+ },
+ {
+  "Name": "Half-Elf",
+  "Traits": [
+   {
+    "Name": "Ability Score Increase (Dexterity)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Dexterity. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Wisdom)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Wisdom. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Ability Score Increase (Charisma)",
+    "Cost": 2,
+    "Description": "Gain + 2 to Charisma. You can select this trait only once. You can’t select the same ability score you have already improved with any other trait."
+   },
+   {
+    "Name": "Innate Language (Elvish)",
+    "Cost": 1,
+    "Description": "You speak Elvish"
+   },
+   {
+    "Name": "Innate Language (Sylvan)",
+    "Cost": 1,
+    "Description": "You speak Sylvan"
+   },
+   {
+    "Name": "Darkvision",
+    "Cost": 1,
+    "Description": "Gain 60 ft. darkvision."
+   },
+   {
+    "Name": "Trance",
+    "Cost": 1,
+    "Description": "You don’t need to sleep anymore. You need to meditate for 4 hours to have the benefits of a long rest."
+   },
+   {
+    "Name": "Diplomatic",
+    "Cost": 2,
+    "Description": "Once per short rest, you gain advantage on your next Persuasion check."
+   },
+   {
+    "Name": "Insightful",
+    "Cost": 2,
+    "Description": "Once per short rest, you gain advantage on your next  Insight check."
+   },
+   {
+    "Name": "Charming Presence",
+    "Cost": 3,
+    "Description": "Once per long rest, add 1d4 to Charisma Saving Throw after seeing the result."
+   },
+   {
+    "Name": "Social Adaptation",
+    "Cost": 3,
+    "Description": "You gain +1 in Persuasion or Insight."
+   },
+   {
+    "Name": "Graceful Speaker",
+    "Cost": 3,
+    "Description": "Gain expertise in Persuasion or Deception if already proficient."
+   },
+   {
+    "Name": "Flexible Talent",
+    "Cost": 2,
+    "Description": "Gain proficiency in one tool of your choice."
+   },
+   {
+    "Name": "Worldly Experience",
+    "Cost": 2,
+    "Description": "Gain proficiency in one skill of your choice."
+   },
+   {
+    "Name": "Broad Education",
+    "Cost": 3,
+    "Description": "Gain +1 in Arcana, History, or Insight."
+   },
+   {
+    "Name": "Minor Arcana Talent",
+    "Cost": 3,
+    "Description": "Learn one wizard or bard cantrip. You're using your spellcasting ability or Charisma if you don’t have one."
+   },
+   {
+    "Name": "Subtle Magic",
+    "Cost": 3,
+    "Description": "You can cast cantrip ignoring verbal components."
+   },
+   {
+    "Name": "Magical Poise",
+    "Cost": 2,
+    "Description": "Once every short rest, you can add +1d4 bonus on concentration."
+   },
+   {
+    "Name": "Enchanted Presence",
+    "Cost": 2,
+    "Description": "Once per long rest, impose disadvantage on saving throws against charm effects you cause."
+   },
+   {
+    "Name": "Calm Mind",
+    "Cost": 3,
+    "Description": "You have advantage on saving throws against charm."
+   },
+   {
+    "Name": "Dual Perspective",
+    "Cost": 2,
+    "Description": "Once per long rest, you add 1d4 to one Intelligence, Wisdom, or Charisma saving throw."
+   },
+   {
+    "Name": "Emotional Balance",
+    "Cost": 3,
+    "Description": "You have advantage on saving throws against fear."
+   },
+   {
+    "Name": "Adaptive Thinking",
+    "Cost": 3,
+    "Description": "After failing an Intelligence, Wisdom, or Charisma saving throw, gain +1 bonus to the next attempt if it is made in the next minute."
+   },
+   {
+    "Name": "Natural Mediator",
+    "Cost": 3,
+    "Description": "Allies gain +1 to Persuasion checks when within 30 ft. of you."
+   },
+   {
+    "Name": "Encouraging Presence",
+    "Cost": 3,
+    "Description": "Once per long rest, you can use your reaction when an ally fails a saving throw within 30 ft. He can add 1d4 bonus to the saving throw."
+   }
+  ]
+ }
+]

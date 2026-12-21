@@ -1,0 +1,681 @@
+[
+ {
+  "Name": "Advanced Characteristics: Mighty",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Strength",
+  "Description": "Your maximum Strength score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Advanced Characteristics: Nimble",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Dexterity",
+  "Description": "Your Maximum Dexterity score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Advanced Characteristics: Colossus",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Constitution",
+  "Description": "Your Maximum Constitution score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Advanced Characteristics: Genius",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Intelligence",
+  "Description": "Your Maximum Intelligence score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Advanced Characteristics: Saints",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Wisdom",
+  "Description": "Your Maximum Wisdom score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Advanced Characteristics: Adonis",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 12",
+  "AbilityIncrease": "+2 Charisma",
+  "Description": "Your Maximum Charisma score increases by 4.\n\nNote: You can only learn one Advanced Characteristics feat.\nThe bonus to your maximum apply after the ability like Primal Champion (from the barbarian). So if your maximum is increased to 24 like by an ability like this one, the feat apply after and increased it to 28"
+ },
+ {
+  "Name": "Argonaut",
+  "Source": "Homebrew",
+  "Prerequisite": "Bard, Level 8",
+  "AbilityIncrease": "+1 Charisma",
+  "Description": "Your Bardic Inspiration die changes when you take this boon. The die becomes a d10 at 5th level, a d12 at 10th level, and a d20 at 15th level."
+ },
+ {
+  "Name": "Artifact Affinity",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You gain two extra attunement slots."
+ },
+ {
+  "Name": "Epic Resilience",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 8, Proficiency in the saving throw",
+  "AbilityIncrease": null,
+  "Description": "Choose a saving throw you are proficient in, you can’t roll lower than a 10.\nYou can choose once a day to succeed a failed saving throw of the chosen one."
+ },
+ {
+  "Name": "Extra Bonus Action",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": null,
+  "Description": "You have an additional bonus action every turn."
+ },
+ {
+  "Name": "Extra Reaction",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": null,
+  "Description": "You have an additional reaction every turn."
+ },
+ {
+  "Name": "Extra Attack",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You can attack twice, instead of once, whenever you take the Attack action on your turn.\n\nNote: This feat doesn't give an extra attack if you can already attack twice with your action."
+ },
+ {
+  "Name": "Extra Attack (2)",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 16, Extra Attack (feat or class feature)",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You can attack three times whenever you take the Attack action on your turn.\n\nNote: This feat doesn't give an extra attack if you can already attack three times with your action."
+ },
+ {
+  "Name": "Extra Song of Rest",
+  "Source": "Homebrew",
+  "Prerequisite": "Bard",
+  "AbilityIncrease": "+1 Charisma",
+  "Description": "You can use the ability Song of Rest an extra time every short rest."
+ },
+ {
+  "Name": "Fast Hand",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You can use an object as a bonus action."
+ },
+ {
+  "Name": "Improved Dodge Action",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "When you take the dodge action you also add your proficiency bonus to your armor class until the start of your next turn.\nOnce every short rest you can take the dodge action as a bonus action."
+ },
+ {
+  "Name": "Improved Help Action",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "When you take the help action you give advantage to all of the attacks of your ally instead of only  the first one.\nOnce every short rest you can take the help action as a bonus action."
+ },
+ {
+  "Name": "Improved Initiative",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You increase your Initiative bonus by 2.\nTies in the initiative always break in your favor.\nOnce every long rest you can decide to start or end the initiative. You can’t use this feature if you are surprised."
+ },
+ {
+  "Name": "Improved Unarmored Defense",
+  "Source": "Homebrew",
+  "Prerequisite": "Unarmored Defense",
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You add your proficiency bonus to your AC while you are not wearing any armor."
+ },
+ {
+  "Name": "Toxicologist",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "You can apply poison as a bonus action instead of an action.\nYou gain proficiency with the poisoner's kit, if you're already proficient you gain expertise."
+ },
+ {
+  "Name": "Venom Harvester",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "You gain a + 2 on all Poisoner’s Kit checks to milk venom from creatures.\nWhen you successfully extract venom from a creature you double the dose.\nOnce per long rest, when you fail a Poisoner’s Kit check involving extraction, you can reroll the check."
+ },
+ {
+  "Name": "Master Distiller",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "Whenever you craft a poison, you can choose to increase its Craft DC by 3. If you succeed on the crafting check, the poison’s potency is enhanced :\nThe damage dice increase by one step (d4 → d6, d6 → d8, d8 → d10).\nDuration-based effects last twice as long (maximum 2 additional rounds)."
+ },
+ {
+  "Name": "Improve Synthesis",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "You gain a + 2 on all Poisoner’s Kit checks to craft a poison dose.\nTwice per long rest, when you craft a poison, you can treat a d20 roll of 9 or lower as a 10."
+ },
+ {
+  "Name": "Mist Caller Adept",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence or Wisdom",
+  "Description": "Your mist poisons now affect a 20-foot cube instead of a 10-foot cube.\nTwice every long rest, you can make creatures have disadvantage on their saving throw against a mist poison you deploy."
+ },
+ {
+  "Name": "Toxic Mutation",
+  "Source": "Homebrew",
+  "Prerequisite": "Toxicologist feat, Level 6",
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You gain Resistance to poison damage.\nYou have advantage on saving throws against poison."
+ },
+ {
+  "Name": "Venomic Evolution",
+  "Source": "Homebrew",
+  "Prerequisite": "Toxic Mutation feat, Level 12",
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You can drink poison you craft like healing potion.\nWhen you take necrotic or acid damage, you can use your reaction to halve that damage."
+ },
+ {
+  "Name": "Weaponized Alchemy",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Dexterity or Intelligence",
+  "Description": "Whenever you deal damage to a creature that is poisoned, you deal additional poison damage equal to your Intelligence modifier.\nPoison applied by you on a melee weapon stays there for three hits instead of one."
+ },
+ {
+  "Name": "Serpent Sovereign",
+  "Source": "Homebrew",
+  "Prerequisite": "Weaponized Alchemy feat",
+  "AbilityIncrease": "+1 to Dexterity or Intelligence",
+  "Description": "You can use your bonus action to gain advantage on melee attacks made with poisoned weapons during your turn.\nOnce every short rest you can maximize poison damage dealt by an attack.\n\nMastery: Once per short rest, when a creature fails a saving throw against one of your poisons, you may force it to roll a second saving throw; on a failure, it is stunned until the end of its next turn."
+ },
+ {
+  "Name": "Venom Transmuter",
+  "Source": "Homebrew",
+  "Prerequisite": "Master Distiller feat, Level 8",
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "When crafting a poison,  you can choose to increase its Craft DC by 3. If you succeed on the crafting check, you can change its damage type to either:\nNecrotic\nAcid\nPsychic\nThe poison keeps its original delivery method (contact/ingestion/mist) and effects.\nOnce per long rest, you can craft a poison without spending components. You need only time and a successful crafting check."
+ },
+ {
+  "Name": "Poisoner",
+  "Source": "Homebrew",
+  "Prerequisite": "Toxicologist feat",
+  "AbilityIncrease": "+1 Intelligence",
+  "Description": "You ignore Poison resistances.\nYour poison DC increased by 2."
+ },
+ {
+  "Name": "Grand Toxicologist",
+  "Source": "Homebrew",
+  "Prerequisite": "Poisoner feat, Level 12",
+  "AbilityIncrease": "+1 to Dexterity or Intelligence",
+  "Description": "Your poison DC increases by 1.\nYou can craft basic poison from anything, you don’t need the component anymore."
+ },
+ {
+  "Name": "Venomancer",
+  "Source": "Homebrew",
+  "Prerequisite": "Grand Toxicologist feat, Level 16",
+  "AbilityIncrease": "+2 to Dexterity or Intelligence",
+  "Description": "Your poison DC increases by 1.\nYour concoction always deals an additional 2 damage dice.\nOnce per short rest, you can ignore poison immunity of a creature for one single application of a poison you use."
+ },
+ {
+  "Name": "Turtle Stance",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 10, No Unarmored Defense, Proficiency with heavy armor",
+  "AbilityIncrease": null,
+  "Description": "Once every long rest you can use your reaction to completely negate the damage you would receive from any source (Attack, Ability, Spell, etc.).\nWhile you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from any source are reduced by 5. ( To a minimum of 1 )"
+ },
+ {
+  "Name": "Critical Expertise",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "Extend your critical hit range by 1 with weapons that you are proficient with.\nOnce every long rest you can convert one of your weapon hits into a critical hit."
+ },
+ {
+  "Name": "Critical Brutality",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "You roll one additional weapon damage die when determining the extra damage for a critical hit with a weapon attack. (This dice is not doubled)\nOnce every long rest you can maximize the damage of one of your weapon critical hits."
+ },
+ {
+  "Name": "Critical Mastery",
+  "Source": "Homebrew",
+  "Prerequisite": "Critical Brutality feat, Critical Expertise feat",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "Your critical multiplier is increased by 1.\nOnce every short rest when you make a critical hit you can make an extra attack in your turn."
+ },
+ {
+  "Name": "Bloodthirst",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "When you kill a creature with a melee weapon attack, you can move to up to half your speed and make a melee attack against another creature. You can only use this feature once every turn."
+ },
+ {
+  "Name": "Striker",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Constitution",
+  "Description": "Double your strength bonus on your unarmed strike damage roll."
+ },
+ {
+  "Name": "Strong Grip",
+  "Source": "Homebrew",
+  "Prerequisite": "Strength 20",
+  "AbilityIncrease": "+1 to Strength or Constitution",
+  "Description": "You can take a two handed weapon in your main hand."
+ },
+ {
+  "Name": "Brutal Attack",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "Your weapon does an additional damage die."
+ },
+ {
+  "Name": "Smasher",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "If an enemy falls prone in your range, you can use your reaction to make a melee weapon attack against that creature.\nTwice every short rest, when you hit with a melee weapon attack, in addition to the damage dealt the creature must succeed a strength saving throw DC (8 + Proficiency + Your Strength Modifier) or falls prone."
+ },
+ {
+  "Name": "Higher Ground",
+  "Source": "Homebrew",
+  "Prerequisite": "Smasher feat",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You deal an extra weapon damage die against prone enemies."
+ },
+ {
+  "Name": "Stay Down",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "When a creature in your range tries to stand up you can use your reaction to attack it. If you hit the creature, it falls back prone."
+ },
+ {
+  "Name": "Stunning Strike",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You can make a melee weapon attack against a stunned creature as a bonus action.\nOnce every short rest, when you hit with a melee weapon attack using a bludgeoning weapon,  in addition to the damage dealt the creature must succeed on a Strength saving throw DC (8 + Proficiency + Your Strength Modifier) or become stunned until the end of your next turn."
+ },
+ {
+  "Name": "Pushy",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": null,
+  "Description": "You have advantage to make the shove action to push a creature.\nThe shove action pushes 15 feets instead of 5.\nWhen a creature hits terrain while pushed by someone with this feat, it takes 1d8 per 5 feet traveled + Your Strength Modifier."
+ },
+ {
+  "Name": "Forceful Impact",
+  "Source": "Homebrew",
+  "Prerequisite": "Pushy feat",
+  "AbilityIncrease": "+1 to Strength or Constitution",
+  "Description": "When you shove a creature if it collides with another creature, both creatures take the collision damage."
+ },
+ {
+  "Name": "Sharpen Steel",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": null,
+  "Description": "When you hit a creature with a weapon attack you apply one bleeding wound.\nWhen you inflict a critical hit to a creature with a weapon you apply two bleeding wounds.\n\nNote: To know what a bleeding wound does go see the Bleeding condition."
+ },
+ {
+  "Name": "Last Stand",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "When you are reduced to 0 hit points but not killed outright, as a reaction you can make a melee attack. If you killed a creature with this attack you can drop to 1 hit point instead.\nOnce every short rest, when you hit a creature with a weapon attack,  you can use this feature to deal an extra 1d8 for every 10 missing hit points weapon damage to the target."
+ },
+ {
+  "Name": "Deceiving Strike",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Charisma",
+  "Description": "As a bonus action you can make a deception or persuasion check against the insight of a target creature within 60 ft. of you. If you win the contest, your next attack is a sneak attack even if you already use your sneak attack on a previous hit this turn."
+ },
+ {
+  "Name": "Interrupting Riposte",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "When a creature misses you with a melee attack, you can use your reaction to make a melee weapon attack against the creature.\nOnce every short rest when your riposte attack hits you can stop the creature's multiattack."
+ },
+ {
+  "Name": "Phalanx",
+  "Source": "Homebrew",
+  "Prerequisite": "Proficiency with shields, Level 5",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You gain a bonus of 1 to your armor class while wearing a shield.\nYou gain a bonus of 1 to your armor class for each ally wearing a shield at 5 feets of you.\nTwice every short rest as a reaction you can add your proficiency to your AC against one ranged attack. You need to use this feature before the hit is confirmed, you must see the attacker and be wielding a shield."
+ },
+ {
+  "Name": "Duel",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "When you have no ally within 5 feet of you and you hit a creature with no other enemy within 5 ft. of it, your first melee attack that hits every round deals an extra 2d6 damage.\nOnce every short rest you can double your proficiency bonus to hit with a melee attack. You need to use this feature before the hit is confirmed"
+ },
+ {
+  "Name": "Pure Attack",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "You ignore resistance to slashing, piercing and bludgeoning damage.\nTwice every short rest when you hit with a weapon attack, you can ignore an immunity to slashing, piercing or bludgeoning damage."
+ },
+ {
+  "Name": "Seeking Blade",
+  "Source": "Homebrew",
+  "Prerequisite": "Sneak Attack",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "You gain an additional 1d6 sneak attack.\nOnce every short rest when you deal damage with a finesse weapon attack, you can add an additional 1d6 for every 10 damage dealt."
+ },
+ {
+  "Name": "Successive Blow",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 4",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "You take your action to make a melee weapon attack. If you hit you can make another melee weapon attack. You can repeat this process until you miss one attack. You gain a level of exhaustion at the end of your turn."
+ },
+ {
+  "Name": "Dual Wield Heavy Weapon",
+  "Source": "Homebrew",
+  "Prerequisite": "Strong Grip feat, Dual Wielder feat",
+  "AbilityIncrease": "+1 to Strength or Constitution",
+  "Description": "You can take a two handed weapon in your off hand."
+ },
+ {
+  "Name": "Two Weapon Fighting",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 6",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "You gain a second attack with your bonus action if you wield one weapon in each hand.\nYou gain a + 2 initiative bonus."
+ },
+ {
+  "Name": "Flinging",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "Double the range of throwing weapons.\nWhen you throw a weapon with your action you can use your bonus action to throw another one"
+ },
+ {
+  "Name": "Expert Throwing",
+  "Source": "Homebrew",
+  "Prerequisite": "Flinging feat",
+  "AbilityIncrease": "+1 to Strength or Dexterity",
+  "Description": "When you hit a creature with a throw weapon within the short range value of the weapon, you add your strength twice instead of once to the damage roll."
+ },
+ {
+  "Name": "Susceptible Rage",
+  "Source": "Homebrew",
+  "Prerequisite": "Rage",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "Your rage damage are increased by 2\nWhen you are hit by a creature, before the damage is dealt, you can use your reaction to rage."
+ },
+ {
+  "Name": "Erupting Rage",
+  "Source": "Homebrew",
+  "Prerequisite": "Rage",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "Your rage damage are increased by 2\nEvery time you enter a rage you unleash a blast around you.  Everyone at 5 feet of you makes a strength saving throw DC (8 + Proficiency + Your Strength Modifier). On a failure they are pushed back 10 feet and are dealt a 2d8 + Strength Modifier."
+ },
+ {
+  "Name": "Protective Rage",
+  "Source": "Homebrew",
+  "Prerequisite": "Rage, Level 4",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "Your rage damage are increased by 2\nWhenever you enter a rage you gain temporary hit points equal to your constitution score."
+ },
+ {
+  "Name": "Point Blank",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Dexterity or Constitution",
+  "Description": "Being within 5 feet of a hostile creature doesn't impose disadvantage on your weapon ranged attack rolls.\nWhen you are hit by a melee attack you can use your reaction to make a point blank ranged attack."
+ },
+ {
+  "Name": "Multishot",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": "+1 to Dexterity or Constitution",
+  "Description": "When you hit a creature and there is another one at 5 feet of it, you can use your bonus action to make a weapon ranged attack on the other creature."
+ },
+ {
+  "Name": "Cover",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Dexterity or Constitution",
+  "Description": "You deal an additional 2 damage to enemies within a 5 ft. of an ally.\nTwice every short rest, when you hit a creature, it can take its reaction to make an opportunity attack."
+ },
+ {
+  "Name": "Piercing Shot",
+  "Source": "Homebrew",
+  "Prerequisite": "Level 5",
+  "AbilityIncrease": "+1 to Dexterity or Constitution",
+  "Description": "When you hit a creature with a ranged weapon attack, if there is another creature within 10 ft. in the same line, you can make another ranged weapon attack.If you hit, the secondary target takes half the damage of the primary target. This feature can be used once every turn."
+ },
+ {
+  "Name": "Shield Bash",
+  "Source": "Homebrew",
+  "Prerequisite": "Proficiency with shields",
+  "AbilityIncrease": "+1 to Strength, Dexterity or Constitution",
+  "Description": "You can use your shield as an off-hand weapon and make a melee weapon attack with it as a bonus action. To hit ( Strength + Proficiency ) and it deals 1d6 + Strength Modifier."
+ },
+ {
+  "Name": "Arcane Mastery",
+  "Source": "Homebrew",
+  "Prerequisite": "The ability to cast at least one spell",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you cast a spell, you may choose to add a +5 bonus to either the attack roll or save DC. You may do this twice every long rest."
+ },
+ {
+  "Name": "Healing Grace",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you heal a creature and the hit point exceeds the maximum of its hit point, you can use this feature to transfer the exceeding amount in temporary hit points. The temporary hit point gained this way cannot be more than your level + your spellcasting ability modifier."
+ },
+ {
+  "Name": "Extended Spell List",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "Wizard can prepare a number of wizard spells from its spellbook equal to 2 x Intelligence Modifier + Wizard Level + Proficiency.\nFor every class with limited spells known (Bard, Sorcerer, etc.), by learning this feat you can add 5 new spells from your spell list."
+ },
+ {
+  "Name": "Efficient Casting I",
+  "Source": "Homebrew",
+  "Prerequisite": "Able to cast level 5 spells",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You gain an extra spell slot from level 1 to level 5.\nThe warlock instead gains two additional spell slots by learning this feat."
+ },
+ {
+  "Name": "Efficient Casting II",
+  "Source": "Homebrew",
+  "Prerequisite": "Efficient Casting I feat, Able to cast level 8 spells",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You gain an extra spell slot from level 6 to level 8.\nThe warlock instead gains one additional spell slot by learning this feat."
+ },
+ {
+  "Name": "Efficient Casting III",
+  "Source": "Homebrew",
+  "Prerequisite": "Efficient Casting II feat, Able to cast level 9 spells",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You gain an extra level 9 spell slot .\nThe warlock instead gains one additional spell slot by learning this feat.\nYou add your  spellcasting ability modifier to the damage of your cantrip."
+ },
+ {
+  "Name": "Magical Smite",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you hit a creature with a melee weapon attack, you can expend one spell slot to deal force damage to the target, in addition to the weapon's damage. The extra damage is 2d6 for a 1st-level spell slot, plus 1d6 for each spell level higher than 1st, to a maximum of 5d6."
+ },
+ {
+  "Name": "Elemental Expert I",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you learn this feat, choose one between the following damage types: Acid, Cold, Fire, Lightning or Thunder. When you deal damage of the chosen damage type to a creature, you can apply a special condition. You can use this ability a number of times equals to your spellcasting ability modifier. You must finish a long rest before you can use it again.\nAcid: The creature is Corroded. The creature makes a constitution saving throw of your Spell save DC at the end of each of its turn to end the effect.\nCold: The creature is Frozen. The creature makes a constitution saving throw of your Spell save DC at the end of each of its turn to end the effect.\nFire: The creature is Burned. The creature makes a dexterity saving throw of your Spell save DC at the end of each of its turn to end the effect.\nLightning: The creature is Shocked. The creature makes a constitution saving throw of your Spell save DC at the end of each of its turn to end the effect.\nThunder: The creature is Dizzied. The creature makes a wisdom saving throw of your Spell save DC at the end of each of its turn to end the effect."
+ },
+ {
+  "Name": "Elemental Expert II",
+  "Source": "Homebrew",
+  "Prerequisite": "Elemental Expert I feat",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you learn this feat, you gain an additional feature depending on the element choosed with Elemental Expert I.\nAcid:\nWhen the creature becomes corroded the AC is permanently reduced by 2.\nYou gain resistance to Acid damage.\nCold:\nEvery time a creature ends its turn frozen it takes 1d6 + your intelligence modifier.\nYou gain resistance to Cold damage.\nFire:\nWhile burning the creature has disadvantage on their attack.\nYou gain resistance to Fire damage.\nLightning:\nShocked creatures have disadvantage on concentration saving throws.\nYou gain resistance to Lightning damage.\nThunder:\nIf the creature is already Dizzied and failed a second saving throw it becomes stunned.\nYou gain resistance to Thunder damage."
+ },
+ {
+  "Name": "Dual Concentration",
+  "Source": "Homebrew",
+  "Prerequisite": "Able to cast level 5 spells",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You can maintain two concentrations at the same time. When you roll to maintain your concentration you roll for them separately."
+ },
+ {
+  "Name": "Intense Focus",
+  "Source": "Homebrew",
+  "Prerequisite": "Able to cast level 3 spells",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You are no longer limited to only one non-cantrip spell per turn. However, should you cast two or more spells in a single turn, only one of them can be of 3rd level or higher."
+ },
+ {
+  "Name": "Blessing Magic",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you heal or enchant (cast an Enchantment spell) on an ally you additionally give him a blessing."
+ },
+ {
+  "Name": "In The Light",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you heal or enchant (cast an Enchantment spell) a creature he becomes radiated for 1 minute."
+ },
+ {
+  "Name": "Decaying Magic",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you deal necrotic damage to a creature, you can apply the condition decayed. The creature makes a constitution saving throw of your Spell save DC at the end of each of its turn to end the effect. You can use this ability a number of times equals to your spellcasting ability modifier. You must finish a long rest before you can use it again."
+ },
+ {
+  "Name": "Faith",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Wisdom",
+  "Description": "You have one more use of your channel divinity."
+ },
+ {
+  "Name": "Arcane Bulwark",
+  "Source": "Homebrew",
+  "Prerequisite": "The ability to cast at least one spell",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you take damage you can use your reaction to expend a spell slot and gain temporary hit points equal to 5 × the level of the spell slot expended.\nIf the temporary hit points gained this way reduce the damage to 0 you have advantage on the next spell attack roll or increase the saving throw DC of your next spell by 1 until the end of your next turn."
+ },
+ {
+  "Name": "Arcane Overexertion",
+  "Source": "Homebrew",
+  "Prerequisite": "The ability to cast at least one spell",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "When you cast a spell you may choose to gain one level of exhaustion to empower the spell. You must decide before the spell takes effect.\nWhen you do so choose one of the following effects :\nIncrease the damage of the spell by one additional damage die per spell level.\nDouble the range of the spell.\nDouble the duration of the spell (maximum 24 hours).\nIf you lose concentration on the spell you can choose to maintain the concentration by gaining one level of exhaustion.\nIf the spell has a casting time of one action or longer you can cast it as a bonus action instead."
+ },
+ {
+  "Name": "Power Surge",
+  "Source": "Homebrew",
+  "Prerequisite": "The ability to cast at least one spell",
+  "AbilityIncrease": "+1 to Intelligence, Wisdom or Charisma",
+  "Description": "You roll one additional damage die when determining the extra damage for a critical hit with a spell attack. (This dice is not doubled)\nOnce every long rest you can maximize the damage of one of your spell critical hits."
+ },
+ {
+  "Name": "Improved Smite",
+  "Source": "Homebrew",
+  "Prerequisite": "Smite ability",
+  "AbilityIncrease": "+1 to Strength or Charisma",
+  "Description": "The damage dice of your Smite abilities increase by one step (d8 → d10, d10 → d12).\n\nNote: This feat can be taken multiple times.\nThe damage dice of your Smite abilities cannot exceed a d12."
+ },
+ {
+  "Name": "Infusion Specialist",
+  "Source": "Homebrew",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "You can maintain one additional infused item beyond your normal maximum.\nWhen you finish a long rest, you may change two known infusions instead of one."
+ },
+ {
+  "Name": "Dual Infusion Matrix",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 10",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "You may apply two different infusions to the same non-consumable item, provided:\nNeither infusion duplicates the same bonus\nThe item could normally receive both infusions\nYou may only have one double-infused item at a time."
+ },
+ {
+  "Name": "Protective Link",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 6",
+  "AbilityIncrease": "+1 to Constitution or Intelligence (max 20)",
+  "Description": "When a creature within 30 ft of you that is wearing or wielding one of your infused items takes damage, you can use your reaction to take the damage instead and reduce the damage by :\n1d8 + your Intelligence modifier (2d8 at 11th level and 3d8 at 17th level).\nYou can use this reaction a number of times equal to your proficiency bonus per long rest."
+ },
+ {
+  "Name": "Arcane Positioning Network",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 2",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "As a reaction, when a creature wearing or wielding one of your infused items is targeted by an attack, you may swap positions with that creature if both of you are within 30 ft of each other. You both gain temporary hit points equal to 1d6 + your intelligence modifier.\nBoth creatures must be willing.\nYou can use this feature once per short or long rest."
+ },
+ {
+  "Name": "Distributed Overclock",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 2",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "You can temporarily push your infusions beyond safe limits.\nAs a bonus action, choose one infused item within 30 ft.\nFor 1 minute, the item gains one of the following benefits:\n+ 1 Bonus to Attack Rolls\n+ 1 Bonus to AC\n+ 1d6 Extra Damage Once Per Turn\n+ 10 Ft. Movement Speed\n+ 1 to Spell DC\n+ 1 to Spell Attack Roll\nYou gain one level of exhaustion."
+ },
+ {
+  "Name": "Shared Overclock",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 6, Distributed Overclock feat",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "When you use Distributed Overclock, you may affect a second infused item within 30 ft."
+ },
+ {
+  "Name": "Infusion Conductor",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 2",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "When you cast a spell with range of touch, you may instead deliver the spell through a creature wearing or wielding one of your infused items within 30 ft."
+ },
+ {
+  "Name": "Rapid Reconfiguration",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 2",
+  "AbilityIncrease": "+1 to any ability score",
+  "Description": "You may replace one active infusion with another infusion you know during a short rest instead of a long rest.\nOnce used, this feature cannot be used again until you finish a long rest."
+ },
+ {
+  "Name": "Arcane Redistribution",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 6",
+  "AbilityIncrease": "+1 to Constitution or Intelligence (max 20)",
+  "Description": "When a creature wearing or wielding one of your infused items takes damage, you may use your reaction to redistribute the damage between any number of creatures wearing or wielding your infused items within 30 ft.\nEach creature must take at least 1 damage.\nThis damage cannot be reduced further.\nUses equal to proficiency bonus per long rest."
+ },
+ {
+  "Name": "Arcane Recall",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 2",
+  "AbilityIncrease": "+1 Intelligence (max 20)",
+  "Description": "As a bonus action, you may instantly summon one infused item you created, equipped it and attuned to it if not attuned.\nThe item needs to be within 120ft.\nIf the item is held or worn by an unwilling creature, the creature must succeed on a Strength saving throw against your spell save DC or release the item.\nYou may use this feature once per short rest."
+ },
+ {
+  "Name": "Stabilized Infusions",
+  "Source": "Homebrew",
+  "Prerequisite": "Artificer level 6",
+  "AbilityIncrease": "+1 to Constitution or Intelligence (max 20)",
+  "Description": "When you fail a concentration saving throw, you may add your Intelligence modifier to the roll.\nAdditionally, infused items you create cannot be suppressed by non-magical effects."
+ }
+]
