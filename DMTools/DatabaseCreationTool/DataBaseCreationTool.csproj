@@ -93,6 +93,7 @@
     <Compile Include="Migrations\Migration_1794787400.cs" />
     <Compile Include="Migrations\Migration_1794787500.cs" />
     <Compile Include="Migrations\Migration_1794787600.cs" />
+    <Compile Include="Migrations\Migration_1794787700.cs" />
     <Compile Include="FiveETools\FiveEToolsClassMapper.cs" />
     <Compile Include="FiveETools\FiveEToolsDataFolder.cs" />
     <Compile Include="FiveETools\FiveEToolsFeatMapper.cs" />
@@ -110,6 +111,10 @@
     <None Include="5e-SRD-Monsters.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <EmbeddedResource Include="Homebrew\feats.json" />
+    <EmbeddedResource Include="Homebrew\house-rules.json" />
+    <EmbeddedResource Include="Homebrew\potions.json" />
+    <EmbeddedResource Include="Homebrew\races.json" />
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>

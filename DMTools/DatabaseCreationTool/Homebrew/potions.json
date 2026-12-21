@@ -1,0 +1,22 @@
+[
+ {
+  "Name": "Potion of Healing",
+  "Properties": "Heals 2 × (Class Hit Dice) + 1 × (Constitution modifier)",
+  "Description": "You regain 2 × (Class Hit Dice) + 1 × (Constitution modifier) hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+ },
+ {
+  "Name": "Potion of Greater Healing",
+  "Properties": "Heals 2 × (Class Hit Dice) + 2 × (Constitution modifier)",
+  "Description": "You regain 2 × (Class Hit Dice) + 2 × (Constitution modifier) hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+ },
+ {
+  "Name": "Potion of Superior Healing",
+  "Properties": "Heals 6 × (Class Hit Dice) + 3 × (Constitution modifier)",
+  "Description": "You regain 6 × (Class Hit Dice) + 3 × (Constitution modifier) hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+ },
+ {
+  "Name": "Potion of Supreme Healing",
+  "Properties": "Heals 8 × (Class Hit Dice) + 4 × (Constitution modifier)",
+  "Description": "You regain 8 × (Class Hit Dice) + 4 × (Constitution modifier) hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+ }
+]
