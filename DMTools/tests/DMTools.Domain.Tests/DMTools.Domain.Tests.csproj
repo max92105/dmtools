@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Unit tests of the D&D rules and model. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.Domain\DMTools.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

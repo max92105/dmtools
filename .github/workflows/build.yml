@@ -48,12 +48,11 @@ jobs:
         if: runner.os == 'Windows' && !cancelled()
         run: dotnet format DMTools.slnx --verify-no-changes --exclude src/Data src/Controllers src/DataMigrations src/DatabaseCreationTool legacy
 
-      # Linux and macOS: the WPF application cannot be built there; the tests that use its code (Legacy/) are left out.
+      # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf); the regression tests that
+      # use its code (Legacy/) are left out there.
       - name: Build and test (cross-platform projects)
         if: runner.os != 'Windows'
-        run: |
-          dotnet test --project tests/DMTools.Migrations.Tests -c Release --coverage --coverage-output-format cobertura
-          dotnet test --project tests/DMTools.Regression.Tests -c Release --coverage --coverage-output-format cobertura
+        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release --coverage --coverage-output-format cobertura
 
       - name: Upload test results and coverage
         if: always()

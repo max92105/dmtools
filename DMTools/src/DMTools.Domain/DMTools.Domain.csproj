@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The D&D model: the entities kept in the database and the rules that need no storage. It depends on nothing; every
+    other project depends on it.
+  -->
+
+</Project>

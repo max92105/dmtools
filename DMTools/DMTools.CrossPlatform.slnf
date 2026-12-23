@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "DMTools.slnx",
+    "projects": [
+      "src\\Data\\Data.csproj",
+      "src\\Controllers\\Controllers.csproj",
+      "src\\DataMigrations\\DataMigrations.csproj",
+      "src\\DatabaseCreationTool\\DataBaseCreationTool.csproj",
+      "src\\DMTools.Domain\\DMTools.Domain.csproj",
+      "tests\\DMTools.TestKit\\DMTools.TestKit.csproj",
+      "tests\\DMTools.Domain.Tests\\DMTools.Domain.Tests.csproj",
+      "tests\\DMTools.Migrations.Tests\\DMTools.Migrations.Tests.csproj",
+      "tests\\DMTools.Regression.Tests\\DMTools.Regression.Tests.csproj"
+    ]
+  }
+}

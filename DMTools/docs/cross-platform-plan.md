@@ -30,7 +30,7 @@ each decision we take together; section 12 is the change log.
 | D6 | Unknown friend machines: support the **most common installations** (D7) and **check/install prerequisites automatically where the system allows it**, with a short install guide per system (section 8) | Agreed |
 | D7 | Targets: Windows 10/11 x64; macOS 12+ on Apple Silicon (arm64) and Intel (x64); Linux x64 (Ubuntu/Debian, Fedora, Arch, openSUSE families). Linux arm64: build only if asked | Agreed |
 | D8 | The old **SQLite import** (section 9) is kept, ported to Microsoft.Data.Sqlite, as a command of the database builder (only the owner has an old SQLite database; it was never distributed) | Agreed |
-| D9 | The repo is restructured into `DMTools.*` projects (section 5); namespaces follow folders. Safe for the database: no document stores a .NET type name (`_type`), checked 2026-12-23 | Agreed |
+| D9 | The repo is restructured into `DMTools.*` projects (section 5); namespaces follow folders. Safe for the database: the shipped database stores no .NET type name (`_type`); user databases can (the WPF skill editor writes `Data.VirtualObject.DisplaySkill, Data`), so the persistence mapping resolves those names (phase 1) | Agreed |
 | D10 | **Tests are part of the structure from phase 0**: a regression baseline of today's behaviour first, then one test project per production project, an app test project, and CI on the three systems (section 5) | Agreed |
 | D11 | Distribution: **GitHub releases** (public repository, or private with friends invited); plan B: the installer sent directly (e.g. Discord), with updates done by running the newer installer | Agreed |
 
@@ -69,7 +69,8 @@ needed to keep working.
 - No magic strings or numbers: constants, enums, options.
 - Immutable data as `record`s where it fits; collections exposed as `IReadOnlyList<T>`.
 - `async` all the way, with `CancellationToken` for long work (PDF export, migrations); `async void` only for UI event
-  handlers, and there are none in MVVM views.
+  handlers, and there are none in MVVM views. Exception: the repositories are synchronous, because LiteDB is an
+  embedded synchronous engine and `Task.Run` wrappers would be async-over-sync; view models offload long calls.
 - Errors: exceptions for exceptional cases, `Try...` patterns or result types for expected failures (file missing,
   browser not found). Every exception that reaches the UI is logged and shown with a clear message.
 - Comments explain **why**; XML documentation on public APIs. No commented-out code.
@@ -97,8 +98,8 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
                                         that need no storage (proficiency bonus, ordinal levels...)
     DMTools.Persistence       net10.0   LiteDB: database location, setup (first launch, updates), and the LiteDB
                                         implementations of the repository interfaces declared in Application
-    DMTools.Migrations        net10.0   Migrations, migration runner, embedded homebrew data, 5e.tools importers
-                                        (today's DataMigrations; build-only migrations stay marked NeedsSourceFiles)
+    DMTools.Migrations        net10.0   Migration runner, shippable migrations, embedded homebrew data
+    DMTools.Migrations.FiveETools       Build-only migrations reading the 5e.tools folders, and their importers
     DMTools.Application       net10.0   Use cases with no UI: book export (HTML + PDF), stat block rendering, loot
                                         generation, encounter difficulty, initiative tracking, monster import/export;
                                         the interfaces it needs from outside (IMonsterRepository, IPdfRenderer...)
@@ -126,9 +127,9 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
 Dependency direction (dependencies point inwards):
 - `Domain` depends on nothing.
 - `Application → Domain`. Application declares the interfaces it needs (repositories, PDF renderer, clock...).
-- `Persistence → Application, Domain, Migrations` and `Infrastructure → Application, Domain`: they implement
-  those interfaces.
-- `Migrations → Domain` (and LiteDB).
+- `Persistence → Application, Domain` and `Infrastructure → Application, Domain`: they implement those interfaces.
+- `Migrations → Persistence` (Persistence declares `IDatabaseMigrator`, Migrations implements it); the build-only
+  5e.tools importers are a separate `Migrations.FiveETools` project used by the database builder only.
 - `App` is the composition root: it references everything and wires it up with DI; its view models only use
   `Application` interfaces.
 
@@ -245,11 +246,121 @@ passed (section 10), committed (not pushed).
 3. `DMTools.Migrations`: runner and migrations moved and cleaned; `LegacyMigrationController` fixes become migrations;
    rule added: comparisons normalise line endings (`\r\n` vs `\n`).
 4. `DMTools.DatabaseBuilder`: commands `build`, `migrate`, `import-sqlite`; shipped database path as an argument.
-5. The WPF app keeps working through **a thin adapter**: the old static controller names delegate to the new
-   repositories, marked `[Obsolete]`, deleted with the WPF app. This avoids rewriting WPF screens that will be thrown
-   away.
+5. The WPF app keeps its own data code (moved to `legacy/`) and uses the new database location, initializer and
+   migrations; the new repositories take over its reads in phase 2 and its writes screen by screen in phase 5 (the
+   adapter first planned here was dropped after review: see the detailed design).
 6. Tests: repositories on a temporary database; migrations on a copy of the shipped database (applying twice changes
    nothing; user edits are kept); database initializer (first launch, update, legacy copy).
+
+#### Phase 1 detailed design (2026-12-23, revised after the devil's-advocate review)
+
+**Ground rule: the stored data does not change shape in this phase.** Same collections, same field names, same ids,
+same `_migrations` versions. A user database is only extended by migrations, as the contract says.
+
+**What the review changed** (first version: a WPF adapter converting objects "through the stored document", one
+shared connection, migrations brought to the standards):
+- *No WPF adapter.* The WPF screens rely on the legacy objects' change tracking (`InternalState`) in ways a generic
+  conversion can't keep: partial saves (the skill window saves only skills, delete buttons delete one child at once,
+  the archive import saves nine parts separately), state reset after a save, objects loaded as `New`. Rebuilding
+  those semantics on top of the new repositories would be a large throw-away layer with its own bugs. Instead the WPF
+  app keeps its own data code, unchanged, until its screens are replaced; it uses the new database location,
+  initializer and migrations. The new repositories get their first real use from the WPF app in phase 2 (book export
+  and stat blocks read through them) and take over the writes screen by screen in phase 5.
+- *Open per operation*, as today, behind one class: the WPF data code and the new code open the same file in the
+  same process, which a long-lived shared connection forbids (LiteDB locks the file), and copying the file (backup,
+  "send me your database") stays safe because no connection stays open.
+- *Old migrations and 5e.tools importers are moved, not rewritten*, and kept apart from the shippable migrations.
+- Facts found: documents written by the WPF skill editor carry a .NET type name (`_type: Data.VirtualObject.DisplaySkill,
+  Data`) and extra fields; documents have many shapes (40 field sets in `monsters`) and nulls. The new mapping must
+  read all of them, which is proved by tests on a real user database (below).
+
+**Projects and dependencies** (section 5 updated):
+`Domain ← Application ← Persistence ← Migrations ← Migrations.FiveETools`. Persistence declares `IDatabaseMigrator`;
+Migrations implements it; the composition root (WPF app, later Avalonia app, the database builder) wires them.
+`src/Data` and `src/Controllers` move to `legacy/` (WPF-only from now on, deleted in phase 7).
+
+**DMTools.Domain** (no dependencies):
+- One entity per stored document kind, `sealed class` with settable properties; nested values (class features,
+  class table columns, treasure rows) are `record`s. Each entity models **every stored field** (checked by a
+  round-trip test per collection, below), keeps the stored field names, and stores free text as text (no enums for
+  values that are free text in the documents: an unknown value would throw).
+- Class names speak: `Characteristic` → `AbilityScore`, `SpecialAbility` → `MonsterTrait`, `Action` →
+  `MonsterAction`... (class names are not stored; property names are, so they stay).
+- Ids are assigned on creation (`Guid.NewGuid()`), never `Guid.Empty`.
+- Text is never null (`string`, default empty) unless absence means something (`string?`).
+- No computed properties on entities (LiteDB would store them, as it does today for `InternalState`, `Modifier`,
+  `Display`...). Rules are pure functions: proficiency bonus by CR and by level, ability modifier, ordinals, default
+  damage-modifier dice by CR, multiattack detection, and the parsers of the old monster text fields (speeds, senses,
+  damage types).
+- Reference data with fixed ids (six abilities, 18 skills) as typed constants.
+- `MonsterStatBlock`: the monster with its ability scores, skills, traits, actions, speeds, senses, damage modifiers
+  and armor classes, loaded and saved as one unit over the 9 collections.
+- No change tracking, no `INotifyPropertyChanged` (UI concerns: view models, phase 5).
+
+**DMTools.Application** (phase 1 part): repository interfaces per kind of data, **synchronous** (exception to
+"async all the way", written in section 4: LiteDB is an embedded synchronous engine; `Task.Run` wrappers would be
+async-over-sync; view models offload long calls). `IMonsterRepository`, `IPlayerCharacterRepository`,
+`IEncounterRepository`, `IInitiativeRepository`, `IFeatRepository`, `IRaceRepository`, `ICharacterClassRepository`,
+`IHouseRuleRepository`, `IItemRepository`, `ILootTableRepository`, `IReferenceDataRepository`. The integrity rules of
+today's controllers move with them (deleting a class deletes its subclasses; renaming an item renames its loot
+entries; deleting an item keeps its loot entries as name-only lines).
+
+**DMTools.Persistence**:
+- `DatabaseLocation`: user database in `SpecialFolder.LocalApplicationData/DMTools` (`%LocalAppData%`,
+  `~/Library/Application Support`, `~/.local/share`); shipped database next to the program; the DM Tools 1.1 copy in
+  `C:\Program Files\DMTools` on Windows only; an explicit path overrides it. No `ConfigurationManager`.
+- `DocumentMapping`: the one `BsonMapper`: non-nullable text reads `null` as empty (a member-resolution hook, checked
+  with `NullabilityInfoContext`), and the .NET type names written by DM Tools 1.x (`_type`) resolve to domain types.
+  `CollectionNames` constants.
+- `DatabaseConnection.Open()`: the one place that opens LiteDB (path + mapping), per operation.
+- Repositories (a small generic base for find all / find / upsert / delete; multi-collection writes in one
+  transaction).
+- `DatabaseInitializer`: first launch (1.1 copy on Windows, else the shipped database; clear read-only), backup
+  `DmToolDatabase.before-update.db` before migrating, pending migrations through `IDatabaseMigrator`. Returns a
+  `DatabaseInitializationResult`, logs with `ILogger`; no UI.
+- `AddPersistence(...)` for DI.
+
+**DMTools.Migrations** (shippable, held to the standards):
+- Runner: applies a migration and records it **in one transaction**; takes a `CancellationToken` (checked between
+  migrations); logs with `ILogger`; loads migrations from the assemblies it is given (the app gives only this one).
+  `Down`/`MigrateDown` removed (never used; the before-update backup is the safety net). `NeedsSourceFiles` removed:
+  belonging to `Migrations.FiveETools` says it.
+- The three shippable migrations (1794787700, 800, 900), versions unchanged; their "update only if unchanged" checks
+  use one text comparison that ignores `\r\n`/`\n`.
+- `LegacyMigrationController` becomes three migrations (structured statistics from the old text fields; monster AC
+  from its first AC entry; type casing, grouping names that differ only by case instead of crashing, type lists
+  seeded when empty) and one `MonsterStatisticsBackfill` service that the WPF archive import also calls, so monsters
+  imported from old archives still get their structured statistics. The AC copy and the casing fix change derived
+  values, written down as exceptions in the data contract (README). On the shipped database they change nothing
+  (checked: its content snapshot stays identical; only the list of applied migrations grows).
+- New migrations: `BsonDocument` for structure changes; domain types only to add records.
+
+**DMTools.Migrations.FiveETools** (build-only): the seven migrations that read the 5e.tools folders and their
+importers, moved, switched from the legacy objects to the domain entities, otherwise unchanged; listed as legacy code
+(no nullable/analyzers) until they are cleaned in a later phase. No console prompts in a library: the folder comes
+from an option or environment variable, else the migration fails with a clear message. Checked once by building a
+database from scratch with today's tool and with the new one and comparing their content without ids.
+
+**DMTools.DatabaseBuilder** (today's DatabaseCreationTool): `System.CommandLine`; `migrate` (all pending, including
+5e.tools; `--database`, default the repository's `database/` file), `build --output` (from scratch),
+`import-sqlite --source` (Microsoft.Data.Sqlite). No menu, no `App.config`.
+
+**WPF app**: start-up uses `DatabaseLocation` + `DatabaseInitializer` + the migrator (shows a message from the
+result) and no longer runs the start-up fixes; its data code points at the same path. Nothing else changes.
+
+**Tests**:
+- Domain: the rules and parsers.
+- Persistence: each repository on a temporary database; a **round trip per collection on the shipped database**
+  (document → entity → document equals the original, apart from the computed fields and null → empty text);
+  reading a **DM Tools 1.x user database generated by today's code** at test time (legacy controllers: new monster,
+  skills from the skill window, player characters, encounters, saved fight, homebrew...), which covers `_type`,
+  nulls and old shapes; the initializer (first launch, update with backup, missing shipped database, legacy copy on
+  Windows).
+- Migrations: as today, plus the new migrations (on the shipped database: no content change; on fixtures: backfill,
+  casing with duplicates), transaction (a failing migration is not recorded), line endings.
+
+**Order of work** (one commit each; build and tests green at every step): Domain → Application interfaces +
+Persistence → Migrations + Migrations.FiveETools → WPF start-up, legacy moves → DatabaseBuilder → phase review.
 
 ### Phase 2: application core and portable PDF
 
@@ -400,3 +511,6 @@ None at the moment. Answered on 2026-12-23:
   recorded from today's code before phase 0 changes anything, one test project per layer, TestKit, headless UI tests,
   CI on the three systems); distribution plan B.
 - 2026-12-23: phase 0 delivered (see the "Delivered" notes under phase 0).
+- 2026-12-23: phase 1 detailed design, revised after a devil's-advocate review: no WPF adapter, open per operation,
+  `Migrations → Persistence`, build-only importers in their own project, synchronous repositories, `_type` in user
+  databases (D9 corrected), round-trip and user-database tests.

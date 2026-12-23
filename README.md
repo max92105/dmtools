@@ -15,8 +15,7 @@ run `git lfs pull` after cloning).
 cd DMTools
 dotnet build DMTools.slnx                              # Windows: everything, including the WPF application
 dotnet test --solution DMTools.slnx                    # Windows: every test
-dotnet test --project tests/DMTools.Migrations.Tests    # Linux / macOS: the cross-platform tests
-dotnet test --project tests/DMTools.Regression.Tests
+dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everything but the WPF application
 ```
 
 ## Layout
