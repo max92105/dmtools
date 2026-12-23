@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What DM Tools does, without any user interface: the use cases, and the interfaces they need from the outside
+    world (Persistence/: the repositories), implemented by the Persistence and Infrastructure projects.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Domain\DMTools.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

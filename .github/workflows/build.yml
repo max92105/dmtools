@@ -46,7 +46,7 @@ jobs:
       # Skips the folders still under the old standards: the same list as IsLegacyCode in DMTools/Directory.Build.props.
       - name: Check code style (new code)
         if: runner.os == 'Windows' && !cancelled()
-        run: dotnet format DMTools.slnx --verify-no-changes --exclude src/Data src/Controllers src/DataMigrations src/DatabaseCreationTool legacy
+        run: dotnet format DMTools.slnx --verify-no-changes --exclude src/DataMigrations src/DatabaseCreationTool legacy
 
       # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf); the regression tests that
       # use its code (Legacy/) are left out there.

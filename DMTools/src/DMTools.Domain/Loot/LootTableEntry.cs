@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Loot;
 
 /// <summary>A line of a loot table: an item of the library, or just a name ("Weapon +1").</summary>
-public sealed class LootTableEntry : IEntity
+public sealed class LootTableEntry : IEntity, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Monsters;
 
 /// <summary>An action, bonus action, reaction, legendary action or lair action of a monster.</summary>
-public sealed class MonsterAction : IMonsterPart
+public sealed class MonsterAction : IMonsterPart, IOrdered
 {
     private const string MultiattackName = "Multiattack";
 

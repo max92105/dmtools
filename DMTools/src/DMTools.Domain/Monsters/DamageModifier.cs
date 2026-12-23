@@ -4,7 +4,7 @@ namespace DMTools.Domain.Monsters;
 /// A damage vulnerability, resistance or immunity of a monster. Vulnerabilities and resistances carry a homebrew dice
 /// pool ("Fire (2d6)"); immunities have none.
 /// </summary>
-public sealed class DamageModifier : IMonsterPart
+public sealed class DamageModifier : IMonsterPart, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

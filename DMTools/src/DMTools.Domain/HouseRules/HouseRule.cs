@@ -4,7 +4,7 @@ namespace DMTools.Domain.HouseRules;
 /// A house rule: a title and a text. In the text, a line starting with "## " is a sub-heading, and consecutive lines
 /// with " | " make a table whose first line is the header.
 /// </summary>
-public sealed class HouseRule : IEntity
+public sealed class HouseRule : IEntity, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

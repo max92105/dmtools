@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Monsters;
 
 /// <summary>One of a monster's senses ("darkvision 60 ft.", "passive Perception 12").</summary>
-public sealed class MonsterSense : IMonsterPart
+public sealed class MonsterSense : IMonsterPart, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

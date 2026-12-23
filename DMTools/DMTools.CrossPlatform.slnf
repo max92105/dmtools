@@ -2,15 +2,18 @@
   "solution": {
     "path": "DMTools.slnx",
     "projects": [
-      "src\\Data\\Data.csproj",
-      "src\\Controllers\\Controllers.csproj",
+      "legacy\\Data\\Data.csproj",
+      "legacy\\Controllers\\Controllers.csproj",
       "src\\DataMigrations\\DataMigrations.csproj",
       "src\\DatabaseCreationTool\\DataBaseCreationTool.csproj",
       "src\\DMTools.Domain\\DMTools.Domain.csproj",
       "tests\\DMTools.TestKit\\DMTools.TestKit.csproj",
       "tests\\DMTools.Domain.Tests\\DMTools.Domain.Tests.csproj",
       "tests\\DMTools.Migrations.Tests\\DMTools.Migrations.Tests.csproj",
-      "tests\\DMTools.Regression.Tests\\DMTools.Regression.Tests.csproj"
+      "tests\\DMTools.Regression.Tests\\DMTools.Regression.Tests.csproj",
+      "src\\DMTools.Core\\DMTools.Core.csproj",
+      "src\\DMTools.Persistence\\DMTools.Persistence.csproj",
+      "tests\\DMTools.Persistence.Tests\\DMTools.Persistence.Tests.csproj"
     ]
   }
 }

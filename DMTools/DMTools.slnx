@@ -11,18 +11,21 @@
     <File Path="docs/cross-platform-plan.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Controllers/Controllers.csproj" />
-    <Project Path="src/Data/Data.csproj" />
     <Project Path="src/DatabaseCreationTool/DataBaseCreationTool.csproj" />
     <Project Path="src/DataMigrations/DataMigrations.csproj" />
+    <Project Path="src/DMTools.Core/DMTools.Core.csproj" />
     <Project Path="src/DMTools.Domain/DMTools.Domain.csproj" />
+    <Project Path="src/DMTools.Persistence/DMTools.Persistence.csproj" />
   </Folder>
   <Folder Name="/legacy/">
+    <Project Path="legacy/Controllers/Controllers.csproj" />
+    <Project Path="legacy/Data/Data.csproj" />
     <Project Path="legacy/DMTools.Wpf/DMTools.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DMTools.Domain.Tests/DMTools.Domain.Tests.csproj" />
     <Project Path="tests/DMTools.Migrations.Tests/DMTools.Migrations.Tests.csproj" />
+    <Project Path="tests/DMTools.Persistence.Tests/DMTools.Persistence.Tests.csproj" />
     <Project Path="tests/DMTools.Regression.Tests/DMTools.Regression.Tests.csproj" />
     <Project Path="tests/DMTools.TestKit/DMTools.TestKit.csproj" />
   </Folder>

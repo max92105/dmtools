@@ -97,10 +97,10 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
     DMTools.Domain            net10.0   Entities and value objects (Monster, CharacterClass, Feat...), enums, rules
                                         that need no storage (proficiency bonus, ordinal levels...)
     DMTools.Persistence       net10.0   LiteDB: database location, setup (first launch, updates), and the LiteDB
-                                        implementations of the repository interfaces declared in Application
+                                        implementations of the repository interfaces declared in Core
     DMTools.Migrations        net10.0   Migration runner, shippable migrations, embedded homebrew data
     DMTools.Migrations.FiveETools       Build-only migrations reading the 5e.tools folders, and their importers
-    DMTools.Application       net10.0   Use cases with no UI: book export (HTML + PDF), stat block rendering, loot
+    DMTools.Core       net10.0   Use cases with no UI: book export (HTML + PDF), stat block rendering, loot
                                         generation, encounter difficulty, initiative tracking, monster import/export;
                                         the interfaces it needs from outside (IMonsterRepository, IPdfRenderer...)
     DMTools.Infrastructure    net10.0   Operating-system adapters: Chromium PDF renderer (browser locator +
@@ -110,7 +110,7 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
                                         runs migrations, imports an old SQLite database
   tests/
     DMTools.Domain.Tests          unit tests of the rules
-    DMTools.Application.Tests     unit tests of the use cases (fakes for repositories, PDF renderer, clock, dice)
+    DMTools.Core.Tests     unit tests of the use cases (fakes for repositories, PDF renderer, clock, dice)
     DMTools.Persistence.Tests     integration tests on temporary LiteDB files
     DMTools.Migrations.Tests      migrations on a copy of the shipped database
     DMTools.Infrastructure.Tests  browser locator, PDF smoke test (skipped where no Chromium), prerequisite checks
@@ -126,12 +126,12 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
 
 Dependency direction (dependencies point inwards):
 - `Domain` depends on nothing.
-- `Application → Domain`. Application declares the interfaces it needs (repositories, PDF renderer, clock...).
-- `Persistence → Application, Domain` and `Infrastructure → Application, Domain`: they implement those interfaces.
+- `Core → Domain`. Core declares the interfaces it needs (repositories, PDF renderer, clock...).
+- `Persistence → Core, Domain` and `Infrastructure → Core, Domain`: they implement those interfaces.
 - `Migrations → Persistence` (Persistence declares `IDatabaseMigrator`, Migrations implements it); the build-only
   5e.tools importers are a separate `Migrations.FiveETools` project used by the database builder only.
 - `App` is the composition root: it references everything and wires it up with DI; its view models only use
-  `Application` interfaces.
+  `Core` interfaces.
 
 ### 5.1 Built to be tested
 
@@ -165,7 +165,7 @@ PDFs and checking the database).
 
 | Kind | Project | Runs |
 |---|---|---|
-| Unit | Domain, Application, App (view models) | Every build, CI on the three systems |
+| Unit | Domain, Core, App (view models) | Every build, CI on the three systems |
 | Integration | Persistence, Migrations, Infrastructure | Every build, CI on the three systems |
 | Regression baseline | Regression | Every build, CI on the three systems |
 | UI (headless) | App | CI on the three systems |
@@ -173,7 +173,7 @@ PDFs and checking the database).
 
 Test framework: **xUnit** (with `Assert`; no commercial assertion library). Code coverage is collected in CI
 (Microsoft.Testing.Extensions.CodeCoverage, Cobertura report) and shown, without a blocking threshold at first;
-Domain and Application aim at high coverage. Tests run on the Microsoft Testing Platform (xUnit v3).
+Domain and Core aim at high coverage. Tests run on the Microsoft Testing Platform (xUnit v3).
 Test names read as sentences: `Export_prints_each_feature_once`, `Migration_keeps_a_feat_edited_by_the_user`.
 
 ## 6. What goes where (from today's code)
@@ -182,14 +182,14 @@ Test names read as sentences: `Export_prints_each_feature_once`, `Migration_keep
 |---|---|
 | `Data/Objects`, `Data/DataModels` | `DMTools.Domain` (entities), cleaned up: nullable annotations, no persistence concerns |
 | `Data/Constants/DatabaseInfo`, `App.config` | `DMTools.Persistence` `DatabaseLocation` (options; no `ConfigurationManager`) |
-| `Controllers/*DataController` (16 static classes, organised **per screen**: "MonsterEditionPageDataController"...) and `Controllers/Factories` | Repositories **per kind of data**: interfaces in `DMTools.Application`, LiteDB implementations in `DMTools.Persistence` |
+| `Controllers/*DataController` (16 static classes, organised **per screen**: "MonsterEditionPageDataController"...) and `Controllers/Factories` | Repositories **per kind of data**: interfaces in `DMTools.Core`, LiteDB implementations in `DMTools.Persistence` |
 | `Controllers/LegacyMigrationController` (data fixes run at every app start, ~80 s on a fresh database) | Proper migrations in `DMTools.Migrations`, run once |
 | `DMTools/Helpers/DatabaseSetup` | `DMTools.Persistence` `DatabaseInitializer` (no `MessageBox`; reports through logging/results) |
-| `DMTools/Helpers/Book/*` (except the preview) + `Html/Book` | `DMTools.Application` `BookExport` (`IPdfRenderer` interface) |
+| `DMTools/Helpers/Book/*` (except the preview) + `Html/Book` | `DMTools.Core` `BookExport` (`IPdfRenderer` interface) |
 | `EdgePdfPrinter` (Windows registry, Edge only) | `DMTools.Infrastructure` `ChromiumPdfRenderer` + `ChromiumLocator` (Edge/Chrome/Chromium/Brave on each OS) + `ChromiumDownloader` (chrome-headless-shell, one time) |
-| `StatBlockHelper` + template | `DMTools.Application` `StatBlockRenderer` (font embedded, no Georgia dependency) |
-| Logic inside WPF code-behind (loot rolls, encounter XP, initiative order, filters...) | `DMTools.Application` services, unit-tested |
-| `MonsterFileHelper` (WinForms folder dialog, `@"\..."` paths) | `DMTools.Application` `MonsterArchive` + `IFilePickerService` in the app |
+| `StatBlockHelper` + template | `DMTools.Core` `StatBlockRenderer` (font embedded, no Georgia dependency) |
+| Logic inside WPF code-behind (loot rolls, encounter XP, initiative order, filters...) | `DMTools.Core` services, unit-tested |
+| `MonsterFileHelper` (WinForms folder dialog, `@"\..."` paths) | `DMTools.Core` `MonsterArchive` + `IFilePickerService` in the app |
 | WPF pages/windows | Avalonia views + view models (phase 5) |
 | `DatabaseCreationTool` + `SqliteToLiteDbImporter` (System.Data.SQLite) | `DMTools.DatabaseBuilder` with commands `build`, `migrate`, `import-sqlite` (Microsoft.Data.Sqlite) |
 
@@ -241,7 +241,7 @@ passed (section 10), committed (not pushed).
 1. `DMTools.Domain`: entities cleaned (nullable, naming, no UI/DB concerns), D&D rules that need no storage.
 2. `DMTools.Persistence`: `DatabaseLocation` (per-user folder on each OS; legacy `C:\Program Files` copy on Windows
    only), `DatabaseInitializer` (first launch, backup, pending migrations), LiteDB repositories implementing the
-   interfaces declared in `DMTools.Application` (created in this phase with the first use cases that need them), one
+   interfaces declared in `DMTools.Core` (created in this phase with the first use cases that need them), one
    LiteDB connection strategy in one place.
 3. `DMTools.Migrations`: runner and migrations moved and cleaned; `LegacyMigrationController` fixes become migrations;
    rule added: comparisons normalise line endings (`\r\n` vs `\n`).
@@ -274,8 +274,10 @@ shared connection, migrations brought to the standards):
   Data`) and extra fields; documents have many shapes (40 field sets in `monsters`) and nulls. The new mapping must
   read all of them, which is proved by tests on a real user database (below).
 
-**Projects and dependencies** (section 5 updated):
-`Domain ← Application ← Persistence ← Migrations ← Migrations.FiveETools`. Persistence declares `IDatabaseMigrator`;
+**Projects and dependencies** (section 5 updated). `DMTools.Application` is named **`DMTools.Core`**: a namespace
+`DMTools.Application` would hide the `Application` class of WPF and Avalonia in every `DMTools.*` file (175 uses in
+the WPF app alone).
+`Domain ← Core ← Persistence ← Migrations ← Migrations.FiveETools`. Persistence declares `IDatabaseMigrator`;
 Migrations implements it; the composition root (WPF app, later Avalonia app, the database builder) wires them.
 `src/Data` and `src/Controllers` move to `legacy/` (WPF-only from now on, deleted in phase 7).
 
@@ -297,7 +299,7 @@ Migrations implements it; the composition root (WPF app, later Avalonia app, the
   and armor classes, loaded and saved as one unit over the 9 collections.
 - No change tracking, no `INotifyPropertyChanged` (UI concerns: view models, phase 5).
 
-**DMTools.Application** (phase 1 part): repository interfaces per kind of data, **synchronous** (exception to
+**DMTools.Core** (phase 1 part): repository interfaces per kind of data, **synchronous** (exception to
 "async all the way", written in section 4: LiteDB is an embedded synchronous engine; `Task.Run` wrappers would be
 async-over-sync; view models offload long calls). `IMonsterRepository`, `IPlayerCharacterRepository`,
 `IEncounterRepository`, `IInitiativeRepository`, `IFeatRepository`, `IRaceRepository`, `ICharacterClassRepository`,
@@ -359,12 +361,11 @@ result) and no longer runs the start-up fixes; its data code points at the same 
 - Migrations: as today, plus the new migrations (on the shipped database: no content change; on fixtures: backfill,
   casing with duplicates), transaction (a failing migration is not recorded), line endings.
 
-**Order of work** (one commit each; build and tests green at every step): Domain → Application interfaces +
-Persistence → Migrations + Migrations.FiveETools → WPF start-up, legacy moves → DatabaseBuilder → phase review.
+**Order of work** (one commit each; build and tests green at every step): Domain → Core interfaces + Persistence → Migrations + Migrations.FiveETools → WPF start-up, legacy moves → DatabaseBuilder → phase review.
 
 ### Phase 2: application core and portable PDF
 
-1. `DMTools.Application`: book export (text model, exporters, HTML document), stat block renderer, monster archive,
+1. `DMTools.Core`: book export (text model, exporters, HTML document), stat block renderer, monster archive,
    and the logic extracted from WPF code-behind (loot, encounter difficulty, initiative), each with tests.
 2. `DMTools.Infrastructure`: `ChromiumLocator` (per OS), `ChromiumPdfRenderer`, `ChromiumDownloader` (with consent,
    progress, cancellation; stored in the app data folder; Linux arm64 needs a system Chromium), prerequisite checks
@@ -472,7 +473,7 @@ maintained, cross-platform library). If nobody has an old SQLite database any mo
 |---|---|
 | 0 Regression baseline, foundations, .NET 10, CI | 3–4 |
 | 1 Domain, persistence, migrations | 4–6 |
-| 2 Application core + PDF | 3–5 |
+| 2 Core (use cases) + PDF | 3–5 |
 | 3 Windows installer | 2–3 |
 | 4 Avalonia foundations + spike + gate | 4–6 |
 | 5 Screens (MVVM) | 25–35 |

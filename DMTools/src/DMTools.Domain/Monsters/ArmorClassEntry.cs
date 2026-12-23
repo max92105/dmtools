@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Monsters;
 
 /// <summary>One armor class of a monster ("15 (natural armor)"); the first one is its main armor class.</summary>
-public sealed class ArmorClassEntry : IMonsterPart
+public sealed class ArmorClassEntry : IMonsterPart, IOrdered
 {
     /// <summary>The label of an armor class shown without a label.</summary>
     public const string DefaultLabel = "Default";

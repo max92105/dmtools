@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The database: where it is, how it is opened and mapped, how it is prepared when DM Tools starts, and the LiteDB
+    implementations of the repositories declared in DMTools.Core.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Core\DMTools.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LiteDB" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.Persistence.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Races;
 
 /// <summary>A trait bought with Race Points: common to all races, or locked to one race.</summary>
-public sealed class RaceTrait : IEntity
+public sealed class RaceTrait : IEntity, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

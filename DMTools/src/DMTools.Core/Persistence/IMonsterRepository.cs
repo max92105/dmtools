@@ -1,0 +1,27 @@
+using DMTools.Domain.Monsters;
+
+namespace DMTools.Core.Persistence;
+
+/// <summary>The monsters and their stat blocks.</summary>
+public interface IMonsterRepository
+{
+    /// <summary>Every monster (without its parts), by name.</summary>
+    IReadOnlyList<Monster> GetAll();
+
+    /// <summary>The monsters whose name contains <paramref name="text"/>, ignoring case, by name.</summary>
+    IReadOnlyList<Monster> SearchByName(string text);
+
+    /// <summary>The monster with all its parts, or null when there is no such monster.</summary>
+    MonsterStatBlock? FindStatBlock(Guid monsterId);
+
+    /// <summary>
+    /// Creates or replaces the monster and all its parts: parts no longer in the stat block are deleted. The order of
+    /// each list is kept (Multiattack first among the actions), and the monster's armor class becomes the first armor
+    /// class entry's.
+    /// </summary>
+    /// <exception cref="ArgumentException">A part belongs to another monster.</exception>
+    void Save(MonsterStatBlock statBlock);
+
+    /// <summary>Deletes the monster and all its parts.</summary>
+    void Delete(Guid monsterId);
+}

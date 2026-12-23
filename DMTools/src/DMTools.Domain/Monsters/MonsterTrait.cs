@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Monsters;
 
 /// <summary>A special trait of a monster (Keen Smell, Pack Tactics, Spellcasting...).</summary>
-public sealed class MonsterTrait : IMonsterPart
+public sealed class MonsterTrait : IMonsterPart, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

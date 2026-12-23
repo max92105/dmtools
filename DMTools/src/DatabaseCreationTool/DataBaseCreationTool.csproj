@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Data\Data.csproj" />
+    <ProjectReference Include="..\..\legacy\Data\Data.csproj" />
     <ProjectReference Include="..\DataMigrations\DataMigrations.csproj" />
   </ItemGroup>
 

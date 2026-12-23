@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Races;
 
 /// <summary>A race of the Race Points system (Elf, Dwarf...): it unlocks its own traits.</summary>
-public sealed class Race : IEntity
+public sealed class Race : IEntity, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

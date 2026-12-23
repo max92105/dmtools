@@ -1,7 +1,7 @@
 namespace DMTools.Domain.Monsters;
 
 /// <summary>One of a monster's speeds ("fly 60 ft.").</summary>
-public sealed class MonsterSpeed : IMonsterPart
+public sealed class MonsterSpeed : IMonsterPart, IOrdered
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
