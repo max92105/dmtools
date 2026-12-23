@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Helpers shared by the test projects: approved files, temporary files, the shipped database, database snapshots. -->
+
+  <ItemGroup>
+    <!-- Every test project that references the kit gets a copy of the shipped database in its output folder. -->
+    <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LiteDB" />
+  </ItemGroup>
+
+</Project>

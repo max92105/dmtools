@@ -1,19 +1,67 @@
-# Builds the solution on a fresh Windows machine on every push / PR.
-# If this goes red, a fresh clone of the repo will not build either.
-name: Build
+# Builds and tests DM Tools on every push and pull request, on Windows, Linux and macOS.
+# If this goes red, a fresh clone of the repository does not build, or a regression slipped in.
+name: Build and test
 
 on:
   push:
   pull_request:
 
 jobs:
-  build:
-    runs-on: windows-latest
+  build-and-test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: DMTools
+
     steps:
       - uses: actions/checkout@v4
 
-      - uses: microsoft/setup-msbuild@v2
+      # The shipped database is stored with Git LFS. It is cached between runs, so each run does not use up the LFS
+      # bandwidth quota. Without it, the build would ship a small pointer file instead of the database.
+      - name: List LFS files
+        shell: bash
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > ../.lfs-assets-id
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+      - name: Pull LFS files
+        run: git lfs pull
 
-      - name: Restore and build
-        working-directory: DMTools
-        run: msbuild DMTools.sln -restore -p:Configuration=Release -m -v:minimal
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+
+      # Windows: the whole solution, including the WPF application and the tests that still use its code.
+      - name: Build and test (Windows, whole solution)
+        if: runner.os == 'Windows'
+        run: dotnet test --solution DMTools.slnx -c Release --coverage --coverage-output-format cobertura
+
+      # Skips the folders still under the old standards: the same list as IsLegacyCode in DMTools/Directory.Build.props.
+      - name: Check code style (new code)
+        if: runner.os == 'Windows' && !cancelled()
+        run: dotnet format DMTools.slnx --verify-no-changes --exclude src/Data src/Controllers src/DataMigrations src/DatabaseCreationTool legacy
+
+      # Linux and macOS: the WPF application cannot be built there; the tests that use its code (Legacy/) are left out.
+      - name: Build and test (cross-platform projects)
+        if: runner.os != 'Windows'
+        run: |
+          dotnet test --project tests/DMTools.Migrations.Tests -c Release --coverage --coverage-output-format cobertura
+          dotnet test --project tests/DMTools.Regression.Tests -c Release --coverage --coverage-output-format cobertura
+
+      - name: Upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: |
+            DMTools/tests/**/TestResults/**
+            DMTools/TestResults/**
+            DMTools/tests/**/Approved/*.received.*
+          if-no-files-found: ignore

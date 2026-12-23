@@ -1,0 +1,402 @@
+# DM Tools 2: Windows, macOS and Linux on .NET 10 — final plan
+
+Status: **agreed direction, ready to iterate**. Last revision: 2026-12-23.
+This document is the working contract: decisions, standards, phases, and how each phase is delivered. Change it with
+each decision we take together; section 12 is the change log.
+
+---
+
+## 1. Goals
+
+1. DM Tools runs on **Windows, macOS and Linux** from one code base, and installs on most machines without the user
+   having to know anything technical.
+2. Everything moves to **.NET 10**.
+3. The code is **rebuilt to current Microsoft standards**: clean, readable, code that explains itself, small methods,
+   repeated patterns written once. Projects, classes and interfaces are created, renamed or removed as needed.
+4. The app keeps its **database shipped with the app** (LiteDB), updated by migrations that never overwrite what a user
+   changed (`DataMigrations/README.md`).
+5. A **dark theme** everywhere.
+6. Windows users can be given a working version at any time during the work.
+
+## 2. Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | UI framework: **Avalonia 12** (MIT, .NET 10, free WebView on the three systems) | Agreed |
+| D2 | **Dark theme**: Avalonia Fluent theme in its dark variant, with the app's amber/parchment palette; native title bars in dark mode (Windows 11 and macOS follow the app's dark variant; Linux follows the desktop theme) | Agreed |
+| D3 | Look "close to today", not pixel-identical: no port of the 250 per-page templates | Agreed (needed for D1 within a reasonable effort) |
+| D4 | **MVVM** for the new UI (CommunityToolkit.Mvvm), dependency injection (Microsoft.Extensions.Hosting), services behind interfaces. This is the current Microsoft/Avalonia standard; it costs more than porting code-behind but makes the code testable on the three systems (section 4) | Agreed |
+| D5 | Installers and updates: **Velopack** on the three systems, packId `DMToolsApp` (never `DMTools`: Velopack deletes `%LocalAppData%\{packId}` on uninstall, and `%LocalAppData%\DMTools` holds the database) | Agreed |
+| D6 | Unknown friend machines: support the **most common installations** (D7) and **check/install prerequisites automatically where the system allows it**, with a short install guide per system (section 8) | Agreed |
+| D7 | Targets: Windows 10/11 x64; macOS 12+ on Apple Silicon (arm64) and Intel (x64); Linux x64 (Ubuntu/Debian, Fedora, Arch, openSUSE families). Linux arm64: build only if asked | Agreed |
+| D8 | The old **SQLite import** (section 9) is kept, ported to Microsoft.Data.Sqlite, as a command of the database builder (only the owner has an old SQLite database; it was never distributed) | Agreed |
+| D9 | The repo is restructured into `DMTools.*` projects (section 5); namespaces follow folders. Safe for the database: no document stores a .NET type name (`_type`), checked 2026-12-23 | Agreed |
+| D10 | **Tests are part of the structure from phase 0**: a regression baseline of today's behaviour first, then one test project per production project, an app test project, and CI on the three systems (section 5) | Agreed |
+| D11 | Distribution: **GitHub releases** (public repository, or private with friends invited); plan B: the installer sent directly (e.g. Discord), with updates done by running the newer installer | Agreed |
+
+## 3. Working agreement
+
+- Work goes **phase by phase** (section 7). Within a phase, small coherent commits. **I commit, I never push**; you
+  review and push each phase.
+- A phase is reported "done" only after the **phase review** (section 10) has passed: build, tests, app run, the
+  checklist, and an independent code review by a separate agent whose findings are fixed or explained.
+- Each phase ends with a short report: what changed, how it was verified, what is left, decisions needed.
+- Anything that would change a decision of section 2, or the database contract, is asked before it is done.
+
+## 4. Engineering standards
+
+These apply to all new and rewritten code. The WPF project, which is deleted in phase 7, only gets the minimum changes
+needed to keep working.
+
+**Language and project settings** (one `Directory.Build.props` for the whole repo):
+- `net10.0`, C# latest, `Nullable` enabled, `ImplicitUsings` enabled, `TreatWarningsAsErrors` true,
+  `AnalysisLevel` = `latest-recommended` (built-in .NET analyzers), `EnforceCodeStyleInBuild` true.
+- **Central package management** (`Directory.Packages.props`): one version per package for the whole repo.
+- `global.json` pins the .NET 10 SDK. `.editorconfig` with the Microsoft C# conventions; `dotnet format
+  --verify-no-changes` runs in CI.
+
+**Naming and layout** ([.NET naming guidelines](https://learn.microsoft.com/dotnet/standard/design-guidelines/naming-guidelines)):
+- PascalCase for types, methods, properties, constants; camelCase for parameters and locals; `_camelCase` for private
+  fields; interfaces start with `I`; async methods end with `Async`.
+- One public type per file, file name = type name, file-scoped namespaces, namespace = project + folder.
+- Names say what things are and do (`EncounterDifficultyCalculator.Calculate(party, monsters)`), never how
+  (`Helper`, `Manager`, `Util`, `Data2`). Domain words of D&D are used as they are in the books.
+
+**Clean code**:
+- Small methods doing one thing at one level of abstraction; guard clauses instead of nested `if`s.
+- A pattern used more than twice is written once (a base class, an extension, a service, a shared style or control).
+- No static mutable state; dependencies come through constructors (DI). Static only for pure functions and constants.
+- No magic strings or numbers: constants, enums, options.
+- Immutable data as `record`s where it fits; collections exposed as `IReadOnlyList<T>`.
+- `async` all the way, with `CancellationToken` for long work (PDF export, migrations); `async void` only for UI event
+  handlers, and there are none in MVVM views.
+- Errors: exceptions for exceptional cases, `Try...` patterns or result types for expected failures (file missing,
+  browser not found). Every exception that reaches the UI is logged and shown with a clear message.
+- Comments explain **why**; XML documentation on public APIs. No commented-out code.
+
+**UI (Avalonia)**:
+- MVVM with **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`, source-generated).
+- **Compiled bindings** everywhere (`x:DataType`); a view has no logic beyond view-only behaviour.
+- View-model-first navigation through `INavigationService`; a view is found from its view model by convention.
+- Platform interactions behind services: `IDialogService`, `IFilePickerService`, `ILauncherService`,
+  `INotificationService`, `IWebPreviewService`. View models never touch Avalonia types, so they are tested without UI.
+- One theme project folder: palette (resources), shared styles, a few shared controls. No per-view templates.
+
+**Logging**: Microsoft.Extensions.Logging with a rolling log file in the app data folder (Serilog file sink). The
+Configuration screen shows where the log and the database are, so a friend can send the log when something fails.
+
+**Tests**: see section 5. Every change comes with its tests; a bug fix starts with a test that reproduces it.
+
+## 5. Target structure
+
+```
+DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build.props, Directory.Packages.props,
+                              .editorconfig and global.json beside it
+  src/
+    DMTools.Domain            net10.0   Entities and value objects (Monster, CharacterClass, Feat...), enums, rules
+                                        that need no storage (proficiency bonus, ordinal levels...)
+    DMTools.Persistence       net10.0   LiteDB: database location, setup (first launch, updates), and the LiteDB
+                                        implementations of the repository interfaces declared in Application
+    DMTools.Migrations        net10.0   Migrations, migration runner, embedded homebrew data, 5e.tools importers
+                                        (today's DataMigrations; build-only migrations stay marked NeedsSourceFiles)
+    DMTools.Application       net10.0   Use cases with no UI: book export (HTML + PDF), stat block rendering, loot
+                                        generation, encounter difficulty, initiative tracking, monster import/export;
+                                        the interfaces it needs from outside (IMonsterRepository, IPdfRenderer...)
+    DMTools.Infrastructure    net10.0   Operating-system adapters: Chromium PDF renderer (browser locator +
+                                        downloader), prerequisite checks, logging setup
+    DMTools.App               net10.0   Avalonia: views, view models, theme, platform services, startup (host + DI)
+    DMTools.DatabaseBuilder   net10.0   Console tool (today's DatabaseCreationTool): builds the shipped database,
+                                        runs migrations, imports an old SQLite database
+  tests/
+    DMTools.Domain.Tests          unit tests of the rules
+    DMTools.Application.Tests     unit tests of the use cases (fakes for repositories, PDF renderer, clock, dice)
+    DMTools.Persistence.Tests     integration tests on temporary LiteDB files
+    DMTools.Migrations.Tests      migrations on a copy of the shipped database
+    DMTools.Infrastructure.Tests  browser locator, PDF smoke test (skipped where no Chromium), prerequisite checks
+    DMTools.App.Tests             view model tests + Avalonia headless UI tests of whole screens
+    DMTools.Regression.Tests      the regression baseline: today's outputs, approved files (section 5.2)
+    DMTools.TestKit               shared test helpers: builders of test data, temporary database, fakes
+  legacy/
+    DMTools.Wpf               net10.0-windows   Today's WPF app, kept working until phase 7, then deleted
+  database/                   DmToolDatabase.db, the database shipped with the app (Git LFS)
+  build/                      Velopack packaging scripts, install guides
+  docs/
+```
+
+Dependency direction (dependencies point inwards):
+- `Domain` depends on nothing.
+- `Application → Domain`. Application declares the interfaces it needs (repositories, PDF renderer, clock...).
+- `Persistence → Application, Domain, Migrations` and `Infrastructure → Application, Domain`: they implement
+  those interfaces.
+- `Migrations → Domain` (and LiteDB).
+- `App` is the composition root: it references everything and wires it up with DI; its view models only use
+  `Application` interfaces.
+
+### 5.1 Built to be tested
+
+- Everything a class needs comes through its constructor, as an interface when it touches the outside world
+  (database, files, browser, clock, dice, dialogs). Tests replace it with a fake.
+- Time comes from `TimeProvider` (built into .NET); randomness from an `IDiceRoller` that tests seed or script, so loot
+  rolls and initiative are reproducible.
+- No static state, no `DateTime.Now`, no `new Random()`, no direct file or UI access inside use cases.
+- View models never reference Avalonia types: they are tested like any class. Views are tested with Avalonia's headless
+  platform (no window, runs in CI on the three systems).
+- Tests that need files use a temporary folder per test, deleted afterwards; the database tests use a fresh LiteDB file
+  or a copy of the shipped database.
+
+### 5.2 Regression baseline (made first, in phase 0)
+
+Before anything is moved, today's behaviour is recorded so every later phase can prove it changed nothing by accident:
+
+- **Book exports**: the HTML of the feat, race, class and all-classes exports, built from the shipped database, saved
+  as approved files (`*.approved.html`). Later phases must produce the same HTML (or the difference is reviewed and
+  approved on purpose). A PDF smoke test checks that each one still prints.
+- **Stat blocks**: the HTML of a sample of monsters (simple, spellcaster, legendary, with lair actions).
+- **Migrations and database**: the shipped database's collections and counts, a checksum of each collection's content,
+  the applied migrations; re-applying migrations changes nothing; a user database with edits keeps them.
+- **Game logic extracted from code-behind** (loot, encounter difficulty, initiative): characterisation tests written
+  against today's results with fixed dice, before the code is moved in phase 2.
+
+The baseline runs in CI from phase 0 on. It replaces the hand-made harnesses used so far (scratch programs exporting
+PDFs and checking the database).
+
+### 5.3 Kinds of tests and when they run
+
+| Kind | Project | Runs |
+|---|---|---|
+| Unit | Domain, Application, App (view models) | Every build, CI on the three systems |
+| Integration | Persistence, Migrations, Infrastructure | Every build, CI on the three systems |
+| Regression baseline | Regression | Every build, CI on the three systems |
+| UI (headless) | App | CI on the three systems |
+| Install / update | manual checklist per release (clean VM / friend) | Phases 3 and 6, then each release |
+
+Test framework: **xUnit** (with `Assert`; no commercial assertion library). Code coverage is collected in CI
+(Microsoft.Testing.Extensions.CodeCoverage, Cobertura report) and shown, without a blocking threshold at first;
+Domain and Application aim at high coverage. Tests run on the Microsoft Testing Platform (xUnit v3).
+Test names read as sentences: `Export_prints_each_feature_once`, `Migration_keeps_a_feat_edited_by_the_user`.
+
+## 6. What goes where (from today's code)
+
+| Today | Becomes |
+|---|---|
+| `Data/Objects`, `Data/DataModels` | `DMTools.Domain` (entities), cleaned up: nullable annotations, no persistence concerns |
+| `Data/Constants/DatabaseInfo`, `App.config` | `DMTools.Persistence` `DatabaseLocation` (options; no `ConfigurationManager`) |
+| `Controllers/*DataController` (16 static classes, organised **per screen**: "MonsterEditionPageDataController"...) and `Controllers/Factories` | Repositories **per kind of data**: interfaces in `DMTools.Application`, LiteDB implementations in `DMTools.Persistence` |
+| `Controllers/LegacyMigrationController` (data fixes run at every app start, ~80 s on a fresh database) | Proper migrations in `DMTools.Migrations`, run once |
+| `DMTools/Helpers/DatabaseSetup` | `DMTools.Persistence` `DatabaseInitializer` (no `MessageBox`; reports through logging/results) |
+| `DMTools/Helpers/Book/*` (except the preview) + `Html/Book` | `DMTools.Application` `BookExport` (`IPdfRenderer` interface) |
+| `EdgePdfPrinter` (Windows registry, Edge only) | `DMTools.Infrastructure` `ChromiumPdfRenderer` + `ChromiumLocator` (Edge/Chrome/Chromium/Brave on each OS) + `ChromiumDownloader` (chrome-headless-shell, one time) |
+| `StatBlockHelper` + template | `DMTools.Application` `StatBlockRenderer` (font embedded, no Georgia dependency) |
+| Logic inside WPF code-behind (loot rolls, encounter XP, initiative order, filters...) | `DMTools.Application` services, unit-tested |
+| `MonsterFileHelper` (WinForms folder dialog, `@"\..."` paths) | `DMTools.Application` `MonsterArchive` + `IFilePickerService` in the app |
+| WPF pages/windows | Avalonia views + view models (phase 5) |
+| `DatabaseCreationTool` + `SqliteToLiteDbImporter` (System.Data.SQLite) | `DMTools.DatabaseBuilder` with commands `build`, `migrate`, `import-sqlite` (Microsoft.Data.Sqlite) |
+
+## 7. Phases, in delivery order
+
+Each phase ends with: everything builds, tests pass on the three systems in CI, the Windows app works, phase review
+passed (section 10), committed (not pushed).
+
+### Phase 0: build foundations and .NET 10 (no visible change)
+
+1. **Record the regression baseline from today's code, before touching it** (section 5.2): the export HTML, stat block
+   HTML and database snapshot produced by the current .NET Framework build, saved as approved files.
+2. `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`.
+3. Every project to SDK style and .NET 10; the WPF app to `net10.0-windows` (`UseWPF`, `UseWindowsForms`), moved to
+   `legacy/DMTools.Wpf`; projects moved under `src/` (renames in phase 1).
+4. Minimal WPF fixes for .NET 10: `Process.Start` with `UseShellExecute = true` (4 places), `Notifications.Wpf`
+   replaced if it fails on .NET 10, packages updated (LiteDB 5.x, Newtonsoft.Json fixed version, WebView2).
+5. Test structure (section 5): `DMTools.TestKit`, `DMTools.Regression.Tests` with the baseline, and skeletons of the
+   other test projects (one real test each). Until phase 2 moves the export code out of the WPF project, the regression
+   tests that call it target `net10.0-windows` and run on the Windows CI runner only; they then move to `net10.0`.
+6. CI (`.github/workflows`): checkout **with Git LFS**, restore, build, `dotnet format --verify-no-changes`, test with
+   coverage, on `windows-latest`, `macos-latest`, `ubuntu-latest`. A test fails if the shipped database is a Git LFS
+   pointer.
+7. Verify: the regression tests pass on .NET 10, i.e. the move changed nothing; migrations and first launch work; the
+   app is exercised by hand on the main screens.
+
+**Delivered (2026-12-23)**, with these choices made on the way:
+- Test projects exist only where there is code to test: `DMTools.TestKit`, `DMTools.Regression.Tests` (the baseline,
+  plus a PDF printing smoke test) and `DMTools.Migrations.Tests` (the migration contract). The other test projects
+  come with their production projects in phases 1 and 2, instead of empty skeletons now.
+- Shared test settings in `tests/Directory.Build.props` (xUnit v3 on the Microsoft Testing Platform, enabled in
+  `global.json`; Microsoft code coverage instead of coverlet, which needs the older VSTest runner).
+- The projects still under the old standards are listed by folder in `Directory.Build.props` (`IsLegacyCode`); each
+  phase removes the folders it rewrites. `dotnet format` in CI skips them for the same reason.
+- The shipped database moved to `database/` (neutral between the WPF app and the future Avalonia app); the WPF
+  project and the database tool reference it there.
+- ClickOnce publishing settings were removed with the old project format; until phase 3, a Windows build is shared as
+  the build output folder.
+- Found for later: the feat export sorts with the current culture (results can differ between computers) — phase 2.
+- Independent review: no critical issue. Fixed: a test that migrations keep a user's edits and creations, a PDF smoke
+  test per export, received files in the CI artifact, stale references (Directory.Build.targets, DataMigrations README,
+  nuget.config, DatabaseInfo comment), the database tool's working folder under `dotnet run`, NuGet advisories kept as
+  warnings, guard clauses in the test helpers. Left for later (minor): a cross-platform solution filter shared by CI
+  and the README, a coverage summary and `concurrency` in CI, a narrower naming exception for test methods, a neutral
+  header for database snapshots, a hash pinning the inlined book template.
+
+### Phase 1: domain, persistence and migrations redesigned
+
+1. `DMTools.Domain`: entities cleaned (nullable, naming, no UI/DB concerns), D&D rules that need no storage.
+2. `DMTools.Persistence`: `DatabaseLocation` (per-user folder on each OS; legacy `C:\Program Files` copy on Windows
+   only), `DatabaseInitializer` (first launch, backup, pending migrations), LiteDB repositories implementing the
+   interfaces declared in `DMTools.Application` (created in this phase with the first use cases that need them), one
+   LiteDB connection strategy in one place.
+3. `DMTools.Migrations`: runner and migrations moved and cleaned; `LegacyMigrationController` fixes become migrations;
+   rule added: comparisons normalise line endings (`\r\n` vs `\n`).
+4. `DMTools.DatabaseBuilder`: commands `build`, `migrate`, `import-sqlite`; shipped database path as an argument.
+5. The WPF app keeps working through **a thin adapter**: the old static controller names delegate to the new
+   repositories, marked `[Obsolete]`, deleted with the WPF app. This avoids rewriting WPF screens that will be thrown
+   away.
+6. Tests: repositories on a temporary database; migrations on a copy of the shipped database (applying twice changes
+   nothing; user edits are kept); database initializer (first launch, update, legacy copy).
+
+### Phase 2: application core and portable PDF
+
+1. `DMTools.Application`: book export (text model, exporters, HTML document), stat block renderer, monster archive,
+   and the logic extracted from WPF code-behind (loot, encounter difficulty, initiative), each with tests.
+2. `DMTools.Infrastructure`: `ChromiumLocator` (per OS), `ChromiumPdfRenderer`, `ChromiumDownloader` (with consent,
+   progress, cancellation; stored in the app data folder; Linux arm64 needs a system Chromium), prerequisite checks
+   (section 8), logging setup.
+3. The loot, encounter and initiative logic is moved out of the WPF code-behind **unchanged first**, pinned by
+   characterisation tests (fixed dice), and only then cleaned up with the tests kept green. The regression tests move
+   to `net10.0` and run on the three systems.
+4. The WPF app uses these services (its export buttons and stat blocks call them).
+
+### Phase 3: Windows installer and updates
+
+1. Velopack packaging of the WPF app (self-contained .NET 10, no runtime to install), packId `DMToolsApp`, WebView2
+   runtime installed if missing (Velopack prerequisite; verify on a clean Windows).
+2. Release workflow: on a version tag, CI builds the installer and attaches it to a GitHub release (draft). The app
+   checks that release feed for updates. Plan B (no GitHub access for a friend): the `Setup.exe` is sent directly; a
+   newer `Setup.exe` updates the installed app and keeps the database.
+3. Moving off ClickOnce: the guide tells friends to uninstall the 1.1 version, then install; their database is kept
+   (first launch copies it as today).
+4. Verify on a clean Windows (VM or Windows Sandbox): install, first launch, update to a newer test version,
+   uninstall → reinstall keeps the database.
+5. `build/INSTALL-Windows.md`.
+
+**Result:** friends on Windows get the .NET 10 version with automatic updates.
+
+### Phase 4: Avalonia foundations and go / no-go spike
+
+1. `DMTools.App`: generic host + DI, logging, startup (database initializer before the main window), dark theme
+   (palette, shared styles, embedded fonts: Gelasio for the UI text that used Georgia), shell window with navigation,
+   services (dialogs, file pickers, launcher, notifications, web preview with fallback message).
+2. **Spike: the hardest screen**, the Monster edition page with its editor windows (or the Initiative Manager).
+3. Run on Windows, Linux (WSL2 + WSLg on this PC) and macOS (CI headless tests; a first manual run by the macOS
+   friend).
+4. **Gate**: if the spike screen takes more than about 3 sessions or shows a blocker on Linux/macOS, we stop and
+   decide (alternative: a web UI in a native shell). Otherwise continue; from here, **new features go to Avalonia
+   only**.
+
+### Phase 5: port the screens
+
+Order (each step: view model with its unit tests, view with a headless UI test of the screen's main flow, reviewed
+and committed):
+
+1. Main menu, Configuration (with the "system check": database, log, PDF engine, web preview), House Rules
+2. Feats, Races, Classes + their editors and previews; book export dialog; class table editor (code-built grid, not
+   the deprecated DataGrid)
+3. Loot Generator
+4. Monster Manager + import/export; remaining monster editor windows
+5. PC Manager / PC edition; Encounter Builder; Load Encounter
+6. Initiative Manager (stat block preview, leave guard)
+
+### Phase 6: macOS and Linux packages
+
+1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.
+2. macOS bundle paths: the shipped database and HTML assets are found from the bundle (`Contents/MacOS`).
+3. Prerequisite handling as in section 8; install guides for macOS and Linux written from a real test.
+4. Release workflow publishes the three systems.
+
+### Phase 7: remove the WPF app and finish
+
+Delete `legacy/DMTools.Wpf` and the obsolete adapters; final clean-up pass; README for developers (build, database,
+migrations, release).
+
+## 8. Prerequisites on the friends' machines
+
+The goal: nothing to install by hand where the system allows it; otherwise the app says exactly what to do.
+
+| Need | Windows | macOS | Linux |
+|---|---|---|---|
+| .NET runtime | Included (self-contained) | Included | Included |
+| Web view (previews, stat blocks) | WebView2: installed by the installer if missing (Windows 11 has it) | WKWebView: part of macOS | **WebKitGTK 4.1 + libsoup3**: an AppImage cannot install system packages. The app detects it at start and shows the exact command for the distribution (from `/etc/os-release`: `apt`, `dnf`, `pacman`, `zypper`) with a Copy button; without it, everything works except previews and stat blocks |
+| PDF engine | Edge (always present) | Edge/Chrome/Chromium/Brave if installed; else one-time download of chrome-headless-shell (~100 MB) on first export, with consent | Same as macOS; on Linux arm64 a system Chromium is required |
+| Opening the app the first time | Normal | Not notarised (no Apple Developer account): opened once, then System Settings → Privacy & Security → **Open Anyway** (macOS Sequoia removed right-click → Open) | AppImage: mark as executable (some distributions need `libfuse2`; the guide says how) |
+
+Install guides: `build/INSTALL-Windows.md`, `INSTALL-macOS.md`, `INSTALL-Linux.md`, short, with screenshots, attached
+to each release. The Configuration screen's "system check" shows the same information inside the app.
+
+Possible later improvement: a Linux `.deb`/`.rpm` package that declares WebKitGTK as a dependency so the package
+manager installs it (not in scope now).
+
+## 9. The SQLite import (decision D8)
+
+The shipped **LiteDB database is not affected**: it stays, is shipped with the app, and is updated by migrations.
+
+The SQLite import is a separate one-time converter (`SqliteToLiteDbImporter`, option 2 of the tool): it reads a
+database from the **old, SQLite-based DM Tools** (monsters, characteristics, skills, special abilities, actions,
+player characters) and copies them into the LiteDB database. It uses System.Data.SQLite, an old Windows-centric
+package. Plan: keep the feature as `DMTools.DatabaseBuilder import-sqlite`, rewritten on Microsoft.Data.Sqlite (the
+maintained, cross-platform library). If nobody has an old SQLite database any more, it can be removed instead (Q1).
+
+## 10. Phase review (before a phase is reported done)
+
+1. Build with zero warnings (warnings are errors), `dotnet format` clean, all tests green in CI on the three systems.
+2. The Windows app (and, from phase 4, the Avalonia app) started and exercised on the changed features; screenshots
+   or PDF renders checked where the output is visual.
+3. Self-review against section 4: names, method size, duplication, dependencies direction, nullable warnings, async,
+   error handling, comments, dead code.
+4. Independent review: a separate agent reviews the phase's diff against section 4 and for bugs; every finding is
+   fixed or answered in the phase report.
+5. Database contract: shipped database built, migrations applied twice without change, a copy of a user database
+   upgraded without losing edits.
+6. Phase report written; commits made; **not pushed**.
+
+## 11. Effort and risks
+
+| Phase | Size (sessions) |
+|---|---|
+| 0 Regression baseline, foundations, .NET 10, CI | 3–4 |
+| 1 Domain, persistence, migrations | 4–6 |
+| 2 Application core + PDF | 3–5 |
+| 3 Windows installer | 2–3 |
+| 4 Avalonia foundations + spike + gate | 4–6 |
+| 5 Screens (MVVM) | 25–35 |
+| 6 macOS/Linux packages | 3–4 |
+| 7 Removal and finish | 1–2 |
+| **Total** | **about 45–65** (tests are included in each phase, not an extra phase) |
+
+| Risk | Mitigation |
+|---|---|
+| Effort grows | Gate in phase 4; no pixel-identical look; patterns written once and reused |
+| Two UIs for months | After the gate, new features only in Avalonia; WPF bug fixes only |
+| Uninstall deletes data | packId `DMToolsApp`; uninstall test in phase 3 |
+| LFS pointer shipped instead of the database | LFS checkout in CI; test on the database size |
+| No Mac or Linux PC here | CI on the three systems; WSL2 for Linux UI; the friend checks each release; a short cloud-Mac rental if needed |
+| Linux without WebKitGTK | Detection + exact command; app usable without previews |
+| No Chromium for PDF | One-time download (not on Linux arm64) |
+| Line endings differ between systems | Migration rule (phase 1) |
+| Avalonia 12 is recent | Versions pinned centrally |
+
+## 12. Open questions
+
+None at the moment. Answered on 2026-12-23:
+
+- Q1, old SQLite databases: only the owner has one; never distributed → D8 (import kept, ported).
+- Q2, MVVM + DI and targets → D4, D7 agreed.
+- Q3, distribution → D11 (GitHub releases; plan B: installer sent directly).
+- Q4, tests → D10 (testable structure, regression baseline first, test projects per layer).
+
+## 13. Change log
+
+- 2026-12-23: first version; devil's-advocate review (250 per-page templates, Velopack uninstall deletes
+  `%LocalAppData%\{packId}`, LFS pointer in CI, macOS Sequoia, `.pkg` built on a Mac, DataGrid deprecated, Chrome for
+  Testing without Linux arm64); final plan after the owner's decisions: Avalonia, dark theme, best phase order,
+  restructuring to current standards, automatic prerequisites, commit per phase without push.
+- 2026-12-23: answers to Q1–Q3; tests built into the structure (section 5.1–5.3: testable design, regression baseline
+  recorded from today's code before phase 0 changes anything, one test project per layer, TestKit, headless UI tests,
+  CI on the three systems); distribution plan B.
+- 2026-12-23: phase 0 delivered (see the "Delivered" notes under phase 0).

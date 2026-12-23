@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The database contract of the migrations (src/DataMigrations/README.md), checked on copies of the shipped database. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DataMigrations\DataMigrations.csproj" />
+  </ItemGroup>
+
+</Project>

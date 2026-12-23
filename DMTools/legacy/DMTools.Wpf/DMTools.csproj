@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The WPF application of DM Tools 1.x, moved to .NET 10. Windows only; kept working until the Avalonia application
+    replaces it (docs/cross-platform-plan.md, phase 7), then deleted.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- For the folder dialog of the monster export (System.Windows.Forms.FolderBrowserDialog). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DMTools</RootNamespace>
+    <AssemblyName>DMTools</AssemblyName>
+    <ApplicationIcon>Ressource\DNDIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Ressource\*.png" />
+    <Content Include="Ressource\DNDIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Html\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The database installed with DM Tools: copied to each user's folder on first launch (Helpers\DatabaseSetup.cs). -->
+    <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx" Generator="ResXFileCodeGenerator" LastGenOutput="Resources.Designer.cs" />
+    <Compile Update="Properties\Resources.Designer.cs" AutoGen="True" DesignTime="True" DependentUpon="Resources.resx" />
+    <None Update="Properties\Settings.settings" Generator="SettingsSingleFileGenerator" LastGenOutput="Settings.Designer.cs" />
+    <Compile Update="Properties\Settings.Designer.cs" AutoGen="True" DesignTimeSharedInput="True" DependentUpon="Settings.settings" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LiteDB" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <!-- A .NET Framework package (no .NET build exists); checked to work on .NET 10. Replaced by Avalonia notifications. -->
+    <PackageReference Include="Notifications.Wpf" NoWarn="NU1701" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Controllers\Controllers.csproj" />
+    <ProjectReference Include="..\..\src\Data\Data.csproj" />
+    <ProjectReference Include="..\..\src\DataMigrations\DataMigrations.csproj" />
+  </ItemGroup>
+
+</Project>

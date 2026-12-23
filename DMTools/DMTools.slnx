@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/cross-platform-plan.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Controllers/Controllers.csproj" />
+    <Project Path="src/Data/Data.csproj" />
+    <Project Path="src/DatabaseCreationTool/DataBaseCreationTool.csproj" />
+    <Project Path="src/DataMigrations/DataMigrations.csproj" />
+  </Folder>
+  <Folder Name="/legacy/">
+    <Project Path="legacy/DMTools.Wpf/DMTools.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DMTools.Migrations.Tests/DMTools.Migrations.Tests.csproj" />
+    <Project Path="tests/DMTools.Regression.Tests/DMTools.Regression.Tests.csproj" />
+    <Project Path="tests/DMTools.TestKit/DMTools.TestKit.csproj" />
+  </Folder>
+</Solution>

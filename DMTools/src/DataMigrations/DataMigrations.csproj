@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The database migrations, applied by DM Tools to each user's database at launch and by the DatabaseCreationTool to
+    the shipped database (see README.md). Rewritten as DMTools.Migrations in phase 1.
+    RootNamespace stays DatabaseCreationTool: the embedded Homebrew resources are named after it.
+  -->
+  <PropertyGroup>
+    <RootNamespace>DatabaseCreationTool</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Homebrew\**\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LiteDB" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Data\Data.csproj" />
+  </ItemGroup>
+
+</Project>

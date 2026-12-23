@@ -1,0 +1,46 @@
+<Project>
+  <!--
+    Build settings shared by every project of the solution: the engineering standards of docs/cross-platform-plan.md
+    (section 4).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Product>DM Tools</Product>
+    <Company>DM Tools</Company>
+    <Copyright>Copyright © DM Tools</Copyright>
+    <VersionPrefix>1.2.0</VersionPrefix>
+  </PropertyGroup>
+
+  <!--
+    Code written before the rewrite builds as before, without the new standards, until the phase that rewrites it
+    removes its folder from this list. The folder, not the project name: WPF compiles XAML through a temporary
+    project with another name (DMTools_xxxxx_wpftmp) in the same folder.
+  -->
+  <PropertyGroup>
+    <ProjectFolderName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ProjectFolderName>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Data'">true</IsLegacyCode>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Controllers'">true</IsLegacyCode>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DataMigrations'">true</IsLegacyCode>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DatabaseCreationTool'">true</IsLegacyCode>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Wpf'">true</IsLegacyCode>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsLegacyCode)' == 'true'">
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsLegacyCode)' != 'true'">
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Needed for the build to report unused usings (IDE0005); missing XML comments (CS1591) are not errors. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- A new security advisory on a package is reported as a warning, not an error that turns every build red overnight. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>

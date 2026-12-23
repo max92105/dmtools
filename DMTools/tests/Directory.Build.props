@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    The solution's settings, then what the test projects share. A test project is a folder named *.Tests (the folder,
+    not the project name, which WPF changes for its temporary XAML build).
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestFolder>$(ProjectFolderName.EndsWith('.Tests'))</IsTestFolder>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsTestFolder)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsTestFolder)' == 'true'">
+    <Using Include="Xunit" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)DMTools.TestKit/DMTools.TestKit.csproj" />
+  </ItemGroup>
+</Project>
