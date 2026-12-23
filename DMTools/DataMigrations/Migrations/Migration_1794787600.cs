@@ -18,6 +18,9 @@ namespace DatabaseCreationTool.Migrations
         public override long Version => 1794787600;
         public override string Description => "Import the missing 5e.tools items (all books, magic variants, mundane item groups)";
 
+        // Reads source files on disk (5e.tools data): only the DatabaseCreationTool runs it.
+        public override bool NeedsSourceFiles => true;
+
         public override void Up(LiteDatabase db)
         {
             string folder = FiveEToolsItemLoader.FindDataFolder();

@@ -20,6 +20,9 @@ namespace DatabaseCreationTool.Migrations
         public override long Version => 1794787300;
         public override string Description => "Import the 5e.tools items and the DMG loot tables";
 
+        // Reads source files on disk (5e.tools data): only the DatabaseCreationTool runs it.
+        public override bool NeedsSourceFiles => true;
+
         public override void Up(LiteDatabase db)
         {
             string folder = FiveEToolsItemLoader.FindDataFolder();

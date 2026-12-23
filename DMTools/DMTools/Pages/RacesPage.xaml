@@ -104,6 +104,9 @@
                     <DockPanel LastChildFill="True">
                         <Button DockPanel.Dock="Right" Content="+ New Trait" Style="{StaticResource AmberBtn}" VerticalAlignment="Center"
                                 Click="btnNewTrait_Click"/>
+                        <Button x:Name="btnExportPdf" DockPanel.Dock="Right" Content="⎙ Export PDF" Style="{StaticResource GhostBtn}"
+                                VerticalAlignment="Center" Margin="0,0,8,0" Click="btnExportPdf_Click"
+                                ToolTip="Export the Race Points traits as a PDF in the style of the Player's Handbook"/>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                             <TextBlock x:Name="tbRaceTitle" FontFamily="Georgia" FontSize="18" FontStyle="Italic" Foreground="#FFE69A28"/>
                             <TextBlock x:Name="tbRaceDescription" FontFamily="Georgia" FontSize="11" FontStyle="Italic" Foreground="#88E6D3B8"

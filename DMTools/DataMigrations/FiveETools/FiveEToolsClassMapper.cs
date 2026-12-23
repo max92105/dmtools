@@ -13,8 +13,13 @@ namespace DatabaseCreationTool.FiveETools
     /// </summary>
     public static class FiveEToolsClassMapper
     {
-        public static CharacterClass MapClass(JObject c)
+        /// <param name="bookText">
+        /// Keep the layout of the book in the text (headings, sidebars, quotes, *spell names*: see FiveEToolsText.RenderBook).
+        /// False gives the plain text of the first import, which Migration_1794788000 compares against.
+        /// </param>
+        public static CharacterClass MapClass(JObject c, bool bookText = true)
         {
+            Func<JToken, string> render = Renderer(bookText);
             var start = c["startingProficiencies"] as JObject ?? new JObject();
             var cls = new CharacterClass
             {
@@ -32,7 +37,7 @@ namespace DatabaseCreationTool.FiveETools
                 Multiclassing = MapMulticlassing(c["multiclassing"] as JObject),
                 SpellcastingAbility = c["spellcastingAbility"] != null ? T.AbilityFull((string)c["spellcastingAbility"]) : null,
                 CasterProgression = MapProgression((string)c["casterProgression"]),
-                Description = T.Render(c["fluff"]),
+                Description = bookText ? T.RenderBook(c["fluff"], 2) : T.Render(c["fluff"]),
                 Columns = MapColumns(c["classTableGroups"] as JArray),
             };
 
@@ -43,7 +48,7 @@ namespace DatabaseCreationTool.FiveETools
                     {
                         Level = i + 1,
                         Name = T.StripTags((string)f["name"]),
-                        Description = T.Render(f["entries"]),
+                        Description = render(f["entries"]),
                         GainsSubclassFeature = (bool?)f["gainSubclassFeature"] == true,
                     });
             return cls;
@@ -53,8 +58,9 @@ namespace DatabaseCreationTool.FiveETools
         /// Subclass features come in groups: group N is gained at the class's Nth "gain subclass feature" level.
         /// The first group holds the subclass introduction and its first features.
         /// </summary>
-        public static Subclass MapSubclass(JObject s, CharacterClass cls)
+        public static Subclass MapSubclass(JObject s, CharacterClass cls, bool bookText = true)
         {
+            Func<JToken, string> render = Renderer(bookText);
             var sub = new Subclass
             {
                 Id = Guid.NewGuid(),
@@ -81,7 +87,7 @@ namespace DatabaseCreationTool.FiveETools
                     // A named object after the first group is a feature in itself.
                     if (o["name"] != null && g > 0)
                     {
-                        sub.Features.Add(current = new ClassFeature { Level = level, Name = T.StripTags((string)o["name"]), Description = T.Render(o["entries"]) });
+                        sub.Features.Add(current = new ClassFeature { Level = level, Name = T.StripTags((string)o["name"]), Description = render(o["entries"]) });
                         continue;
                     }
 
@@ -93,12 +99,12 @@ namespace DatabaseCreationTool.FiveETools
                             {
                                 Level = level,
                                 Name = T.StripTags((string)co["name"]),
-                                Description = T.Render(co["entries"] ?? co["items"] ?? co["entry"]),
+                                Description = render(co["entries"] ?? co["items"] ?? co["entry"]),
                             });
                             continue;
                         }
 
-                        string text = T.Render(child);
+                        string text = render(child);
                         if (text.Length == 0) continue;
                         if (current != null) current.Description = Append(current.Description, text);
                         else if (g == 0) description.Add(text);
@@ -110,6 +116,9 @@ namespace DatabaseCreationTool.FiveETools
             sub.Description = string.Join("\n", description);
             return sub;
         }
+
+        private static Func<JToken, string> Renderer(bool bookText)
+            => bookText ? (Func<JToken, string>)(t => T.RenderBook(t, 0)) : T.Render;
 
         private static string Append(string a, string b) => string.IsNullOrEmpty(a) ? b : a + "\n" + b;
 

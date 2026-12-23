@@ -33,26 +33,44 @@ namespace DatabaseCreationTool.Migrations
             _migrations.Sort((a, b) => a.Version.CompareTo(b.Version));
         }
 
-        public void MigrateUp()
+        /// <summary>Where the runner reports what it does (the console by default).</summary>
+        public Action<string> Log { get; set; } = Console.WriteLine;
+
+        /// <summary>The migrations of this assembly: the DataMigrations library.</summary>
+        public void LoadMigrations() => LoadMigrationsFromAssembly(typeof(LiteDbMigration).Assembly);
+
+        /// <summary>The migrations not applied yet (without those that need source files, when <paramref name="skipSourceFiles"/>).</summary>
+        public List<LiteDbMigration> Pending(bool skipSourceFiles)
+        {
+            var applied = GetAppliedVersions();
+            return _migrations.Where(m => !applied.Contains(m.Version) && !(skipSourceFiles && m.NeedsSourceFiles)).ToList();
+        }
+
+        /// <param name="skipSourceFiles">
+        /// True in DM Tools: a migration that reads source files on disk is skipped and stays unrecorded (only the
+        /// DatabaseCreationTool runs those).
+        /// </param>
+        public void MigrateUp(bool skipSourceFiles = false)
         {
             var appliedVersions = GetAppliedVersions();
 
             foreach (var migration in _migrations)
             {
-                if (!appliedVersions.Contains(migration.Version))
+                if (appliedVersions.Contains(migration.Version))
                 {
-                    Console.WriteLine(String.Format("[Migration {0}] Applying: {1}", migration.Version, migration.Description));
-
-                    migration.Up(_db);
-
-                    RecordMigration(migration.Version, migration.Description);
-
-                    Console.WriteLine(String.Format("[Migration {0}] Applied successfully.", migration.Version));
+                    Log(String.Format("[Migration {0}] Already applied, skipping.", migration.Version));
+                    continue;
                 }
-                else
+                if (skipSourceFiles && migration.NeedsSourceFiles)
                 {
-                    Console.WriteLine(String.Format("[Migration {0}] Already applied, skipping.", migration.Version));
+                    Log(String.Format("[Migration {0}] Needs source files, left to the DatabaseCreationTool: {1}", migration.Version, migration.Description));
+                    continue;
                 }
+
+                Log(String.Format("[Migration {0}] Applying: {1}", migration.Version, migration.Description));
+                migration.Up(_db);
+                RecordMigration(migration.Version, migration.Description);
+                Log(String.Format("[Migration {0}] Applied successfully.", migration.Version));
             }
         }
 

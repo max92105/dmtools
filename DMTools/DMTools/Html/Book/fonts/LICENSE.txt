@@ -1,0 +1,9 @@
+Fonts used by the book-style PDF export (Html/Book/book.css)
+
+Bookinsanity, Mr Eaves Small Caps, Scaly Sans, Scaly Sans Caps and Solbera Imitation
+are free look-alike fonts made by Solbera for D&D 5e homebrew, released under the
+Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The .woff2 files come from the Homebrewery project
+(https://github.com/naturalcrit/homebrewery, themes/fonts/5e), renamed without spaces.

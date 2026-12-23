@@ -12,6 +12,8 @@ namespace DMTools
         {
             // Keep every window inside the visible area of its screen, whatever the resolution / scaling.
             WindowScreenHelper.RegisterGlobalHandlers();
+            // The user's database: created on first launch, then brought up to date with the new migrations.
+            DatabaseSetup.Prepare();
             base.OnStartup(e);
         }
     }

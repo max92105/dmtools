@@ -8,10 +8,11 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>DatabaseCreationTool</RootNamespace>
     <AssemblyName>DatabaseCreationTool</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -85,24 +86,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Migrations\LiteDbMigration.cs" />
-    <Compile Include="Migrations\LiteDbMigrationRunner.cs" />
-    <Compile Include="Migrations\Migration_1536196904.cs" />
-    <Compile Include="Migrations\Migration_1794787200.cs" />
-    <Compile Include="Migrations\Migration_1794787300.cs" />
-    <Compile Include="Migrations\Migration_1794787400.cs" />
-    <Compile Include="Migrations\Migration_1794787500.cs" />
-    <Compile Include="Migrations\Migration_1794787600.cs" />
-    <Compile Include="Migrations\Migration_1794787700.cs" />
-    <Compile Include="FiveETools\FiveEToolsClassMapper.cs" />
-    <Compile Include="FiveETools\FiveEToolsDataFolder.cs" />
-    <Compile Include="FiveETools\FiveEToolsFeatMapper.cs" />
-    <Compile Include="FiveETools\FiveEToolsItemLoader.cs" />
-    <Compile Include="FiveETools\FiveEToolsSpellMapper.cs" />
-    <Compile Include="FiveETools\FiveEToolsItemMapper.cs" />
-    <Compile Include="FiveETools\FiveEToolsText.cs" />
-    <Compile Include="FiveETools\FiveEToolsCopyResolver.cs" />
-    <Compile Include="FiveETools\FiveEToolsMonsterMapper.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SqliteToLiteDbImporter.cs" />
@@ -111,15 +94,15 @@
     <None Include="5e-SRD-Monsters.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <EmbeddedResource Include="Homebrew\feats.json" />
-    <EmbeddedResource Include="Homebrew\house-rules.json" />
-    <EmbeddedResource Include="Homebrew\potions.json" />
-    <EmbeddedResource Include="Homebrew\races.json" />
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\DataMigrations\DataMigrations.csproj">
+      <Project>{5c3e7a10-8d2b-4f6e-9a41-2b7d6c8e1f03}</Project>
+      <Name>DataMigrations</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Data\Data.csproj">
       <Project>{40508814-484f-4ad9-b945-870976728856}</Project>
       <Name>Data</Name>

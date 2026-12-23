@@ -40,3 +40,6 @@ packages/
 !d3dcompiler_47.dll
 !libcef.dll
 !SQLite.Interop.dll
+
+# Reference material (copyrighted books), never committed
+DMTools/Reference/

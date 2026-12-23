@@ -1,7 +1,7 @@
 <h:DarkWindow x:Class="DMTools.Pages.RaceTraitEditWindow" xmlns:h="clr-namespace:DMTools.Helpers"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Trait" Width="720" Height="480" MinWidth="520" MinHeight="360"
+        Title="Trait" Width="1120" Height="640" MinWidth="820" MinHeight="480"
         ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
         Background="#F2080000">
     <h:DarkWindow.Resources>
@@ -24,43 +24,108 @@
                        TextTrimming="CharacterEllipsis"/>
         </Border>
 
-        <Grid Grid.Row="1" Margin="16,14,16,10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid Margin="0,0,0,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="80"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="180"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="NAME" Style="{StaticResource Lbl}"/>
-                    <TextBox x:Name="txtName" Style="{StaticResource FormInput}"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="COST (RP)" Style="{StaticResource Lbl}"/>
-                    <TextBox x:Name="txtCost" Style="{StaticResource FormInput}" TextAlignment="Center"
-                             ToolTip="Race Points. Negative for a drawback that gives points back (e.g. -2)"/>
-                </StackPanel>
-                <StackPanel Grid.Column="4">
-                    <TextBlock Text="RACE" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="cboRace" Style="{StaticResource DarkCombo}" DisplayMemberPath="Value"/>
-                </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="440"/>
+                <ColumnDefinition Width="430" MinWidth="300"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Fields -->
+            <Grid Grid.Column="0" Margin="16,14,16,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="80"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="180"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="NAME" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="txtName" Style="{StaticResource FormInput}" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="COST (RP)" Style="{StaticResource Lbl}"/>
+                        <TextBox x:Name="txtCost" Style="{StaticResource FormInput}" TextAlignment="Center" TextChanged="Field_Changed"
+                                 ToolTip="Race Points. Negative for a drawback that gives points back (e.g. -2)"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="RACE" Style="{StaticResource Lbl}"/>
+                        <ComboBox x:Name="cboRace" Style="{StaticResource DarkCombo}" SelectionChanged="cboRace_SelectionChanged"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Grid.Row="1" Text="EFFECT  (printed in one cell of the race's table)" Style="{StaticResource Lbl}"/>
+                <TextBox x:Name="txtDescription" Grid.Row="2" Style="{StaticResource FormText}" TextChanged="Field_Changed"/>
+
+                <!-- How to write a trait -->
+                <Border Grid.Row="3" Margin="0,10,0,0" Padding="12,8" Background="#22E69A28"
+                        BorderBrush="#44E69A28" BorderThickness="1" CornerRadius="2">
+                    <StackPanel>
+                        <TextBlock Text="HOW TO WRITE A TRAIT" Style="{StaticResource Lbl}" Margin="0,0,0,4"/>
+                        <TextBlock FontFamily="Georgia" FontSize="12" Foreground="#CCE6D3B8" TextWrapping="Wrap" LineHeight="18">
+                            <Run FontWeight="Bold" Text="One or two sentences,"/>
+                            <Run Text="speaking to the player: &#x201C;You have advantage on saving throws against being frightened.&#x201D;"/>
+                            <LineBreak/>
+                            <Run FontWeight="Bold" Text="Limits last:"/>
+                            <Run Text="&#x201C;You can take this trait only once.&#x201D; or &#x201C;...multiple times.&#x201D;"/>
+                            <LineBreak/>
+                            <Run FontWeight="Bold" Text="Spells:"/>
+                            <Run Text="between asterisks, in lowercase: *misty step* prints in italics, as in the book."/>
+                            <LineBreak/>
+                            <Run FontWeight="Bold" Text="Drawbacks:"/>
+                            <Run Text="a negative cost (-2) gives Race Points back."/>
+                            <LineBreak/>
+                            <Run FontWeight="Bold" Text="Wording:"/>
+                            <Run Text="&#x201C;30 feet&#x201D;, &#x201C;once per short rest&#x201D;, &#x201C;Dexterity (Stealth) check&#x201D;, &#x201C;DC 8 + your proficiency bonus + your Charisma modifier&#x201D;, &#x201C;1d4 resistance to fire damage&#x201D;."/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
             </Grid>
-            <TextBlock Grid.Row="1" Text="DESCRIPTION" Style="{StaticResource Lbl}"/>
-            <TextBox x:Name="txtDescription" Grid.Row="2" Style="{StaticResource FormText}"/>
+
+            <!-- Print preview -->
+            <Border Grid.Column="1" Background="#FF1B130E" BorderBrush="#33E69A28" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="PRINT PREVIEW" Style="{StaticResource Lbl}" Margin="14,14,14,8"/>
+                    <Grid Grid.Row="1" x:Name="gridPreview" Margin="10,0,10,0"/>
+                    <TextBlock Grid.Row="1" x:Name="tbPreviewMessage" Margin="14" TextWrapping="Wrap" FontFamily="Georgia" FontSize="12"
+                               Foreground="#99E6D3B8" Text="Loading the preview…"/>
+                    <Border Grid.Row="2" Padding="14,10" BorderBrush="#33E69A28" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <TextBlock x:Name="tbChecksOk" Text="✓ Ready to print" FontFamily="Georgia" FontSize="12" Foreground="#FF8FBF6A"/>
+                            <ItemsControl x:Name="icChecks">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat='⚠ {0}'}" TextWrapping="Wrap" FontFamily="Georgia" FontSize="12"
+                                                   Foreground="#FFE6B35A" Margin="0,0,0,4"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
 
         <Border Grid.Row="2" Background="#F50A0000" BorderBrush="#33E69A28" BorderThickness="0,1,0,0" Padding="14,10">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Cancel" Style="{StaticResource GhostBtn}" Margin="0,0,8,0" Padding="14,7" Click="btnCancel_Click"/>
-                <Button Content="Save" Style="{StaticResource AmberBtn}" Padding="14,7" Click="btnSave_Click"/>
-            </StackPanel>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontFamily="Georgia" FontSize="11" FontStyle="Italic"
+                           Foreground="#77E6D3B8" Text="Spacing and punctuation are tidied when you save."/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Style="{StaticResource GhostBtn}" Margin="0,0,8,0" Padding="14,7" Click="btnCancel_Click"/>
+                    <Button Content="Save" Style="{StaticResource AmberBtn}" Padding="14,7" Click="btnSave_Click"/>
+                </StackPanel>
+            </DockPanel>
         </Border>
     </Grid>
 </h:DarkWindow>

@@ -13,6 +13,9 @@ namespace DatabaseCreationTool.Migrations
         public override long Version => 1536196904;
         public override string Description => "Initial import of SRD monsters, characteristics, skills, special abilities and actions";
 
+        // Reads 5e-SRD-Monsters.json next to the DatabaseCreationTool: only that tool runs it.
+        public override bool NeedsSourceFiles => true;
+
         public override void Up(LiteDatabase db)
         {
             var monstersCollection = db.GetCollection<Monster>("monsters");

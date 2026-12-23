@@ -1,0 +1,314 @@
+/*
+ * Book-style PDF export: the look of the 5e Player's Handbook (2014).
+ * Pages are US Letter, two columns, parchment background, red small-caps headers with a gold rule.
+ * Fonts: Solbera's free look-alikes (see fonts/LICENSE.txt). Every url() below is inlined by BookDocument.
+ * book.js flows the blocks of #source into .page elements.
+ */
+
+@font-face { font-family: 'BookInsanity'; font-style: normal; font-weight: normal; src: url('fonts/Bookinsanity.woff2'); }
+@font-face { font-family: 'BookInsanity'; font-style: normal; font-weight: bold;   src: url('fonts/BookinsanityBold.woff2'); }
+@font-face { font-family: 'BookInsanity'; font-style: italic; font-weight: normal; src: url('fonts/BookinsanityItalic.woff2'); }
+@font-face { font-family: 'BookInsanity'; font-style: italic; font-weight: bold;   src: url('fonts/BookinsanityBoldItalic.woff2'); }
+@font-face { font-family: 'ScalySans';    font-style: normal; font-weight: normal; src: url('fonts/ScalySans.woff2'); }
+@font-face { font-family: 'ScalySans';    font-style: normal; font-weight: bold;   src: url('fonts/ScalySansBold.woff2'); }
+@font-face { font-family: 'ScalySans';    font-style: italic; font-weight: normal; src: url('fonts/ScalySansItalic.woff2'); }
+@font-face { font-family: 'ScalySans';    font-style: italic; font-weight: bold;   src: url('fonts/ScalySansBoldItalic.woff2'); }
+@font-face { font-family: 'ScalySansCaps'; src: url('fonts/ScalySansCaps.woff2'); }
+@font-face { font-family: 'MrEaves';       src: url('fonts/MrEavesSmallCaps.woff2'); }
+@font-face { font-family: 'SolberaImitation'; src: url('fonts/SolberaImitationTweak.woff2'); }
+
+:root {
+    --parchment: #EEE5CE;
+    --accent: #E0E5C1;         /* sidebars, table stripes */
+    --header-text: #58180D;    /* dark maroon */
+    --header-rule: #C0AD6A;    /* gold underline */
+    --footer: #B9A36A;         /* footer text, page number, footer rule */
+    --sidebar-border: #2B2A22;
+}
+
+@page { size: 215.9mm 279.4mm; margin: 0; }
+
+html, body { margin: 0; padding: 0; }
+body { background: #6b6b6b; }
+@media print { body { background: none; } }
+
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+
+/* ── Page ───────────────────────────────────────────────────────────── */
+
+.page {
+    position: relative;
+    width: 215.9mm;
+    height: 279.4mm;
+    padding: 1.4cm 1.9cm 1.7cm;
+    margin: 0 auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--parchment);
+    background-image: url('parchment.jpg');
+    background-size: 9cm 9cm;
+    break-after: page;
+    font-family: 'BookInsanity', Georgia, serif;
+    font-size: 0.34cm;
+    color: #000;
+}
+.page:last-child { break-after: auto; }
+@media screen { .page { margin: 0.5cm auto; box-shadow: 0 0 12px rgba(0,0,0,.6); } }
+
+.page-head:empty { display: none; }
+
+.columns {
+    flex: 1 1 auto;
+    min-height: 0;
+    column-count: 2;
+    column-gap: 0.9cm;
+    column-fill: auto;
+    overflow: visible; /* sidebar bars and shadows may reach past a column; .page clips */
+}
+.columns > :first-child { margin-top: 0 !important; }
+
+/* Blocks waiting to be laid out: measured with the right fonts, never seen. */
+#source {
+    position: absolute;
+    left: -10000px;
+    top: 0;
+    width: 8cm;
+    font-family: 'BookInsanity', Georgia, serif;
+    font-size: 0.34cm;
+    visibility: hidden;
+}
+
+/* ── Footer: chapter name, page number and the gold rule ───────────── */
+
+.footer { position: absolute; left: 0; right: 0; bottom: 0; height: 1.6cm; pointer-events: none; }
+.footer svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 1.2cm; }
+.footer .footnote {
+    position: absolute;
+    right: 2.2cm;
+    bottom: 0.72cm;
+    font-family: 'MrEaves', serif;
+    font-size: 0.3cm;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--footer);
+    white-space: nowrap;
+}
+.footer .footnote .sep { font-family: 'BookInsanity', serif; margin: 0 0.25em; }
+.footer .page-number {
+    position: absolute;
+    right: 0.45cm;
+    bottom: 0.62cm;
+    font-family: 'BookInsanity', serif;
+    font-size: 0.36cm;
+    color: var(--footer);
+}
+.page.even .footer svg { transform: scaleX(-1); }
+.page.even .footer .footnote { right: auto; left: 2.2cm; }
+.page.even .footer .page-number { right: auto; left: 0.45cm; }
+
+/* ── Text ───────────────────────────────────────────────────────────── */
+
+p { margin: 0; line-height: 1.25em; orphans: 2; widows: 2; }
+p + p { text-indent: 1em; }
+strong { font-weight: bold; letter-spacing: -0.02em; }
+em { font-style: italic; }
+
+/* Run-in titles, e.g. "Fire. The creature is Burned..." */
+.run-in { font-weight: bold; font-style: italic; letter-spacing: -0.02em; }
+
+/* A paragraph split by a page break continues without indent. */
+p.cont { text-indent: 0 !important; margin-top: 0 !important; }
+
+/* Bulleted benefits (the book's "you gain the following benefits:" lists). */
+p.li { position: relative; padding-left: 1.05em; text-indent: 0; }
+p.li::before { content: '•'; position: absolute; left: 0.2em; }
+p.li.plain { padding-left: 1.05em; text-indent: -0.8em; }
+p.li.plain::before, p.li.cont::before { content: none; }
+p + p.li, :not(p) + p.li { margin-top: 0.2cm; }
+p.li + p.li { margin-top: 0.06cm; }
+/* Options nested under a benefit that ends with ":". */
+p.li.sub { padding-left: 2.1em; }
+p.li.sub::before { left: 1.25em; }
+p.li + p.li.sub, p.li.sub + p.li { margin-top: 0.04cm; }
+p.li + p:not(.li) { margin-top: 0.2cm; text-indent: 1em; }
+
+/* ── Headers ────────────────────────────────────────────────────────── */
+
+h1, h2, h3, h4 { font-family: 'MrEaves', serif; font-weight: normal; color: var(--header-text); margin: 0; }
+
+h1 { font-size: 0.89cm; line-height: 1em; margin-bottom: 0.18cm; }
+h2 { font-size: 0.75cm; line-height: 0.988em; }
+h3 {
+    font-size: 0.575cm;
+    line-height: 0.995em;
+    border-bottom: 2px solid var(--header-rule);
+}
+
+h4 { font-size: 0.458cm; line-height: 0.971em; }
+
+/* Headings in the flow of a long text (a class): its sections, features, and hit points / proficiencies / equipment.
+   book.js keeps each one with what follows it (.keep-next). */
+* + h2 { margin-top: 0.45cm; }
+h2 + * { margin-top: 0.12cm; }
+* + h3 { margin-top: 0.36cm; }
+h3 + * { margin-top: 0.14cm; }
+* + h4 { margin-top: 0.28cm; }
+h4 + * { margin-top: 0.06cm; }
+h2 + h3, h3 + h4 { margin-top: 0.2cm; }
+
+/* "Hit Dice: 1d12 per barbarian level": a bold label; a second line hangs under it. */
+p.field { padding-left: 1em; text-indent: -1em !important; }
+p.field + p.field { margin-top: 0; }
+
+/* The italic line under an optional feature's name: "4th-level feature (enhances Ability Score Improvement)". */
+p.subtitle { font-style: italic; }
+
+/* "Spell save DC = 8 + your proficiency bonus + your Wisdom modifier", centered as in the book. */
+p.formula { text-align: center; text-indent: 0 !important; margin: 0.15cm 0.3cm; }
+p.formula + p.formula { margin-top: 0.05cm; }
+p.formula + p { text-indent: 0; }
+
+/* An epigraph (Xanathar's opens each class with one): italic, its author on the right. */
+.quote { margin: 0.3cm 0.35cm; font-style: italic; break-inside: avoid; }
+.quote p { text-indent: 0 !important; }
+.quote p.by { text-align: right; margin-top: 0.08cm; }
+.quote + p { text-indent: 0; }
+
+/* A feat: name, then prerequisite; never left alone at the bottom of a column. */
+.entry-head { break-inside: avoid; break-after: avoid; }
+* + .entry-head { margin-top: 0.36cm; }
+.entry-head h3 + * { margin-top: 0.17cm; }
+.entry-head + * { margin-top: 0.17cm; }
+.prereq { font-style: italic; }
+
+/* Introduction under the title: decorative drop cap, first line in small caps. */
+.intro { display: flow-root; } /* contains the drop cap */
+p.drop-cap::first-line { font-variant: small-caps; }
+p.drop-cap::first-letter {
+    float: left;
+    font-family: 'SolberaImitation', serif;
+    font-size: 3.5cm;
+    line-height: 0.8em;
+    margin: 0.02cm 0.1cm 0 -0.05cm;
+    color: #3A3220;
+}
+.intro + * { margin-top: 0.325cm; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 0.318cm;
+    line-height: 1.2em;
+    break-inside: avoid;
+}
+.table-block { break-inside: avoid; }
+* + .table-block, .table-block + * { margin-top: 0.325cm; }
+.table-block h5 {
+    margin: 0 0 0.08cm;
+    font-family: 'ScalySansCaps', sans-serif;
+    font-weight: bold;
+    font-size: 0.423cm;
+    line-height: 0.951em;
+    letter-spacing: 0.01em;
+}
+th { font-weight: bold; text-align: left; vertical-align: bottom; padding: 0.04cm 0.12cm; }
+td { padding: 0.04cm 0.12cm; vertical-align: top; }
+tbody tr:nth-child(odd) { background-color: var(--accent); }
+
+/* Long tables (book.js splits them between pages) may also break between the columns of a page, never inside a row. */
+.table-block.split, .table-block.split table { break-inside: auto; }
+.table-block.split tr { break-inside: avoid; }
+.table-block.cont { margin-top: 0 !important; }
+
+/* Race Points traits: the name runs into the effect, as the book writes traits; the cost sits in a narrow column. */
+.trait-table td { padding: 0.07cm 0.15cm; }
+.trait-table .trait-name { font-weight: bold; }
+.trait-table th:nth-child(2), .trait-table td:nth-child(2) { width: 1.1cm; text-align: center; }
+.trait-table td:nth-child(2) { font-weight: bold; }
+
+/* The class table ("The Barbarian"): numbers centered, the features on the left. The group header ("—Spell Slots per
+   Spell Level—") sits over its columns. */
+.class-table th, .class-table td { text-align: center; padding: 0.03cm 0.08cm; }
+.class-table th { line-height: 1.1em; }
+.class-table thead tr:first-child th:nth-child(3), .class-table td:nth-child(3) { text-align: left; }
+.class-table.sub-table thead tr:first-child th:nth-child(3), .class-table.sub-table td:nth-child(3) { text-align: center; }
+.class-table td:first-child { white-space: nowrap; }
+.class-table th.group-head { vertical-align: bottom; padding-bottom: 0; }
+
+/* A block as wide as the page (book.js puts it above the two columns, at the top of a page). */
+.page-head .wide { margin: 0 0 0.45cm; }
+.page-head h1 + .wide { margin-top: 0.2cm; }
+.wide table { font-size: 0.318cm; }
+
+/* ── Sidebar (the book's green boxes) ───────────────────────────────── */
+
+.note {
+    position: relative;
+    padding: 0.16cm 0.2cm 0.14cm;
+    background-color: var(--accent);
+    box-shadow: 1px 4px 14px #888888;
+    font-family: 'ScalySans', sans-serif;
+    font-size: 0.318cm;
+    break-inside: avoid;
+    /* The bars and their pointed ends sit in these transparent borders, inside the box: drawn above it, a bar would
+       be left at the bottom of the previous column when the sidebar starts a new column. */
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    background-clip: padding-box;
+}
+* + .note { margin-top: calc(0.5cm - 6px); }
+.note + * { margin-top: calc(0.5cm - 6px) !important; }
+.note p { line-height: 1.2em; }
+.note h5 {
+    font-family: 'ScalySansCaps', sans-serif;
+    font-weight: bold;
+    font-size: 0.375cm;
+    margin: 0 0 0.08cm;
+    letter-spacing: 0.01em;
+}
+/* Dark bars on top and bottom, with the little pointed ends of the book's sidebars. */
+.note .bar {
+    position: absolute;
+    left: -0.12cm;
+    right: -0.12cm;
+    height: 3px;
+    background: var(--sidebar-border);
+}
+.note .bar.top { top: -3px; }
+.note .bar.bottom { bottom: -3px; transform: rotate(180deg); }
+.note .bar::before, .note .bar::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; }
+.note .bar::before { left: 0; top: 0; border-width: 7px 7px 0 0; border-color: var(--sidebar-border) transparent transparent transparent; }
+.note .bar::after { right: -7px; top: -2.5px; border-width: 4px 0 4px 7px; border-color: transparent transparent transparent var(--sidebar-border); }
+
+/* ── Preview (feat editor): one entry on a sheet as wide as a book column ── */
+
+body.preview-body { background: #1b130e; overflow-x: hidden; }
+.preview-sheet {
+    width: 9.645cm;           /* a column (8.445cm) and 0.6cm margins: BookDocument.PreviewSheetWidth */
+    min-height: 3cm;
+    margin: 0 auto;
+    padding: 0.6cm;
+    background-color: var(--parchment);
+    background-image: url('parchment.jpg');
+    background-size: 9cm 9cm;
+    font-family: 'BookInsanity', Georgia, serif;
+    font-size: 0.34cm;
+    color: #000;
+}
+.preview-sheet > :first-child { margin-top: 0 !important; }
+
+/* A sidebar of short labelled lines (the class's multiclassing rules): no indent. */
+.note p.line { text-indent: 0 !important; }
+
+/* A paragraph that goes on under a table (book.js placed the table in the middle of it). */
+.table-block + p.cont { margin-top: 0.325cm !important; }
+.note + p.cont { margin-top: calc(0.5cm - 6px) !important; }
+
+/* Every class in one book: each class starts a page under its name, as in the Player's Handbook. */
+h1.class-name { font-size: 0.75cm; line-height: 1em; margin-bottom: 0.15cm; }
+* + h1.class-name { margin-top: 0.4cm; }
+.page-break { display: none; }

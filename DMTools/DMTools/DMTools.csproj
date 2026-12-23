@@ -8,13 +8,14 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>DMTools</RootNamespace>
     <AssemblyName>DMTools</AssemblyName>
-    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
     <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <WarningLevel>4</WarningLevel>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <IsWebBootstrapper>false</IsWebBootstrapper>
+    <TargetFrameworkProfile />
     <PublishUrl>C:\Users\Utilisateur2\Desktop\Publish\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
@@ -155,10 +156,23 @@
     <Compile Include="Helpers\LootRoller.cs" />
     <Compile Include="Helpers\TreasureGenerator.cs" />
     <Compile Include="Helpers\ClassTableHelper.cs" />
+    <Compile Include="Helpers\DatabaseSetup.cs" />
     <Compile Include="Helpers\RuleTextRenderer.cs" />
     <Compile Include="Helpers\DarkWindow.cs" />
+    <Compile Include="Helpers\Book\BookDocument.cs" />
+    <Compile Include="Helpers\Book\BookText.cs" />
+    <Compile Include="Helpers\Book\ClassBookExporter.cs" />
+    <Compile Include="Helpers\Book\EdgePdfPrinter.cs" />
+    <Compile Include="Helpers\Book\FeatBookExporter.cs" />
+    <Compile Include="Helpers\Book\BookPreview.cs" />
+    <Compile Include="Helpers\Book\FeatTextCleaner.cs" />
+    <Compile Include="Helpers\Book\RaceBookExporter.cs" />
+    <Compile Include="Helpers\Book\StyleHints.cs" />
     <Compile Include="Pages\LootGeneratorPage.xaml.cs">
       <DependentUpon>LootGeneratorPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SourceFilter.xaml.cs">
+      <DependentUpon>SourceFilter.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\ClassesPage.xaml.cs">
       <DependentUpon>ClassesPage.xaml</DependentUpon>
@@ -186,6 +200,9 @@
     </Compile>
     <Compile Include="Pages\FeatEditWindow.xaml.cs">
       <DependentUpon>FeatEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\BookExportWindow.xaml.cs">
+      <DependentUpon>BookExportWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\ItemEditWindow.xaml.cs">
       <DependentUpon>ItemEditWindow.xaml</DependentUpon>
@@ -254,6 +271,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Controls\SourceFilter.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Pages\ClassesPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -287,6 +308,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Pages\FeatEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pages\BookExportWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -414,7 +439,26 @@
     <Content Include="Ressource\DNDIcon.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <!-- The database installed with DM Tools: built by the DatabaseCreationTool, copied to each user on first launch. -->
+    <Content Include="Database\DmToolDatabase.db" Condition="Exists('Database\DmToolDatabase.db')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Html\StatBlockTemplate.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Html\Book\book.css">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Html\Book\book.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Html\Book\parchment.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Html\Book\fonts\*.woff2">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Html\Book\fonts\LICENSE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -422,6 +466,10 @@
     <ProjectReference Include="..\Controllers\Controllers.csproj">
       <Project>{82422b94-31a6-4994-a9bb-92abcd48a3e8}</Project>
       <Name>Controllers</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\DataMigrations\DataMigrations.csproj">
+      <Project>{5c3e7a10-8d2b-4f6e-9a41-2b7d6c8e1f03}</Project>
+      <Name>DataMigrations</Name>
     </ProjectReference>
     <ProjectReference Include="..\Data\Data.csproj">
       <Project>{40508814-484f-4ad9-b945-870976728856}</Project>
@@ -461,17 +509,7 @@
       <IncludeHash>True</IncludeHash>
       <FileType>Assembly</FileType>
     </PublishFile>
-    <PublishFile Include="DmToolDatabase.db">
-      <Visible>False</Visible>
-      <Group>
-      </Group>
-      <TargetPath>
-      </TargetPath>
-      <PublishState>Include</PublishState>
-      <IncludeHash>True</IncludeHash>
-      <FileType>File</FileType>
-    </PublishFile>
-    <PublishFile Include="Ressource\DNDIcon.ico">
+    <PublishFile Include="Database\DmToolDatabase.db">
       <Visible>False</Visible>
       <Group>
       </Group>
@@ -501,6 +539,16 @@
       <IncludeHash>True</IncludeHash>
       <FileType>Assembly</FileType>
     </PublishFile>
+    <PublishFile Include="Ressource\DNDIcon.ico">
+      <Visible>False</Visible>
+      <Group>
+      </Group>
+      <TargetPath>
+      </TargetPath>
+      <PublishState>Include</PublishState>
+      <IncludeHash>True</IncludeHash>
+      <FileType>File</FileType>
+    </PublishFile>
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
@@ -512,6 +560,9 @@
     </PackageReference>
     <PackageReference Include="Notifications.Wpf">
       <Version>0.1.1</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Web.WebView2">
+      <Version>1.0.2903.40</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

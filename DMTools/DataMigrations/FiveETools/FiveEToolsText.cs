@@ -79,7 +79,9 @@ namespace DatabaseCreationTool.FiveETools
                     return parts.Length > 4 && parts[4].Length > 0 ? parts[4] : (parts.Length > 2 ? parts[2] : first);
 
                 // Text-only tags
-                case "b": case "bold": case "i": case "italic": case "s": case "strike": case "u": case "underline":
+                case "i": case "italic":
+                    return _bookMode && first.Length > 0 ? "*" + first + "*" : first;
+                case "b": case "bold": case "s": case "strike": case "u": case "underline":
                 case "sup": case "sub": case "kbd": case "code": case "note": case "tip": case "style": case "font":
                 case "highlight": case "color": case "help": case "comic":
                     return first;
@@ -91,7 +93,11 @@ namespace DatabaseCreationTool.FiveETools
 
                 // Entity links: {@spell name|source|display text}
                 default:
-                    return parts.Length > 2 && parts[2].Length > 0 ? parts[2] : first;
+                {
+                    string name = parts.Length > 2 && parts[2].Length > 0 ? parts[2] : first;
+                    // The book prints spell names in italics: *fireball* (see RenderBook).
+                    return _bookMode && tag == "spell" && name.Length > 0 ? "*" + name + "*" : name;
+                }
             }
         }
 
@@ -239,6 +245,145 @@ namespace DatabaseCreationTool.FiveETools
 
         /// <summary>Renders on one line (used for list items and inline content).</summary>
         public static string RenderInline(JToken token) => Render(token).Replace("\n", " ");
+
+        // ── Book text: plain text that keeps the layout of the book ─────────
+
+        [ThreadStatic] private static bool _bookMode;
+
+        /// <summary>
+        /// Like <see cref="Render"/>, but keeps what the book's layout needs, in the text conventions of the PDF export
+        /// (DMTools Helpers/Book/BookText):
+        /// <list type="bullet">
+        /// <item>the first <paramref name="headingLevels"/> levels of named sections become "## Title" / "### Title" lines
+        /// (deeper ones stay run-in titles, "Title. text");</item>
+        /// <item>a sidebar (inset) is a "Sidebar: Title" line, its content, then a blank line;</item>
+        /// <item>a quote is made of "&gt; " lines, its author on a last "&gt; — Name" line;</item>
+        /// <item>spell names and italic text are written *between asterisks*.</item>
+        /// </list>
+        /// </summary>
+        public static string RenderBook(JToken token, int headingLevels)
+        {
+            var lines = new List<string>();
+            bool previous = _bookMode;
+            _bookMode = true;
+            try { RenderBookInto(token, lines, 0, headingLevels); }
+            finally { _bookMode = previous; }
+
+            // Trim the lines; keep a blank line only where it ends a sidebar, never two in a row or at the start. A text that
+            // ends with a sidebar keeps that last blank line, so text appended to it later is not taken into the sidebar.
+            var result = new List<string>();
+            foreach (string raw in lines.Select(l => (l ?? "").Trim()))
+            {
+                if (raw.Length == 0 && (result.Count == 0 || result[result.Count - 1].Length == 0)) continue;
+                result.Add(raw);
+            }
+            return string.Join("\n", result);
+        }
+
+        /// <summary><paramref name="depth"/> is the depth of the objects found in <paramref name="token"/> (an array adds none).</summary>
+        private static void RenderBookInto(JToken token, List<string> lines, int depth, int headingLevels)
+        {
+            if (token == null || token.Type == JTokenType.Null) return;
+            if (token is JArray arr)
+            {
+                foreach (var child in arr) RenderBookInto(child, lines, depth, headingLevels);
+                return;
+            }
+            if (!(token is JObject o))
+            {
+                RenderInto(token, lines); // a string: same as the plain render
+                return;
+            }
+
+            string type = (string)o["type"] ?? "entries";
+            string name = o["name"] != null ? StripTags((string)o["name"]) : null;
+            var content = o["entries"] ?? o["entry"] ?? o["items"];
+
+            switch (type)
+            {
+                case "inset":
+                case "insetReadaloud":
+                {
+                    var inner = new List<string>();
+                    RenderBookInto(content, inner, depth + 1, 0);
+                    lines.Add("Sidebar:" + (string.IsNullOrEmpty(name) ? "" : " " + name));
+                    lines.AddRange(inner.Where(l => !string.IsNullOrWhiteSpace(l)));
+                    lines.Add("");
+                    return;
+                }
+
+                case "quote":
+                {
+                    var inner = new List<string>();
+                    RenderBookInto(content, inner, depth + 1, 0);
+                    lines.AddRange(inner.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => "> " + l.Trim()));
+                    string by = o["by"] != null ? StripTags((string)o["by"]) : "";
+                    string from = o["from"] != null ? StripTags((string)o["from"]) : "";
+                    if (by.Length > 0 || from.Length > 0)
+                        lines.Add("> — " + by + (by.Length > 0 && from.Length > 0 ? ", " : "") + (from.Length > 0 ? "*" + from + "*" : ""));
+                    return;
+                }
+
+                case "entries":
+                case "section":
+                case "variant":
+                case "variantInner":
+                case "variantSub":
+                case "options":
+                    if (!string.IsNullOrEmpty(name) && depth >= 1 && depth <= headingLevels)
+                    {
+                        lines.Add(new string('#', depth + 1) + " " + name);
+                        RenderBookInto(content, lines, depth + 1, headingLevels);
+                        return;
+                    }
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        var inner = new List<string>();
+                        RenderBookInto(content, inner, depth + 1, headingLevels);
+                        int first = inner.FindIndex(l => !string.IsNullOrWhiteSpace(l));
+                        // A run-in title starts the first paragraph, not a heading, list or table of the section.
+                        if (first < 0) lines.Add(name + ".");
+                        else if (IsPlainLine(inner[first])) { inner[first] = name + ". " + inner[first]; }
+                        else inner.Insert(first, name + ".");
+                        lines.AddRange(inner);
+                        return;
+                    }
+                    RenderBookInto(content, lines, depth + 1, headingLevels);
+                    return;
+
+                case "list":
+                    foreach (var item in (o["items"] as JArray) ?? new JArray())
+                    {
+                        var inner = new List<string>();
+                        RenderBookInto(item, inner, depth + 1, 0);
+                        lines.Add("• " + string.Join(" ", inner.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim())));
+                    }
+                    return;
+
+                case "item":
+                case "itemSpell":
+                case "itemSub":
+                {
+                    var inner = new List<string>();
+                    RenderBookInto(o["entry"] ?? o["entries"], inner, depth + 1, 0);
+                    string body = string.Join(" ", inner.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()));
+                    lines.Add(string.IsNullOrEmpty(name) ? body : (name.TrimEnd('.', ':') + ". " + body).Trim());
+                    return;
+                }
+
+                default:
+                    // table, inline, spellcasting, link, abilityDc... : as the plain render
+                    RenderInto(o, lines);
+                    return;
+            }
+        }
+
+        /// <summary>A paragraph, not a heading, list item, table row, quote or sidebar line.</summary>
+        private static bool IsPlainLine(string line)
+        {
+            string l = (line ?? "").TrimStart();
+            return l.Length > 0 && !l.StartsWith("#") && !l.StartsWith("• ") && !l.StartsWith(">") && !l.StartsWith("Sidebar:") && !l.Contains(" | ");
+        }
 
         private static void RenderTable(JObject o, List<string> lines)
         {

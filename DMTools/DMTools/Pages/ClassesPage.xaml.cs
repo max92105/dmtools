@@ -1,5 +1,6 @@
-using Controllers.Controllers;
+﻿using Controllers.Controllers;
 using Data.Objects;
+using DMTools.Controls;
 using DMTools.Helpers;
 using System;
 using System.Collections.Generic;
@@ -78,7 +79,7 @@ namespace DMTools.Pages
             _filterTimer.Start();
         }
 
-        private bool Visible(string source) => chkHideUa.IsChecked != true || !(source ?? "").StartsWith("UA", StringComparison.OrdinalIgnoreCase);
+        private bool Visible(string source) => sourceFilter.Shows(source);
 
         private static bool Matches(string text, string search) => (text ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
@@ -274,13 +275,100 @@ namespace DMTools.Pages
             spBody.Children.Add(tb);
         }
 
+        /// <summary>
+        /// Shows a description written in the book's text conventions (see BookText): "## " headings, "Sidebar:" boxes,
+        /// "&gt; " quotes, bullets, tables and *italics*.
+        /// </summary>
         private void Paragraph(string text, bool italic = false)
         {
-            spBody.Children.Add(new TextBlock
+            var blocks = DMTools.Helpers.Book.BookText.Parse(text);
+            Panel target = spBody;
+            foreach (var block in blocks) AddBlock(target, block, italic);
+        }
+
+        private void AddBlock(Panel target, DMTools.Helpers.Book.BookBlock block, bool italic)
+        {
+            switch (block.Kind)
             {
-                Text = text, Style = (Style)FindResource("BodyText"), Foreground = italic ? Muted : Text,
+                case DMTools.Helpers.Book.BookBlockKind.Heading:
+                    target.Children.Add(new TextBlock
+                    {
+                        Text = block.Text, FontFamily = new FontFamily("Georgia"), FontSize = block.Level == 1 ? 14 : 12.5,
+                        FontWeight = FontWeights.Bold, Foreground = AmberSoft, Margin = new Thickness(0, 12, 0, 2), TextWrapping = TextWrapping.Wrap,
+                    });
+                    break;
+
+                case DMTools.Helpers.Book.BookBlockKind.Quote:
+                {
+                    var quote = RichBlock(string.Join("\n", block.Lines), true);
+                    quote.Margin = new Thickness(18, 6, 18, 0);
+                    target.Children.Add(quote);
+                    if (!string.IsNullOrEmpty(block.By))
+                    {
+                        var by = RichBlock("— " + block.By, true);
+                        by.HorizontalAlignment = HorizontalAlignment.Right;
+                        by.Margin = new Thickness(18, 2, 18, 6);
+                        target.Children.Add(by);
+                    }
+                    break;
+                }
+
+                case DMTools.Helpers.Book.BookBlockKind.Note:
+                {
+                    var inner = new StackPanel();
+                    string title = block.IsSidebar ? block.Text : "Note";
+                    if (!string.IsNullOrEmpty(title))
+                        inner.Children.Add(new TextBlock { Text = title, FontFamily = new FontFamily("Georgia"), FontWeight = FontWeights.Bold, Foreground = AmberSoft, Margin = new Thickness(0, 0, 0, 3), TextWrapping = TextWrapping.Wrap });
+                    foreach (var b in DMTools.Helpers.Book.BookText.Parse(string.Join("\n", block.Lines))) AddBlock(inner, b, italic);
+                    target.Children.Add(new Border
+                    {
+                        Child = inner, Background = Brush("#14E69A28"), BorderBrush = Rule, BorderThickness = new Thickness(2, 0, 0, 0),
+                        Padding = new Thickness(10, 6, 10, 8), Margin = new Thickness(0, 6, 0, 6),
+                    });
+                    break;
+                }
+
+                case DMTools.Helpers.Book.BookBlockKind.Table:
+                {
+                    var lines = new List<string>();
+                    if (!string.IsNullOrEmpty(block.Text)) lines.Add(block.Text);
+                    lines.AddRange(block.Lines);
+                    target.Children.Add(RichBlock(string.Join("\n", lines), italic));
+                    break;
+                }
+
+                case DMTools.Helpers.Book.BookBlockKind.Bullet:
+                case DMTools.Helpers.Book.BookBlockKind.Option:
+                {
+                    var tb = RichBlock("• " + block.Text, italic);
+                    tb.Margin = new Thickness(block.Kind == DMTools.Helpers.Book.BookBlockKind.Option ? 28 : 12, 1, 0, 1);
+                    target.Children.Add(tb);
+                    break;
+                }
+
+                default:
+                    target.Children.Add(RichBlock(block.Text, italic));
+                    break;
+            }
+        }
+
+        /// <summary>A paragraph whose *words between asterisks* are in italics.</summary>
+        private TextBlock RichBlock(string text, bool italic)
+        {
+            var tb = new TextBlock
+            {
+                Style = (Style)FindResource("BodyText"), Foreground = italic ? Muted : Text,
                 FontStyle = italic ? FontStyles.Italic : FontStyles.Normal, LineHeight = 18,
-            });
+            };
+            var parts = System.Text.RegularExpressions.Regex.Split(text ?? "", @"\*([^*\n]+?)\*");
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0) continue;
+                var run = new Run(parts[i]);
+                if (i % 2 == 1) run.FontStyle = FontStyles.Italic;
+                tb.Inlines.Add(run);
+            }
+            return tb;
         }
 
         // ── Create / edit / copy / delete ────────────────────────────────────
@@ -351,6 +439,126 @@ namespace DMTools.Pages
             {
                 MessageBox.Show(ex.Message + Environment.NewLine + ex.StackTrace, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        // ── Export to PDF ────────────────────────────────────────────────────
+
+        /// <summary>
+        /// The class's subclasses the list shows (the source boxes), in the order the book prints them: the Player's
+        /// Handbook ones, the other books, then homebrew, Unearthed Arcana, tweets and streams.
+        /// </summary>
+        private List<Subclass> SubclassesToPrint(CharacterClass cls)
+            => _subclasses.Where(s => s.ClassId == cls.Id && Visible(s.Source))
+                .OrderBy(s => s.Source == "PHB" ? -1 : (int)SourceKinds.Of(s.Source))
+                .ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+        private static string Count(int n, string word) => n + " " + word + (n == 1 ? "" : word.EndsWith("s") ? "es" : "s");
+
+        private async void btnExportPdf_Click(object sender, RoutedEventArgs e)
+        {
+            var cls = _currentClass;
+            if (cls == null) return;
+            var owner = Window.GetWindow(this);
+
+            var subclasses = SubclassesToPrint(cls);
+            string subTitle = string.IsNullOrWhiteSpace(cls.SubclassTitle) ? "subclass" : cls.SubclassTitle.ToLowerInvariant();
+            string summary = $"{cls.Name}: its lore, the class table and features, then its {Count(subclasses.Count, subTitle)} one after another"
+                + $" ({sourceFilter.Description}: the source boxes of the page choose which)."
+                + " The opening of the lore starts the document; an introduction typed here comes before it instead.";
+
+            var options = new BookExportWindow(cls.Name, summary, null, null, "Part 1 | Classes") { Owner = owner };
+            if (options.ShowDialog() != true) return;
+
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export to PDF",
+                Filter = "PDF document (*.pdf)|*.pdf",
+                DefaultExt = ".pdf",
+                FileName = SafeFileName(options.BookTitle) + ".pdf",
+            };
+            if (save.ShowDialog(owner) != true) return;
+
+            btnExportPdf.IsEnabled = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
+                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.ClassBookExporter.ExportPdf(cls, subclasses, title, footer, intro, path));
+                NotificationHelper.NewNotification("Export to PDF", $"{cls.Name} and {subclasses.Count} {subTitle}{(subclasses.Count == 1 ? "" : "s")} exported",
+                    Notifications.Wpf.NotificationType.Success);
+                System.Diagnostics.Process.Start(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+                btnExportPdf.IsEnabled = true;
+            }
+        }
+
+        /// <summary>Every class (in the list's order) with its subclasses, in one PDF.</summary>
+        private async void btnExportAllPdf_Click(object sender, RoutedEventArgs e)
+        {
+            if (_classes.Count == 0) return;
+            var owner = Window.GetWindow(this);
+
+            // What the list shows: the classes of the ticked sources, each with its subclasses of the ticked sources.
+            var chapters = _classes
+                .Where(c => Visible(c.Source))
+                .Select(c => new DMTools.Helpers.Book.ClassBookExporter.Chapter { Class = c, Subclasses = SubclassesToPrint(c) })
+                .ToList();
+            if (chapters.Count == 0)
+            {
+                MessageBox.Show("No class matches the source boxes: tick at least one.", "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            string summary = $"{Count(chapters.Count, "class")} and their {Count(chapters.Sum(c => c.Subclasses.Count), "subclass")}"
+                + $" ({sourceFilter.Description}: the source boxes of the page choose which), each class starting a new page:"
+                + " its lore, table and features, then its subclasses. This is a long document: creating it takes a minute or two.";
+
+            var options = new BookExportWindow("Classes", summary, null, null, "Part 1 | Classes") { Owner = owner };
+            if (options.ShowDialog() != true) return;
+
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export to PDF",
+                Filter = "PDF document (*.pdf)|*.pdf",
+                DefaultExt = ".pdf",
+                FileName = SafeFileName(options.BookTitle) + ".pdf",
+            };
+            if (save.ShowDialog(owner) != true) return;
+
+            btnExportAllPdf.IsEnabled = false;
+            btnExportPdf.IsEnabled = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
+                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.ClassBookExporter.ExportAllPdf(chapters, title, footer, intro, path));
+                NotificationHelper.NewNotification("Export to PDF", $"{chapters.Count} classes and {chapters.Sum(c => c.Subclasses.Count)} subclasses exported",
+                    Notifications.Wpf.NotificationType.Success);
+                System.Diagnostics.Process.Start(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+                btnExportAllPdf.IsEnabled = true;
+                btnExportPdf.IsEnabled = true;
+            }
+        }
+
+        private static string SafeFileName(string name)
+        {
+            string safe = new string((name ?? "").Select(c => System.IO.Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()).Trim();
+            return safe.Length == 0 ? "Class" : safe;
         }
 
         private void btnDelete_Click(object sender, RoutedEventArgs e)

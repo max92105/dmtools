@@ -1,9 +1,12 @@
 using Controllers.Controllers;
 using Data.Objects;
 using DMTools.Helpers;
+using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -90,7 +93,8 @@ namespace DMTools.Pages
         {
             try
             {
-                var window = new RaceEditWindow(existing?.Name, existing?.Description) { Owner = Window.GetWindow(this) };
+                var window = new RaceEditWindow(existing?.Name, existing?.Description,
+                    existing == null ? null : _traits.Where(t => t.RaceId == existing.Id).OrderBy(t => t.SortOrder)) { Owner = Window.GetWindow(this) };
                 if (window.ShowDialog() != true) return;
 
                 var race = existing ?? new Race { Id = Guid.NewGuid(), SortOrder = _races.Count == 0 ? 0 : _races.Max(r => r.SortOrder) + 1 };
@@ -173,7 +177,7 @@ namespace DMTools.Pages
                 var choices = new List<KeyValuePair<Guid, string>> { new KeyValuePair<Guid, string>(Guid.Empty, "Common (all races)") };
                 choices.AddRange(_races.Select(r => new KeyValuePair<Guid, string>(r.Id, r.Name)));
 
-                var window = new RaceTraitEditWindow(existing, choices, existing?.RaceId ?? _selectedRaceId ?? Guid.Empty)
+                var window = new RaceTraitEditWindow(existing, choices, existing?.RaceId ?? _selectedRaceId ?? Guid.Empty, _races)
                 {
                     Owner = Window.GetWindow(this)
                 };
@@ -199,6 +203,84 @@ namespace DMTools.Pages
                     MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             RacesDataController.DeleteTrait(view.Trait.Id);
             Reload();
+        }
+
+        // ── Export ───────────────────────────────────────────────────────────
+
+        private const string DefaultIntro =
+            "Instead of choosing a race with fixed traits, you build your character's ancestry with Race Points (RP). " +
+            "Spend them on the common traits, open to every character, and on the traits of your race's tag (Elf, Dwarf...), " +
+            "which only that race can take. A trait with a negative cost is a drawback that gives points back. " +
+            "Ask your DM how many Race Points you have.";
+
+        /// <summary>The common traits, then each race in the list's order, each with its traits in book order.</summary>
+        private List<RaceBookExporter.Section> Sections(Guid? onlyRace)
+        {
+            var sections = new List<RaceBookExporter.Section>();
+            var groups = new List<Race> { null };
+            groups.AddRange(_races);
+            foreach (var race in groups)
+            {
+                Guid id = race?.Id ?? Guid.Empty;
+                if (onlyRace.HasValue && onlyRace.Value != id) continue;
+                var traits = _traits.Where(t => t.RaceId == id).OrderBy(t => t.SortOrder).ToList();
+                if (traits.Count > 0 || race != null) sections.Add(new RaceBookExporter.Section { Race = race, Traits = traits });
+            }
+            return sections;
+        }
+
+        private async void btnExportPdf_Click(object sender, RoutedEventArgs e)
+        {
+            if (_traits.Count == 0)
+            {
+                MessageBox.Show("There are no traits to export yet.", "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var owner = Window.GetWindow(this);
+            var entry = SelectedEntry;
+            string scope = entry == null ? null : entry.IsCommon ? "Only the common traits" : $"Only the {entry.Name} traits";
+            string summary = $"{_traits.Count} traits: the common traits, then {_races.Count} race{(_races.Count == 1 ? "" : "s")}, each in a table.";
+
+            var options = new BookExportWindow("Race Points", summary, DefaultIntro, scope) { Owner = owner };
+            if (options.ShowDialog() != true) return;
+
+            var sections = Sections(options.ScopeChecked ? entry?.Id : null);
+            string title = options.BookTitle;
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export to PDF",
+                Filter = "PDF document (*.pdf)|*.pdf",
+                DefaultExt = ".pdf",
+                FileName = SafeFileName(options.ScopeChecked && entry != null && !entry.IsCommon ? entry.Name + " Traits" : title) + ".pdf",
+            };
+            if (save.ShowDialog(owner) != true) return;
+
+            btnExportPdf.IsEnabled = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                string path = save.FileName;
+                await Task.Run(() => RaceBookExporter.ExportPdf(sections, title, options.Footer, options.Intro, path));
+                int count = sections.Sum(s => s.Traits.Count);
+                NotificationHelper.NewNotification("Export to PDF", $"{count} traits exported", Notifications.Wpf.NotificationType.Success);
+                Process.Start(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+                btnExportPdf.IsEnabled = true;
+            }
+        }
+
+        private static string SafeFileName(string name)
+        {
+            string safe = new string((name ?? "").Select(c => System.IO.Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()).Trim();
+            return safe.Length == 0 ? "Race Points" : safe;
         }
 
         // ── View models ──────────────────────────────────────────────────────

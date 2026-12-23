@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:c="clr-namespace:DMTools.Controls"
       mc:Ignorable="d" d:DesignHeight="720" d:DesignWidth="1280"
       Loaded="Page_Loaded" Title="Feats"
       Background="#F2080000">
@@ -380,11 +381,8 @@
                         <ComboBox x:Name="cmbAbility" Style="{StaticResource DarkCombo}" Margin="0,0,0,14"
                                   SelectionChanged="Filter_Changed"/>
 
-                        <CheckBox x:Name="chkHideUa" Content="Hide Unearthed Arcana" IsChecked="False"
-                                  Style="{StaticResource DarkCheck}" Margin="0,0,0,10" Click="Filter_Changed"
-                                  ToolTip="Playtest feats (sources starting with UA)"/>
-                        <CheckBox x:Name="chkHomebrewOnly" Content="Homebrew only" IsChecked="False"
-                                  Style="{StaticResource DarkCheck}" Margin="0,0,0,16" Click="Filter_Changed"/>
+                        <TextBlock Text="SHOW" Style="{StaticResource Lbl}"/>
+                        <c:SourceFilter x:Name="sourceFilter" Orientation="Vertical" FilterChanged="Filter_Changed" Margin="0,0,0,10"/>
 
                         <Button Content="Clear Filters" Style="{StaticResource GhostBtn}"
                                 HorizontalAlignment="Stretch" Click="btnClearFilters_Click"/>
@@ -404,6 +402,9 @@
                                    Foreground="#88E69A28" VerticalAlignment="Center"/>
                         <Button DockPanel.Dock="Right" Content="+ New Feat" Style="{StaticResource AmberBtn}"
                                 ToolTip="Create your own feat (source: Homebrew)" Click="btnNewFeat_Click"/>
+                        <Button x:Name="btnExportPdf" DockPanel.Dock="Right" Content="⎙ Export PDF" Style="{StaticResource GhostBtn}"
+                                Margin="0,0,8,0" Click="btnExportPdf_Click"
+                                ToolTip="Export the feats of the list (as filtered) to a PDF in the style of the Player's Handbook"/>
                     </DockPanel>
                 </Border>
                 <ListBox x:Name="lbFeats" Grid.Row="1" Style="{StaticResource DarkList}"

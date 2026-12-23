@@ -21,6 +21,9 @@ namespace DatabaseCreationTool.Migrations
         public override long Version => 1794787200;
         public override string Description => "Import the 5e.tools bestiary (all sources, with lair actions and copies resolved)";
 
+        // Reads source files on disk (5e.tools data): only the DatabaseCreationTool runs it.
+        public override bool NeedsSourceFiles => true;
+
         private const string DataFolderName = "5eTools - Bestiary";
         private const string LogFileName = "FiveEToolsImport.log";
 

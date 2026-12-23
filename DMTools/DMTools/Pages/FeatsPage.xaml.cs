@@ -1,9 +1,12 @@
 using Controllers.Controllers;
 using Data.Objects;
 using DMTools.Helpers;
+using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -80,15 +83,12 @@ namespace DMTools.Pages
             string source = cmbSource.SelectedItem as string;
             string prerequisite = cmbPrerequisite.SelectedItem as string;
             string ability = cmbAbility.SelectedItem as string;
-            bool hideUa = chkHideUa.IsChecked == true;
-            bool homebrewOnly = chkHomebrewOnly.IsChecked == true;
 
             _filtered = _allFeats.Where(f =>
                 (string.IsNullOrEmpty(source) || source == AllOption || f.Source == source) &&
                 Matches(prerequisite, f.Prerequisite) &&
                 Matches(ability, f.AbilityIncrease) &&
-                (!hideUa || !(f.Source ?? "").StartsWith("UA", StringComparison.OrdinalIgnoreCase)) &&
-                (!homebrewOnly || string.Equals(f.Source, FeatEditWindow.Homebrew, StringComparison.OrdinalIgnoreCase)) &&
+                sourceFilter.Shows(f.Source) &&
                 (search.Length == 0 ||
                  Contains(f.Name, search) || Contains(f.Prerequisite, search) ||
                  (search.Length >= 3 && Contains(f.Description, search)))
@@ -117,8 +117,7 @@ namespace DMTools.Pages
             cmbSource.SelectedIndex = 0;
             cmbPrerequisite.SelectedIndex = 0;
             cmbAbility.SelectedIndex = 0;
-            chkHideUa.IsChecked = false;
-            chkHomebrewOnly.IsChecked = false;
+            sourceFilter.ShowAll();
             _suppressFilter = false;
             ApplyFilter();
         }
@@ -208,6 +207,61 @@ namespace DMTools.Pages
             {
                 MessageBox.Show(ex.Message + Environment.NewLine + ex.StackTrace, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        // ── Export ───────────────────────────────────────────────────────────
+
+        /// <summary>Exports the feats of the list, as filtered, to a PDF that looks like the Player's Handbook.</summary>
+        private async void btnExportPdf_Click(object sender, RoutedEventArgs e)
+        {
+            var feats = _filtered.ToList();
+            if (feats.Count == 0)
+            {
+                MessageBox.Show("There are no feats in the list to export. Change the filters first.", "Export to PDF",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var owner = Window.GetWindow(this);
+            bool homebrew = feats.All(f => string.Equals(f.Source, FeatEditWindow.Homebrew, StringComparison.OrdinalIgnoreCase));
+            string summary = $"{feats.Count} feat{(feats.Count == 1 ? "" : "s")} — the list as it is filtered now, in alphabetical order.";
+
+            var options = new BookExportWindow(homebrew ? "Homebrew Feats" : "Feats", summary) { Owner = owner };
+            if (options.ShowDialog() != true) return;
+
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export to PDF",
+                Filter = "PDF document (*.pdf)|*.pdf",
+                DefaultExt = ".pdf",
+                FileName = SafeFileName(options.BookTitle) + ".pdf",
+            };
+            if (save.ShowDialog(owner) != true) return;
+
+            btnExportPdf.IsEnabled = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                string path = save.FileName;
+                await Task.Run(() => FeatBookExporter.ExportPdf(feats, options.BookTitle, options.Footer, options.Intro, path));
+                NotificationHelper.NewNotification("Export to PDF", $"{feats.Count} feats exported", Notifications.Wpf.NotificationType.Success);
+                Process.Start(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Export to PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+                btnExportPdf.IsEnabled = true;
+            }
+        }
+
+        private static string SafeFileName(string name)
+        {
+            string safe = new string((name ?? "").Select(c => System.IO.Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray()).Trim();
+            return safe.Length == 0 ? "Feats" : safe;
         }
 
         private void btnDeleteFeat_Click(object sender, RoutedEventArgs e)

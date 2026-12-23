@@ -146,6 +146,8 @@
                     </StackPanel>
 
                     <TextBlock Text="DESCRIPTION" Style="{StaticResource Lbl}"/>
+                    <TextBlock FontFamily="Georgia" FontSize="11" FontStyle="Italic" Foreground="#99E6D3B8" TextWrapping="Wrap" Margin="0,0,0,4"
+                               Text="One paragraph per line. For the PDF export: ## Section title  ·  ### Smaller title  ·  Title. text (bold-italic title)  ·  • bullet  ·  a | b (table row)  ·  Sidebar: Title, then its lines up to a blank line  ·  &gt; quote, &gt; — author  ·  *spell name* in italics."/>
                     <TextBox x:Name="txtDescription" Style="{StaticResource FormText}" Height="160"/>
                 </StackPanel>
             </ScrollViewer>
@@ -253,7 +255,8 @@
                     <CheckBox x:Name="chkGainsSubclass" Grid.Row="1" Style="{StaticResource DarkCheck}" Margin="0,0,0,10"
                               IsChecked="{Binding GainsSubclassFeature}"
                               Content="Subclass level — the subclass grants its features at this level"/>
-                    <TextBlock Grid.Row="2" Text="DESCRIPTION" Style="{StaticResource Lbl}"/>
+                    <TextBlock Grid.Row="2" Text="DESCRIPTION" Style="{StaticResource Lbl}"
+                               ToolTip="One paragraph per line. For the PDF export: Title. text (bold-italic title) · • bullet · a | b (table row) · Sidebar: Title, then its lines up to a blank line · *spell name* in italics."/>
                     <TextBox Grid.Row="3" x:Name="txtFeatureDescription" Style="{StaticResource FormText}"
                              Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
                 </Grid>

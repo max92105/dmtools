@@ -78,7 +78,7 @@ namespace DatabaseCreationTool
             using (var db = new LiteDatabase(liteDbPath))
             {
                 var runner = new LiteDbMigrationRunner(db);
-                runner.LoadMigrationsFromAssembly(Assembly.GetExecutingAssembly());
+                runner.LoadMigrations();
                 runner.MigrateUp();
             }
 

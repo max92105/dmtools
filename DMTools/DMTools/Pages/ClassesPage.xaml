@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:c="clr-namespace:DMTools.Controls"
       mc:Ignorable="d" d:DesignHeight="720" d:DesignWidth="1280"
       Loaded="Page_Loaded" Title="Classes"
       Background="#F2080000">
@@ -42,8 +43,8 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBox x:Name="txtSearch" Style="{StaticResource DarkInput}" Width="220" Margin="0,0,14,0"
                              TextChanged="Filter_Changed" ToolTip="Search classes and subclasses by name"/>
-                    <CheckBox x:Name="chkHideUa" Content="Hide Unearthed Arcana" Style="{StaticResource DarkCheck}"
-                              Click="Filter_Changed" ToolTip="Playtest classes and subclasses (sources starting with UA)"/>
+                    <c:SourceFilter x:Name="sourceFilter" FilterChanged="Filter_Changed" VerticalAlignment="Center" Margin="0,6,0,0"
+                                    ToolTip="The kinds of classes and subclasses listed, and exported to PDF"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -68,7 +69,11 @@
                              ItemTemplate="{StaticResource NameSourceRow}" SelectionChanged="lbClasses_SelectionChanged"
                              PreviewMouseLeftButtonUp="lbClasses_PreviewMouseLeftButtonUp"/>
                     <Border Grid.Row="2" BorderBrush="#44E69A28" BorderThickness="0,1,0,0" Padding="14,10">
-                        <Button Content="+ New Class" Style="{StaticResource AmberBtn}" Click="btnNewClass_Click"/>
+                        <StackPanel>
+                            <Button Content="+ New Class" Style="{StaticResource AmberBtn}" Click="btnNewClass_Click"/>
+                            <Button x:Name="btnExportAllPdf" Content="⎙ Export all classes" Style="{StaticResource GhostBtn}" Margin="0,8,0,0"
+                                    Click="btnExportAllPdf_Click" ToolTip="Every class and its subclasses in one PDF, each class starting a new page"/>
+                        </StackPanel>
                     </Border>
                 </Grid>
             </Border>
@@ -103,7 +108,9 @@
                             <Button Content="✎ Edit" Style="{StaticResource GhostBtn}" FontSize="11" Padding="10,3" Margin="0,0,6,0" Click="btnEdit_Click"/>
                             <Button Content="⧉ Copy as homebrew" Style="{StaticResource GhostBtn}" FontSize="11" Padding="10,3" Margin="0,0,6,0"
                                     Click="btnCopy_Click" ToolTip="Start a new homebrew class / subclass from this one"/>
-                            <Button Content="Delete" Style="{StaticResource DangerBtn}" FontSize="11" Padding="10,3" Click="btnDelete_Click"/>
+                            <Button Content="Delete" Style="{StaticResource DangerBtn}" FontSize="11" Padding="10,3" Margin="0,0,6,0" Click="btnDelete_Click"/>
+                            <Button x:Name="btnExportPdf" Content="⎙ Export PDF" Style="{StaticResource GhostBtn}" FontSize="11" Padding="10,3"
+                                    Click="btnExportPdf_Click" ToolTip="The class and all its subclasses, laid out like the Player's Handbook"/>
                         </StackPanel>
                         <!-- Filled in code: information, class table, features -->
                         <StackPanel x:Name="spBody"/>

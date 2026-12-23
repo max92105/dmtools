@@ -24,7 +24,7 @@ namespace DMTools.Helpers
 
         public static void Initialize()
         {
-            _StatHeader = File.ReadAllText(@"Html\StatBlockTemplate.html");
+            _StatHeader = File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Html", "StatBlockTemplate.html"));
             _StatBlockDataModel = StatBlockHelperDataController.LoadTypes();
         }
 
