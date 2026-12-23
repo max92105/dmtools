@@ -21,7 +21,7 @@ public sealed partial class MainArmorClassFromFirstEntry : Migration
     {
         Dictionary<Guid, int> firstEntryValue = database.ArmorClassEntries().FindAll()
             .GroupBy(entry => entry.MonsterId)
-            .ToDictionary(group => group.Key, group => group.OrderBy(entry => entry.SortOrder).First().Value);
+            .ToDictionary(group => group.Key, group => ArmorClassEntry.MainValueOf(group)!.Value);
 
         ILiteCollection<BsonDocument> monsters = database.GetCollection(database.Monsters().Name);
         List<BsonDocument> changed = [.. monsters.FindAll().Where(monster => DiffersFromFirstEntry(monster, firstEntryValue))];

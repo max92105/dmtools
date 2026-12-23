@@ -17,4 +17,8 @@ public sealed class ArmorClassEntry : IMonsterPart, IOrdered
 
     /// <summary>Position in the stat block (0 first).</summary>
     public int SortOrder { get; set; }
+
+    /// <summary>A monster's main armor class: the value of its first entry, or null when it has none.</summary>
+    public static int? MainValueOf(IEnumerable<ArmorClassEntry> entries) =>
+        entries.OrderBy(entry => entry.SortOrder).FirstOrDefault()?.Value;
 }

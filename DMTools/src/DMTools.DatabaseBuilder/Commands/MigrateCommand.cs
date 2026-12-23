@@ -12,10 +12,8 @@ internal sealed class MigrateCommand : Command
         Options.Add(database);
         SetAction((parseResult, cancellationToken) =>
         {
-            FileInfo file = parseResult.GetRequiredValue(database);
-            if (!file.Exists)
+            if (database.ExistingDatabase(parseResult, tool.Logger) is not { } file)
             {
-                ToolLog.DatabaseMissing(tool.Logger, file.FullName);
                 return Task.FromResult(ExitCodes.Failed);
             }
 

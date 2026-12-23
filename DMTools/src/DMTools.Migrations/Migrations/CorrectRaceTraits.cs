@@ -62,10 +62,12 @@ public sealed partial class CorrectRaceTraits : Migration
                 continue;
             }
 
-            unchanged.Name = correctedTrait.Name;
-            unchanged.Cost = correctedTrait.Cost;
-            unchanged.Description = correctedTrait.Description;
-            database.RaceTraits().Update(unchanged);
+            StoredDocuments.SetFields(database, CollectionNames.RaceTraits, unchanged.Id, new Dictionary<string, BsonValue>
+            {
+                [nameof(RaceTrait.Name)] = correctedTrait.Name,
+                [nameof(RaceTrait.Cost)] = correctedTrait.Cost,
+                [nameof(RaceTrait.Description)] = correctedTrait.Description,
+            });
             outcome.Corrected.Add(unchanged.Id);
             outcome.Updated++;
         }

@@ -67,7 +67,7 @@ public sealed class ShippedDatabaseContractTests
 
         database.MigrateAsDmTools();
 
-        Assert.DoesNotContain(ShippedVersions, buildOnly.Contains);
+        Assert.NotEmpty(buildOnly);
         Assert.DoesNotContain(database.AppliedVersions(), buildOnly.Contains);
     }
 

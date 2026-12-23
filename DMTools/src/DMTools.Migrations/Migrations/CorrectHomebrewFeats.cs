@@ -49,8 +49,7 @@ public sealed partial class CorrectHomebrewFeats : Migration
             }
             else
             {
-                Correct(feat, correction);
-                database.Feats().Update(feat);
+                Correct(database, feat.Id, correction);
                 updated++;
             }
         }
@@ -64,13 +63,14 @@ public sealed partial class CorrectHomebrewFeats : Migration
         && StoredText.AreSame(feat.AbilityIncrease, homebrew.AbilityIncrease)
         && StoredText.AreSame(feat.Description, homebrew.Description);
 
-    private static void Correct(Feat feat, HomebrewFeat correction)
-    {
-        feat.Name = correction.Name;
-        feat.Prerequisite = correction.Prerequisite ?? "";
-        feat.AbilityIncrease = correction.AbilityIncrease ?? "";
-        feat.Description = correction.Description;
-    }
+    private static void Correct(ILiteDatabase database, Guid featId, HomebrewFeat correction) =>
+        StoredDocuments.SetFields(database, CollectionNames.Feats, featId, new Dictionary<string, BsonValue>
+        {
+            [nameof(Feat.Name)] = correction.Name,
+            [nameof(Feat.Prerequisite)] = correction.Prerequisite ?? "",
+            [nameof(Feat.AbilityIncrease)] = correction.AbilityIncrease ?? "",
+            [nameof(Feat.Description)] = correction.Description,
+        });
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Homebrew feats: {Updated} corrected, {UpToDate} already up to date; edited in DM Tools and kept: {Kept}")]
     private static partial void LogCorrected(ILogger logger, int updated, int upToDate, IReadOnlyList<string> kept);

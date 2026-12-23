@@ -14,7 +14,7 @@ public sealed class MigrationRunnerTests : IDisposable
         var order = new List<long>();
         MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(3, order), new RecordingMigration(1, order), new RecordingMigration(2, order)]);
 
-        int applied = _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
+        int applied = _database.Connection.Use(database => runner.ApplyPending(database, CancellationToken.None));
 
         Assert.Equal(3, applied);
         Assert.Equal([1, 2, 3], order);
@@ -26,9 +26,9 @@ public sealed class MigrationRunnerTests : IDisposable
     {
         var order = new List<long>();
         MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(1, order)]);
-        _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
+        _database.Connection.Use(database => runner.ApplyPending(database, CancellationToken.None));
 
-        int appliedAgain = _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
+        int appliedAgain = _database.Connection.Use(database => runner.ApplyPending(database, CancellationToken.None));
 
         Assert.Equal(0, appliedAgain);
         Assert.Single(order);
@@ -39,7 +39,7 @@ public sealed class MigrationRunnerTests : IDisposable
     {
         MigrationRunner runner = TestDatabase.Runner([new FailingMigration()]);
 
-        Assert.Throws<InvalidOperationException>(() => _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None)));
+        Assert.Throws<InvalidOperationException>(() => _database.Connection.Use(database => runner.ApplyPending(database, CancellationToken.None)));
 
         Assert.Empty(_database.AppliedVersions());
         Assert.False(_database.Connection.Read(database => database.CollectionExists(FailingMigration.Collection)
@@ -53,9 +53,17 @@ public sealed class MigrationRunnerTests : IDisposable
         using var cancellation = new CancellationTokenSource();
         MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(1, order, cancellation.Cancel), new RecordingMigration(2, order)]);
 
-        Assert.Throws<OperationCanceledException>(() => _database.Connection.Read(database => runner.ApplyPending(database, cancellation.Token)));
+        Assert.Throws<OperationCanceledException>(() => _database.Connection.Use(database => runner.ApplyPending(database, cancellation.Token)));
 
         Assert.Equal([1], _database.AppliedVersions());
+    }
+
+    [Fact]
+    public void Migrations_refuse_to_run_inside_a_transaction_already_open()
+    {
+        MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(1, [])]);
+
+        Assert.Throws<InvalidOperationException>(() => _database.Connection.Write(database => runner.ApplyPending(database, CancellationToken.None)));
     }
 
     [Fact]

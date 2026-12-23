@@ -23,8 +23,13 @@ internal sealed class ImportSqliteCommand : Command
                 return ExitCodes.Failed;
             }
 
+            if (database.ExistingDatabase(parseResult, tool.Logger) is not { } target)
+            {
+                return ExitCodes.Failed;
+            }
+
             var importer = new SqliteImporter(sourceFile.FullName, tool.Logger);
-            new DatabaseConnection(parseResult.GetRequiredValue(database).FullName).Write(importer.ImportInto);
+            new DatabaseConnection(target.FullName).Write(importer.ImportInto);
             return ExitCodes.Succeeded;
         });
     }

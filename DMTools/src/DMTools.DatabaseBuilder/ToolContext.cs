@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace DMTools.DatabaseBuilder;
 
 /// <summary>What the commands share: logging to the console and the migrations, including the build-only ones.</summary>
-internal sealed class ToolContext
+internal sealed class ToolContext : IDisposable
 {
     public ToolContext()
     {
@@ -18,6 +18,9 @@ internal sealed class ToolContext
 
     public ILogger Logger { get; }
 
+    /// <summary>Flushes the console log.</summary>
+    public void Dispose() => LoggerFactory.Dispose();
+
     /// <summary>Applies every migration <paramref name="databasePath"/> doesn't have yet; returns how many.</summary>
     public int Migrate(string databasePath, CancellationToken cancellationToken)
     {
@@ -25,6 +28,6 @@ internal sealed class ToolContext
             MigrationCatalog.In(typeof(Migrations.Migration).Assembly, FiveEToolsMigrations.Assembly),
             TimeProvider.System,
             LoggerFactory.CreateLogger<MigrationRunner>());
-        return new DatabaseConnection(databasePath).Read(database => runner.ApplyPending(database, cancellationToken));
+        return new DatabaseConnection(databasePath).Use(database => runner.ApplyPending(database, cancellationToken));
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using DMTools.Domain.Monsters;
 using LiteDB;
 
@@ -10,10 +11,10 @@ namespace DMTools.Persistence.Documents;
 /// </summary>
 internal sealed class LegacyTypeNameBinder : ITypeNameBinder
 {
-    private static readonly Dictionary<string, Type> DomainTypeOfLegacyName = new(StringComparer.Ordinal)
+    private static readonly FrozenDictionary<string, Type> DomainTypeOfLegacyName = new Dictionary<string, Type>
     {
         ["Data.VirtualObject.DisplaySkill, Data"] = typeof(MonsterSkill),
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     private readonly DefaultTypeNameBinder _defaultBinder = DefaultTypeNameBinder.Instance;
 

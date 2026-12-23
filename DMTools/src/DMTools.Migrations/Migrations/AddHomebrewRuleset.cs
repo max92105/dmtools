@@ -17,7 +17,9 @@ public sealed partial class AddHomebrewRuleset : Migration
 {
     internal const string HomebrewSource = "Homebrew";
 
-    // A potion already given a hit-dice formula is not changed again.
+    // A potion already given a hit-dice formula is not changed again. Its text is replaced otherwise, even if a user
+    // edited it: an exception to the data contract (README.md), harmless because this migration ran on every database
+    // before DM Tools was given to anyone.
     private const string HitDiceFormulaMark = "Class Hit Dice";
 
     public override long Version => 1794787700;
@@ -59,12 +61,12 @@ public sealed partial class AddHomebrewRuleset : Migration
             List<Item> withoutFormula = [.. database.Items()
                 .Find(item => item.Name == potion.Name)
                 .Where(item => !item.Description.Contains(HitDiceFormulaMark, StringComparison.OrdinalIgnoreCase))];
-            withoutFormula.ForEach(item =>
+            withoutFormula.ForEach(item => StoredDocuments.SetFields(database, CollectionNames.Items, item.Id, new Dictionary<string, BsonValue>
             {
-                item.Description = potion.Description;
-                item.Properties = potion.Properties;
-            });
-            updated += database.Items().Update(withoutFormula);
+                [nameof(Item.Description)] = potion.Description,
+                [nameof(Item.Properties)] = potion.Properties,
+            }));
+            updated += withoutFormula.Count;
         }
 
         LogPotions(logger, updated);

@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- LiteDB access of the WPF screens. Rewritten as repositories in DMTools.Persistence in phase 1. -->
+  <!--
+    LiteDB access of the WPF screens, kept until the screens are replaced (the new code uses the repositories of
+    DMTools.Persistence), then deleted.
+  -->
   <PropertyGroup>
     <RootNamespace>Controllers</RootNamespace>
   </PropertyGroup>

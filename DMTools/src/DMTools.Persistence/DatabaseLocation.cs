@@ -17,10 +17,19 @@ public sealed record DatabaseLocation(string DatabasePath, string ShippedDatabas
     /// <c>~/.local/share/DMTools</c> on Linux); the shipped database in the <c>Database</c> folder of the program.
     /// </summary>
     /// <param name="programFolder">The folder DM Tools runs from (<see cref="AppContext.BaseDirectory"/>).</param>
+    /// <exception cref="InvalidOperationException">The system gives no application data folder (no home folder).</exception>
     public static DatabaseLocation ForCurrentUser(string programFolder) => new(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), UserFolderName, FileName),
+        Path.Combine(UserApplicationDataFolder(), UserFolderName, FileName),
         Path.Combine(programFolder, ShippedFolderName, FileName),
         LegacyDatabaseOfDmTools11());
+
+    private static string UserApplicationDataFolder()
+    {
+        string folder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Path.IsPathRooted(folder)
+            ? folder
+            : throw new InvalidOperationException("The system gives no folder for application data: DM Tools cannot keep its database.");
+    }
 
     private static string? LegacyDatabaseOfDmTools11() =>
         OperatingSystem.IsWindows()

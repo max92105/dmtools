@@ -8,7 +8,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
-        var tool = new ToolContext();
+        using var tool = new ToolContext();
         var root = new RootCommand("Builds the database shipped with DM Tools.")
         {
             new MigrateCommand(tool),

@@ -12,11 +12,13 @@ public sealed class DatabaseConnection
 {
     private readonly BsonMapper _mapper = DocumentMapping.Create();
 
+    /// <summary>A connection to the database DM Tools works on (<see cref="DatabaseLocation.DatabasePath"/>).</summary>
     public DatabaseConnection(DatabaseLocation location)
         : this(location.DatabasePath)
     {
     }
 
+    /// <summary>A connection to the database file at <paramref name="databasePath"/> (created when first opened).</summary>
     public DatabaseConnection(string databasePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
@@ -30,10 +32,16 @@ public sealed class DatabaseConnection
         new LiteDatabase(new ConnectionString { Filename = DatabasePath, Connection = ConnectionType.Direct }, _mapper);
 
     /// <summary>Opens the database, runs <paramref name="query"/> and closes the database.</summary>
-    public TResult Read<TResult>(Func<ILiteDatabase, TResult> query)
+    public TResult Read<TResult>(Func<ILiteDatabase, TResult> query) => Use(query);
+
+    /// <summary>
+    /// Opens the database, runs <paramref name="work"/>, which manages its own transactions (the migrations), and closes
+    /// the database.
+    /// </summary>
+    public TResult Use<TResult>(Func<ILiteDatabase, TResult> work)
     {
         using ILiteDatabase database = Open();
-        return query(database);
+        return work(database);
     }
 
     /// <summary>Opens the database, runs <paramref name="change"/> in one transaction and closes the database.</summary>
@@ -41,7 +49,15 @@ public sealed class DatabaseConnection
     {
         using ILiteDatabase database = Open();
         database.BeginTrans();
-        change(database);
-        database.Commit();
+        try
+        {
+            change(database);
+            database.Commit();
+        }
+        catch
+        {
+            database.Rollback();
+            throw;
+        }
     }
 }

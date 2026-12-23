@@ -45,7 +45,7 @@ internal sealed partial class SqliteImporter(string sqlitePath, ILogger logger)
             (int imported, int skipped) = CopyRows(connection, table, collection, toEntity);
             LogTableImported(logger, table, imported, skipped);
         }
-        catch (Exception exception) when (exception is SqliteException or FormatException or InvalidCastException)
+        catch (Exception exception) when (exception is SqliteException or FormatException or InvalidCastException or OverflowException)
         {
             LogTableFailed(logger, table, exception.Message);
         }

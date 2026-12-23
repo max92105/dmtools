@@ -363,6 +363,34 @@ result) and no longer runs the start-up fixes; its data code points at the same 
 
 **Order of work** (one commit each; build and tests green at every step): Domain → Core interfaces + Persistence → Migrations + Migrations.FiveETools → WPF start-up, legacy moves → DatabaseBuilder → phase review.
 
+**Delivered (2026-12-23)**, with these choices made on the way:
+- Projects: `DMTools.Domain`, `DMTools.Core` (repository interfaces), `DMTools.Persistence`, `DMTools.Migrations`,
+  `DMTools.Migrations.FiveETools` (build-only, still under the old standards), `DMTools.DatabaseBuilder`; tests for
+  each (Domain, Persistence, Migrations, DatabaseBuilder). `Data` and `Controllers` moved to `legacy/`.
+- The shipped database has the three new migrations applied (1794788100–300); its content is unchanged (the approved
+  snapshot only lists them). A database built from nothing by the new tool has the same content as with the old tool,
+  except that speeds, senses and damage modifiers read from old monster text now keep their text order.
+- Persistence tests read every document of the shipped database and of a user database written by DM Tools 1.x's own
+  data code (including the `_type` of skill documents), write each back unchanged, and check that the WPF data code
+  reads what the new code writes (the two share the file until phase 5).
+- The WPF app starts through `DatabaseLocation` + `DatabaseInitializer`; its `App.config` database setting is gone
+  (it always uses the user's folder). The monster archive import calls `MonsterStatisticsBackfill`.
+- Independent review: no critical issue. Fixed: the copy taken before an update is kept until an update finishes (a
+  failed update no longer lets the next launch overwrite it); migrations that change existing records set only those
+  fields (`StoredDocuments.SetFields`); the healing-potion formula of 1794787700 written down as an exception to the
+  data contract (it ran on every database before DM Tools was distributed); the runner refuses to run inside an open
+  transaction; `DatabaseConnection.Write` rolls back explicitly and `Use` is for work with its own transactions;
+  collection names in one `CollectionNames` class; the main armor class rule written once (`ArmorClassEntry.MainValueOf`);
+  the database tool reports a missing database instead of creating or crashing, skips a table with a bad number, and
+  flushes its log; a clearer message when the shipped database is missing; more tests (failed update, legacy copy
+  content, open transaction, tool commands, WPF reading new documents).
+- Left for later: (phase 2) values above 32,767 written by the new code would not fit the WPF objects' 16-bit fields:
+  check ranges in the use cases while both exist; logging to a file (only the debugger output today); (phase 5) in the
+  WPF monster editor, deleting an armor class entry without saving leaves the monster's copied armor class stale, and
+  an imported archive is not re-cased: DM Tools 1.x repaired both at every start; the Avalonia editor saves stat blocks
+  whole. Found: the Initiative Manager uses the old ability modifier (rounds toward zero: Dexterity 9 gives +0); phase 2
+  characterisation tests pin it before it is fixed.
+
 ### Phase 2: application core and portable PDF
 
 1. `DMTools.Core`: book export (text model, exporters, HTML document), stat block renderer, monster archive,
@@ -515,3 +543,4 @@ None at the moment. Answered on 2026-12-23:
 - 2026-12-23: phase 1 detailed design, revised after a devil's-advocate review: no WPF adapter, open per operation,
   `Migrations → Persistence`, build-only importers in their own project, synchronous repositories, `_type` in user
   databases (D9 corrected), round-trip and user-database tests.
+- 2026-12-23: phase 1 delivered (see the "Delivered" notes under phase 1).

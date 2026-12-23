@@ -102,12 +102,12 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
         }
     }
 
-    // The monster's armor class shown in lists is its first armor class entry's.
+    // The monster's armor class shown in lists is a copy of its main armor class.
     private static void KeepMainArmorClass(MonsterStatBlock statBlock)
     {
-        if (statBlock.ArmorClasses.Count > 0)
+        if (ArmorClassEntry.MainValueOf(statBlock.ArmorClasses) is { } mainArmorClass)
         {
-            statBlock.Monster.ArmorClass = statBlock.ArmorClasses[0].Value;
+            statBlock.Monster.ArmorClass = mainArmorClass;
         }
     }
 

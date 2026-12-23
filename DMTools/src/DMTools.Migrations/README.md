@@ -35,11 +35,15 @@ copy as `DmToolDatabase.before-update.db` (`DMTools.Persistence`, `DatabaseIniti
 - **It can run on any database.** If its data is already there, it does nothing.
 - **It runs whole or not at all.** The runner applies it and records it in one transaction: if it throws, nothing of
   it is kept and it stays pending.
-- **It writes only what it changes.** A migration that changes fields of existing documents works on `BsonDocument`
-  and sets those fields only (see `MainArmorClassFromFirstEntry`); domain entities are for adding records.
+- **It writes only what it changes.** A migration that changes fields of existing documents sets those fields only
+  (`StoredDocuments.SetFields`, or a `BsonDocument` as in `MainArmorClassFromFirstEntry`); domain entities are for
+  adding records.
 - **Versions never change** once a migration is shipped: they are recorded in every user's database.
 
-Two exceptions write values a user could have typed, because those values are copies of other data, as DM Tools 1.x
-kept them in step at every start: a monster's armor class follows its first armor class entry
-(`MainArmorClassFromFirstEntry`), and a monster's type and subtype are written as in the lists of types
-(`CanonicalMonsterTypeCasing`).
+Exceptions, which write values a user could have typed:
+- Two values are copies of other data, which DM Tools 1.x kept in step at every start: a monster's armor class
+  follows its first armor class entry (`MainArmorClassFromFirstEntry`), and a monster's type and subtype are written
+  as in the lists of types (`CanonicalMonsterTypeCasing`).
+- `AddHomebrewRuleset` gives the four healing potions the ruleset's formula whenever their text doesn't have it yet.
+  It ran on every database before DM Tools was given to anyone, so no user's edit can be in its way; a new migration
+  must not do this.

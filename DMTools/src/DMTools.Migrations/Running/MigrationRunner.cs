@@ -1,3 +1,4 @@
+using DMTools.Persistence.Documents;
 using DMTools.Persistence.Initialization;
 using LiteDB;
 using Microsoft.Extensions.Logging;
@@ -10,7 +11,6 @@ namespace DMTools.Migrations.Running;
 /// </summary>
 public sealed partial class MigrationRunner : IDatabaseMigrator
 {
-    private const string AppliedMigrationsCollection = "_migrations";
 
     private readonly IReadOnlyList<Migration> _migrations;
     private readonly TimeProvider _timeProvider;
@@ -27,7 +27,7 @@ public sealed partial class MigrationRunner : IDatabaseMigrator
 
     /// <summary>The versions recorded in <paramref name="database"/>.</summary>
     public static IReadOnlySet<long> AppliedVersions(ILiteDatabase database) =>
-        database.GetCollection<MigrationRecord>(AppliedMigrationsCollection).FindAll().Select(record => record.Version).ToHashSet();
+        database.GetCollection<MigrationRecord>(CollectionNames.AppliedMigrations).FindAll().Select(record => record.Version).ToHashSet();
 
     /// <summary>The migrations <paramref name="database"/> doesn't have yet, in version order.</summary>
     public IReadOnlyList<Migration> Pending(ILiteDatabase database)
@@ -53,7 +53,12 @@ public sealed partial class MigrationRunner : IDatabaseMigrator
     private void Apply(ILiteDatabase database, Migration migration)
     {
         LogApplying(migration.Version, migration.Description);
-        database.BeginTrans();
+        if (!database.BeginTrans())
+        {
+            // Its commit would also commit the caller's transaction: give the runner a database of its own.
+            throw new InvalidOperationException("Migrations cannot run inside a transaction that is already open.");
+        }
+
         try
         {
             migration.Up(database, _logger);
@@ -68,7 +73,7 @@ public sealed partial class MigrationRunner : IDatabaseMigrator
     }
 
     private void Record(ILiteDatabase database, Migration migration) =>
-        database.GetCollection<MigrationRecord>(AppliedMigrationsCollection).Insert(new MigrationRecord
+        database.GetCollection<MigrationRecord>(CollectionNames.AppliedMigrations).Insert(new MigrationRecord
         {
             Version = migration.Version,
             Description = migration.Description,

@@ -1,5 +1,6 @@
 using DMTools.Migrations.Running;
 using DMTools.Persistence;
+using DMTools.Persistence.Documents;
 using DMTools.TestKit;
 using LiteDB;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,8 +10,6 @@ namespace DMTools.Migrations.Tests;
 /// <summary>A database file for one test (a copy of the shipped database, or a new empty one) and ways to migrate it.</summary>
 internal sealed class TestDatabase : IDisposable
 {
-    private const string AppliedMigrationsCollection = "_migrations";
-
     private readonly TemporaryFile _file;
 
     private TestDatabase(TemporaryFile file)
@@ -31,7 +30,7 @@ internal sealed class TestDatabase : IDisposable
         new(migrations, TimeProvider.System, NullLogger<MigrationRunner>.Instance);
 
     /// <summary>Applies the pending migrations shipped with DM Tools, as DM Tools does when it starts.</summary>
-    public int MigrateAsDmTools() => Connection.Read(database => Runner(MigrationCatalog.Shipped()).ApplyPending(database, CancellationToken.None));
+    public int MigrateAsDmTools() => Connection.Use(database => Runner(MigrationCatalog.Shipped()).ApplyPending(database, CancellationToken.None));
 
     /// <summary>Removes the records of these migrations, as if the database had never received them.</summary>
     public void Forget(IEnumerable<long> versions) =>
@@ -39,7 +38,7 @@ internal sealed class TestDatabase : IDisposable
         {
             foreach (long version in versions)
             {
-                database.GetCollection(AppliedMigrationsCollection).DeleteMany(Query.EQ(nameof(MigrationRecord.Version), version));
+                database.GetCollection(CollectionNames.AppliedMigrations).DeleteMany(Query.EQ(nameof(MigrationRecord.Version), version));
             }
         });
 

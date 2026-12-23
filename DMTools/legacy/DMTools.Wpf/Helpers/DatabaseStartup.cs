@@ -19,7 +19,8 @@ namespace DMTools.Helpers
                 if (result.Creation == DatabaseCreation.StartedEmpty)
                 {
                     MessageBox.Show("The database installed with DM Tools is missing:\n" + location.ShippedDatabasePath
-                        + "\n\nDM Tools will start with an empty database. Reinstall DM Tools to get its content.",
+                        + "\n\nDM Tools starts with an empty database:\n" + location.DatabasePath
+                        + "\n\nTo get the content of DM Tools, reinstall it, close it, delete that empty database and start DM Tools again.",
                         "DM Tools", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }

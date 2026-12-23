@@ -39,6 +39,7 @@ public sealed class DatabaseInitializerTests : IDisposable
         DatabaseLocation location = Location(withShippedDatabase: true, withLegacyDatabase: true);
 
         Assert.Equal(DatabaseCreation.CopiedFromDmTools11, Initialize(location).Creation);
+        Assert.Equal("legacy", OriginOf(location.DatabasePath));
     }
 
     [Fact]
@@ -76,13 +77,34 @@ public sealed class DatabaseInitializerTests : IDisposable
         Assert.True(new DatabaseConnection(location.DatabasePath).Read(FakeMigrator.WasApplied));
     }
 
+    [Fact]
+    public void After_a_failed_update_the_copy_from_before_it_is_kept_until_an_update_finishes()
+    {
+        DatabaseLocation location = Location(withShippedDatabase: true);
+        Initialize(location);
+        _migrator.Pending = 1;
+        _migrator.FailsAfterMarking = true;
+
+        Assert.Throws<InvalidOperationException>(() => Initialize(location));
+        Assert.Throws<InvalidOperationException>(() => Initialize(location));
+        _migrator.FailsAfterMarking = false;
+        DatabaseInitializationResult result = Initialize(location);
+
+        Assert.Equal(BackupPathOf(location), result.BackupPath);
+        Assert.False(new DatabaseConnection(result.BackupPath!).Read(FakeMigrator.WasApplied));
+        Assert.Equal("shipped", OriginOf(result.BackupPath!));
+    }
+
     public void Dispose() => _folder.Dispose();
+
+    private static string OriginOf(string databasePath) =>
+        new DatabaseConnection(databasePath).Read(database => database.GetCollection("origin").FindAll().Single()["Name"].AsString);
 
     private static string BackupPathOf(DatabaseLocation location) =>
         Path.Combine(Path.GetDirectoryName(location.DatabasePath)!, "DmToolDatabase.before-update.db");
 
     private DatabaseInitializationResult Initialize(DatabaseLocation location) =>
-        new DatabaseInitializer(location, new DatabaseConnection(location), _migrator, NullLogger<DatabaseInitializer>.Instance).Initialize();
+        new DatabaseInitializer(location, _migrator, NullLogger<DatabaseInitializer>.Instance).Initialize();
 
     private DatabaseLocation Location(bool withShippedDatabase, bool withLegacyDatabase = false)
     {
@@ -109,12 +131,17 @@ public sealed class DatabaseInitializerTests : IDisposable
         new DatabaseConnection(path).Write(database => database.GetCollection("origin").Insert(new BsonDocument { ["Name"] = marker }));
     }
 
-    /// <summary>Has as many pending migrations as told; applying them leaves a mark in the database.</summary>
+    /// <summary>
+    /// Has as many pending migrations as told; applying them leaves a mark in the database (outside any transaction,
+    /// like a migration that failed halfway when told to fail).
+    /// </summary>
     private sealed class FakeMigrator : IDatabaseMigrator
     {
         private const string MarkCollection = "fake_migrations";
 
         public int Pending { get; set; }
+
+        public bool FailsAfterMarking { get; set; }
 
         public static bool WasApplied(ILiteDatabase database) => database.CollectionExists(MarkCollection);
 
@@ -122,6 +149,12 @@ public sealed class DatabaseInitializerTests : IDisposable
 
         public int ApplyPending(ILiteDatabase database, CancellationToken cancellationToken)
         {
+            if (FailsAfterMarking)
+            {
+                database.GetCollection("half_updated").Insert(new BsonDocument { ["Step"] = 1 });
+                throw new InvalidOperationException("The update failed halfway.");
+            }
+
             database.GetCollection(MarkCollection).Insert(new BsonDocument { ["Applied"] = Pending });
             return Pending;
         }
