@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The build-only migrations: they import the books' content from the 5e.tools data folders ("5etools - *", next to
+    the solution) and 5e-SRD-Monsters.json, to build the shipped database. Only the database builder runs them; DM Tools
+    never ships them. Code from before the rewrite, moved and switched to the domain entities; still under the old
+    standards (Directory.Build.props) until it is cleaned.
+  -->
+
+  <ItemGroup>
+    <None Update="5e-SRD-Monsters.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Migrations\DMTools.Migrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+</Project>

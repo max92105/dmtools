@@ -2,6 +2,9 @@ using Controllers.Controllers;
 using Controllers.Factories;
 using Data.DataModels.MonsterFileHelper;
 using Data.Objects;
+using DMTools.Migrations;
+using DMTools.Persistence;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -177,6 +180,10 @@ namespace DMTools.Helpers
                     if (kv.Key != _MonsterFileName)
                         Import(kv.Key, kv.Value);
                 }
+
+                // An archive from before structured statistics has no speeds, senses... files: read them from the text.
+                App.Services.GetRequiredService<DatabaseConnection>()
+                    .Write(database => MonsterStatisticsBackfill.Apply(database, _MonsterIds.Values.ToList()));
 
                 NotificationHelper.NewNotification("Importation", "Importation Succeeded", Notifications.Wpf.NotificationType.Success);
             }

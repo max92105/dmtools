@@ -1,111 +1,94 @@
-using DatabaseCreationTool.Migrations;
-using DMTools.TestKit;
+using DMTools.Migrations.Running;
 using LiteDB;
+using Microsoft.Extensions.Logging;
 
 namespace DMTools.Migrations.Tests;
 
-public class MigrationRunnerTests
+public sealed class MigrationRunnerTests : IDisposable
 {
-    private const string MigrationsCollection = "_migrations";
-
-    private static readonly IReadOnlyList<LiteDbMigration> AllMigrations = typeof(LiteDbMigration).Assembly.GetTypes()
-        .Where(type => type.IsClass && !type.IsAbstract && type.IsSubclassOf(typeof(LiteDbMigration)))
-        .Select(type => (LiteDbMigration)Activator.CreateInstance(type)!)
-        .OrderBy(migration => migration.Version)
-        .ToList();
+    private readonly TestDatabase _database = TestDatabase.CreateEmpty();
 
     [Fact]
-    public void Shipped_database_has_every_migration_applied()
+    public void Migrations_are_applied_in_version_order_and_recorded()
     {
-        using TemporaryFile database = ShippedDatabase.CreateCopy();
-        using var connection = new LiteDatabase(database.Path);
+        var order = new List<long>();
+        MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(3, order), new RecordingMigration(1, order), new RecordingMigration(2, order)]);
 
-        List<LiteDbMigration> pending = CreateRunner(connection).Pending(skipSourceFiles: false);
+        int applied = _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
 
-        Assert.Empty(pending);
+        Assert.Equal(3, applied);
+        Assert.Equal([1, 2, 3], order);
+        Assert.Equal([1, 2, 3], _database.AppliedVersions().Order());
     }
 
     [Fact]
-    public void Applying_the_shippable_migrations_again_changes_nothing()
+    public void An_applied_migration_is_not_applied_again()
     {
-        using TemporaryFile database = ShippedDatabase.CreateCopy();
-        string before = DatabaseSnapshot.Of(database.Path);
+        var order = new List<long>();
+        MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(1, order)]);
+        _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
 
-        using (var connection = new LiteDatabase(database.Path))
+        int appliedAgain = _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None));
+
+        Assert.Equal(0, appliedAgain);
+        Assert.Single(order);
+    }
+
+    [Fact]
+    public void A_failing_migration_leaves_nothing_behind_and_stays_pending()
+    {
+        MigrationRunner runner = TestDatabase.Runner([new FailingMigration()]);
+
+        Assert.Throws<InvalidOperationException>(() => _database.Connection.Read(database => runner.ApplyPending(database, CancellationToken.None)));
+
+        Assert.Empty(_database.AppliedVersions());
+        Assert.False(_database.Connection.Read(database => database.CollectionExists(FailingMigration.Collection)
+            && database.GetCollection(FailingMigration.Collection).Count() > 0));
+    }
+
+    [Fact]
+    public void Cancelling_stops_before_the_next_migration()
+    {
+        var order = new List<long>();
+        using var cancellation = new CancellationTokenSource();
+        MigrationRunner runner = TestDatabase.Runner([new RecordingMigration(1, order, cancellation.Cancel), new RecordingMigration(2, order)]);
+
+        Assert.Throws<OperationCanceledException>(() => _database.Connection.Read(database => runner.ApplyPending(database, cancellation.Token)));
+
+        Assert.Equal([1], _database.AppliedVersions());
+    }
+
+    [Fact]
+    public void Two_migrations_with_the_same_version_are_refused() =>
+        Assert.Throws<ArgumentException>(() => TestDatabase.Runner([new RecordingMigration(1, []), new RecordingMigration(1, [])]));
+
+    public void Dispose() => _database.Dispose();
+
+    private sealed class RecordingMigration(long version, List<long> order, Action? whenApplied = null) : Migration
+    {
+        public override long Version => version;
+
+        public override string Description => "Test migration " + version;
+
+        public override void Up(ILiteDatabase database, ILogger logger)
         {
-            ForgetMigrations(connection, ShippableVersions());
-            CreateRunner(connection).MigrateUp(skipSourceFiles: true);
-            Assert.Empty(CreateRunner(connection).Pending(skipSourceFiles: true));
+            order.Add(version);
+            whenApplied?.Invoke();
         }
-
-        Assert.Equal(before, DatabaseSnapshot.Of(database.Path));
     }
 
-    [Fact]
-    public void Migrations_keep_what_the_user_edited_or_created()
+    private sealed class FailingMigration : Migration
     {
-        using TemporaryFile database = ShippedDatabase.CreateCopy();
-        using var connection = new LiteDatabase(database.Path);
-        BsonDocument editedFeat = EditFirst(connection, "feats", Query.EQ("Source", "Homebrew"));
-        BsonDocument editedTrait = EditFirst(connection, "raceTraits", Query.Not("_id", BsonValue.Null));
-        var createdFeat = new BsonDocument
+        public const string Collection = "half_done";
+
+        public override long Version => 1;
+
+        public override string Description => "Fails halfway";
+
+        public override void Up(ILiteDatabase database, ILogger logger)
         {
-            ["_id"] = Guid.NewGuid(),
-            ["Name"] = "Feat created by the user",
-            ["Source"] = "Homebrew",
-            ["Description"] = "Text written in DM Tools.",
-        };
-        connection.GetCollection("feats").Insert(createdFeat);
-        ForgetMigrations(connection, ShippableVersions());
-
-        CreateRunner(connection).MigrateUp(skipSourceFiles: true);
-
-        Assert.Equal(editedFeat, connection.GetCollection("feats").FindById(editedFeat["_id"]));
-        Assert.Equal(editedTrait, connection.GetCollection("raceTraits").FindById(editedTrait["_id"]));
-        Assert.Equal(createdFeat, connection.GetCollection("feats").FindById(createdFeat["_id"]));
-    }
-
-    [Fact]
-    public void App_skips_migrations_that_need_source_files_and_leaves_them_unrecorded()
-    {
-        using TemporaryFile database = ShippedDatabase.CreateCopy();
-        LiteDbMigration needsSourceFiles = AllMigrations.Last(migration => migration.NeedsSourceFiles);
-        using var connection = new LiteDatabase(database.Path);
-        ForgetMigrations(connection, [needsSourceFiles.Version]);
-
-        CreateRunner(connection).MigrateUp(skipSourceFiles: true);
-
-        Assert.Empty(CreateRunner(connection).Pending(skipSourceFiles: true));
-        Assert.Contains(CreateRunner(connection).Pending(skipSourceFiles: false), migration => migration.Version == needsSourceFiles.Version);
-    }
-
-    private static LiteDbMigrationRunner CreateRunner(LiteDatabase connection)
-    {
-        var runner = new LiteDbMigrationRunner(connection) { Log = _ => { } };
-        runner.LoadMigrations();
-        return runner;
-    }
-
-    /// <summary>Changes the description of the first matching document, as a user would in DM Tools; returns it.</summary>
-    private static BsonDocument EditFirst(LiteDatabase connection, string collection, BsonExpression query)
-    {
-        ILiteCollection<BsonDocument> documents = connection.GetCollection(collection);
-        BsonDocument document = documents.FindOne(query);
-        document["Description"] = "Edited by the user in DM Tools.";
-        documents.Update(document);
-        return document;
-    }
-
-    private static List<long> ShippableVersions()
-        => AllMigrations.Where(migration => !migration.NeedsSourceFiles).Select(migration => migration.Version).ToList();
-
-    /// <summary>Removes the records of these migrations, as if the database had never received them.</summary>
-    private static void ForgetMigrations(LiteDatabase connection, IEnumerable<long> versions)
-    {
-        ILiteCollection<BsonDocument> records = connection.GetCollection(MigrationsCollection);
-        foreach (long version in versions)
-        {
-            records.DeleteMany(Query.EQ("Version", version));
+            database.GetCollection(Collection).Insert(new BsonDocument { ["Step"] = 1 });
+            throw new InvalidOperationException("Halfway");
         }
     }
 }

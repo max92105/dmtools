@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The console tool that builds the database shipped with DM Tools: it applies the migrations, including the
+    build-only 5e.tools imports, and imports a database of the old SQLite-based DM Tools (README.md of the solution).
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DatabaseBuilder</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Migrations.FiveETools\DMTools.Migrations.FiveETools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.DatabaseBuilder.Tests" />
+  </ItemGroup>
+
+</Project>

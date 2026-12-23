@@ -1,9 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The database contract of the migrations (src/DataMigrations/README.md), checked on copies of the shipped database. -->
+  <!--
+    The database contract of the migrations (src/DMTools.Migrations/README.md), checked on copies of the shipped
+    database and on small databases made for one test.
+  -->
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\DataMigrations\DataMigrations.csproj" />
+    <ProjectReference Include="..\..\src\DMTools.Migrations.FiveETools\DMTools.Migrations.FiveETools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
 </Project>

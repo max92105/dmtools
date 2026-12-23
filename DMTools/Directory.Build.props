@@ -22,8 +22,7 @@
     <ProjectFolderName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ProjectFolderName>
     <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Data'">true</IsLegacyCode>
     <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Controllers'">true</IsLegacyCode>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DataMigrations'">true</IsLegacyCode>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DatabaseCreationTool'">true</IsLegacyCode>
+    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Migrations.FiveETools'">true</IsLegacyCode>
     <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Wpf'">true</IsLegacyCode>
   </PropertyGroup>
 

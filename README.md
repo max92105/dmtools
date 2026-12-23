@@ -22,8 +22,8 @@ dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everythi
 
 | Folder | Content |
 |---|---|
-| `DMTools/src` | Libraries and the database tool (being rewritten, phase by phase) |
-| `DMTools/legacy/DMTools.Wpf` | The WPF application, kept until the new application replaces it |
+| `DMTools/src` | The rewritten code: `DMTools.Domain` (the D&D model and rules), `DMTools.Core` (use cases and the interfaces they need), `DMTools.Persistence` (the LiteDB database), `DMTools.Migrations` (every change of the data), `DMTools.Migrations.FiveETools` (build-only imports of the books), `DMTools.DatabaseBuilder` (the database tool) |
+| `DMTools/legacy` | The WPF application and its own data code, kept until the new application replaces them |
 | `DMTools/tests` | Test projects; `DMTools.Regression.Tests/Approved` holds the regression baseline |
 | `DMTools/database` | The database shipped with the application (Git LFS) |
 | `DMTools/docs` | The plan of the rewrite |
@@ -31,9 +31,14 @@ dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everythi
 ## The database
 
 The application ships with its database and changes it only through migrations; see
-[DMTools/src/DataMigrations/README.md](DMTools/src/DataMigrations/README.md). To update the shipped database after
-adding a migration, run the database tool (option 1):
+[DMTools/src/DMTools.Migrations/README.md](DMTools/src/DMTools.Migrations/README.md). The database tool applies them:
 
 ```bash
-dotnet run --project DMTools/src/DatabaseCreationTool
+cd DMTools
+dotnet run --project src/DMTools.DatabaseBuilder -- migrate                    # update the shipped database
+dotnet run --project src/DMTools.DatabaseBuilder -- build --output new.db      # build a database from nothing
+dotnet run --project src/DMTools.DatabaseBuilder -- import-sqlite --source old.sqlite   # copy an old SQLite database
 ```
+
+`migrate` and `import-sqlite` work on `database/DmToolDatabase.db` unless `--database` says otherwise. The 5e.tools
+imports read the `5etools - *` folders next to the solution (or the `DMTOOLS_*_PATH` environment variables).

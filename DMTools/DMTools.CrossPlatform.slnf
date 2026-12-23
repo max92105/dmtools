@@ -2,18 +2,20 @@
   "solution": {
     "path": "DMTools.slnx",
     "projects": [
-      "legacy\\Data\\Data.csproj",
       "legacy\\Controllers\\Controllers.csproj",
-      "src\\DataMigrations\\DataMigrations.csproj",
-      "src\\DatabaseCreationTool\\DataBaseCreationTool.csproj",
+      "legacy\\Data\\Data.csproj",
+      "src\\DMTools.Core\\DMTools.Core.csproj",
+      "src\\DMTools.DatabaseBuilder\\DMTools.DatabaseBuilder.csproj",
       "src\\DMTools.Domain\\DMTools.Domain.csproj",
-      "tests\\DMTools.TestKit\\DMTools.TestKit.csproj",
+      "src\\DMTools.Migrations.FiveETools\\DMTools.Migrations.FiveETools.csproj",
+      "src\\DMTools.Migrations\\DMTools.Migrations.csproj",
+      "src\\DMTools.Persistence\\DMTools.Persistence.csproj",
+      "tests\\DMTools.DatabaseBuilder.Tests\\DMTools.DatabaseBuilder.Tests.csproj",
       "tests\\DMTools.Domain.Tests\\DMTools.Domain.Tests.csproj",
       "tests\\DMTools.Migrations.Tests\\DMTools.Migrations.Tests.csproj",
+      "tests\\DMTools.Persistence.Tests\\DMTools.Persistence.Tests.csproj",
       "tests\\DMTools.Regression.Tests\\DMTools.Regression.Tests.csproj",
-      "src\\DMTools.Core\\DMTools.Core.csproj",
-      "src\\DMTools.Persistence\\DMTools.Persistence.csproj",
-      "tests\\DMTools.Persistence.Tests\\DMTools.Persistence.Tests.csproj"
+      "tests\\DMTools.TestKit\\DMTools.TestKit.csproj"
     ]
   }
 }

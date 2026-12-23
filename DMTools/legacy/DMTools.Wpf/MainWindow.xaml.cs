@@ -1,4 +1,3 @@
-using Controllers.Controllers;
 using DMTools.Helpers;
 using System;
 using System.Windows;
@@ -13,9 +12,6 @@ namespace DMTools
         {
             InitializeComponent();
             StatBlockHelper.Initialize();
-            LegacyMigrationController.MigrateLegacyData();
-            LegacyMigrationController.MigrateArmorClass();
-            LegacyMigrationController.MigrateTypesCasing();
         }
 
         protected override void OnSourceInitialized(EventArgs e)

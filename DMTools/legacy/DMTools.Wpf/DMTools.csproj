@@ -32,6 +32,8 @@
 
   <ItemGroup>
     <PackageReference Include="LiteDB" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
     <PackageReference Include="Microsoft.Web.WebView2" />
     <PackageReference Include="Newtonsoft.Json" />
     <!-- A .NET Framework package (no .NET build exists); checked to work on .NET 10. Replaced by Avalonia notifications. -->
@@ -41,7 +43,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Controllers\Controllers.csproj" />
     <ProjectReference Include="..\Data\Data.csproj" />
-    <ProjectReference Include="..\..\src\DataMigrations\DataMigrations.csproj" />
+    <ProjectReference Include="..\..\src\DMTools.Migrations\DMTools.Migrations.csproj" />
   </ItemGroup>
 
 </Project>

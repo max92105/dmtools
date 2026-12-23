@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The migrations shipped with DM Tools: every change of data or data structure, applied once to each user's database
+    when DM Tools starts and to the shipped database by the database builder (README.md). Their data is embedded
+    (Homebrew/).
+  -->
+
+  <ItemGroup>
+    <EmbeddedResource Include="Homebrew\**\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Persistence\DMTools.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.Migrations.Tests" />
+  </ItemGroup>
+
+</Project>

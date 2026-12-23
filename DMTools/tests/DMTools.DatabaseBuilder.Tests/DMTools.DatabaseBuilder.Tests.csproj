@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The database builder's import of an old SQLite-based DM Tools database, on small SQLite files made by the tests. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.DatabaseBuilder\DMTools.DatabaseBuilder.csproj" />
+  </ItemGroup>
+
+</Project>
