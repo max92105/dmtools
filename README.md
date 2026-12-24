@@ -26,7 +26,26 @@ dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everythi
 | `DMTools/legacy` | The WPF application and its own data code, kept until the new application replaces them |
 | `DMTools/tests` | Test projects; `DMTools.Regression.Tests/Approved` holds the regression baseline |
 | `DMTools/database` | The database shipped with the application (Git LFS) |
+| `DMTools/build` | The Windows installer script and the install guides given to friends |
 | `DMTools/docs` | The plan of the rewrite |
+
+## The Windows installer and releases
+
+The WPF application is installed with [Velopack](https://velopack.io): one `DMToolsApp-win-Setup.exe`, self-contained
+(no .NET to install), per user, with the WebView2 runtime installed if missing. Running a newer `Setup.exe` updates an
+installed copy; the user's data (`%LocalAppData%\DMTools`) is outside the install folder and always kept.
+
+```powershell
+cd DMTools
+./build/Pack-Windows.ps1                     # an installer for testing (version VersionPrefix-dev)
+./build/Pack-Windows.ps1 -Version 1.2.0      # a release; the numbers must be VersionPrefix in Directory.Build.props
+```
+
+The installer lands in `DMTools/artifacts/installer`. To release: set `VersionPrefix`, commit, then push a tag
+(`git tag v1.2.0`, `git push origin v1.2.0`): the Release workflow tests, builds the installer and creates a draft
+GitHub release with it and the install guides (`DMTools/build/INSTALL-Windows*.md`). Check the draft, publish it, and
+share the `Setup.exe` by a link (it is about 90 MB). The app does not look for updates yet
+([plan](DMTools/docs/cross-platform-plan.md), D11).
 
 ## The database
 

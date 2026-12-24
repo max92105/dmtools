@@ -32,7 +32,7 @@ each decision we take together; section 12 is the change log.
 | D8 | The old **SQLite import** (section 9) is kept, ported to Microsoft.Data.Sqlite, as a command of the database builder (only the owner has an old SQLite database; it was never distributed) | Agreed |
 | D9 | The repo is restructured into `DMTools.*` projects (section 5); namespaces follow folders. Safe for the database: the shipped database stores no .NET type name (`_type`); user databases can (the WPF skill editor writes `Data.VirtualObject.DisplaySkill, Data`), so the persistence mapping resolves those names (phase 1) | Agreed |
 | D10 | **Tests are part of the structure from phase 0**: a regression baseline of today's behaviour first, then one test project per production project, an app test project, and CI on the three systems (section 5) | Agreed |
-| D11 | Distribution: **GitHub releases** (public repository, or private with friends invited); plan B: the installer sent directly (e.g. Discord), with updates done by running the newer installer | Agreed |
+| D11 | Distribution: **plan B for now** (2026-12-24): the owner shares the `Setup.exe` (a link: it is larger than Discord's upload limit), and running a newer one updates the app; the installers are built by CI into draft GitHub releases. Automatic updates later, from a public feed (a public releases-only repository or a static web host: a private repository's releases need a token) | Agreed |
 
 ## 3. Working agreement
 
@@ -503,20 +503,85 @@ systems: the book HTML stays identical; the stat block files change as listed ab
 - Left for later: initiative and encounter logic with their screens (phase 5); the chrome-headless-shell downloader
   and the system check (phase 4); an embedded stat block font (phase 5).
 
-### Phase 3: Windows installer and updates
+### Phase 3: Windows installer (updates by a newer installer for now)
 
 1. Velopack packaging of the WPF app (self-contained .NET 10, no runtime to install), packId `DMToolsApp`, WebView2
-   runtime installed if missing (Velopack prerequisite; verify on a clean Windows).
-2. Release workflow: on a version tag, CI builds the installer and attaches it to a GitHub release (draft). The app
-   checks that release feed for updates. Plan B (no GitHub access for a friend): the `Setup.exe` is sent directly; a
-   newer `Setup.exe` updates the installed app and keeps the database.
-3. Moving off ClickOnce: the guide tells friends to uninstall the 1.1 version, then install; their database is kept
-   (first launch copies it as today).
-4. Verify on a clean Windows (VM or Windows Sandbox): install, first launch, update to a newer test version,
-   uninstall → reinstall keeps the database.
-5. `build/INSTALL-Windows.md`.
+   runtime installed if missing (Velopack prerequisite).
+2. Release workflow: on a version tag, CI builds the installer and attaches it to a draft GitHub release. Updates:
+   plan B for now (D11): the owner shares the `Setup.exe`; a newer `Setup.exe` updates the installed app and keeps the
+   database. Automatic updates come with a public feed, later.
+3. DM Tools 1.1 was never distributed (only the owner's PC has it): no migration path for friends is needed.
+4. Verify on this PC (decided with the owner): install, first launch, update by a newer installer, uninstall →
+   reinstall keeps the database; the owner checks a clean machine before the first release.
+5. `build/INSTALL-Windows.md` and `build/INSTALL-Windows.fr.md`.
 
-**Result:** friends on Windows get the .NET 10 version with automatic updates.
+**Result:** friends on Windows get the .NET 10 version from one `Setup.exe`; a newer `Setup.exe` updates it.
+
+#### Phase 3 detailed design (2026-12-24, revised after the devil's-advocate review)
+
+**Decided with the owner (2026-12-24)**
+- **Plan B for now**: the owner shares the `Setup.exe`; running a newer one updates the installed app. The app does
+  not check for updates until a public feed exists (a private repository's releases need a token, which cannot be
+  given to friends inside the app; options then: a public releases-only repository, or any static web host).
+- DM Tools 1.1 (ClickOnce, database in `C:\Program Files\DMTools`) was **never distributed**: only the owner's PC has
+  it, and there the first launch copies that database (already in `DatabaseInitializer`). No 1.1 path in the guides,
+  no detection of a 1.1 install.
+- The install is tested on this PC; the owner checks a clean machine before the first release.
+- The install guide is written in English and in French.
+
+**Facts checked in Velopack 1.2.161's source** (by the review): running a newer `Setup.exe` over an installed copy is
+a reinstall: it asks (Update / Repair for the same version / Downgrade for an older one), **stops DM Tools if it is
+running** (unsaved changes lost), replaces the install folder, then starts the app. `vpk pack` needs `--mainExe`
+(else it looks for `DMToolsApp.exe`); authors default to the packId. A missing WebView2 runtime is downloaded by the
+installer (internet needed; cancelling it cancels the install).
+
+**Packaging**:
+- The WPF app gets a `Program.Main` (`[STAThread]`) that calls `VelopackApp.Build().Run()` before anything else
+  (Velopack runs its install, update and uninstall hooks there and exits before WPF starts), then creates `App`, calls
+  `InitializeComponent()` (resources and `StartupUri`) and runs it. `App.xaml` becomes a `Page`, as Velopack documents
+  for WPF, so there is one `Main`. No hooks of our own: the database, logs and web view data are in
+  `%LocalAppData%\DMTools`, outside the install folder `%LocalAppData%\DMToolsApp`, so an uninstall or an update
+  leaves them alone.
+- `vpk` (Velopack's packaging tool) is a local .NET tool pinned in `dotnet-tools.json` at the same version as
+  the NuGet package; it is run with `--skip-updates` (no network check of its own).
+- `build/Pack-Windows.ps1 -Version x.y.z`: refuses a version whose `x.y.z` differs from `VersionPrefix` (the next
+  release, in `Directory.Build.props`) or a `vpk` whose version differs from the package's; publishes the WPF app
+  (Release, `win-x64`, self-contained, English resources only, no single file or trimming, which WPF does not
+  support); checks that the published database is a real database and not a Git LFS pointer; packs into a fresh
+  `artifacts/installer` folder: packId `DMToolsApp`, title and authors "DM Tools", the app icon, `--mainExe
+  DMTools.exe`, `--framework webview2`, Velopack's default shortcuts (desktop, Start menu), no portable zip. The same
+  script runs in CI and by hand.
+- Frozen from now on, so automatic updates can be added later without reinstalling: packId `DMToolsApp`, the default
+  channel `win`, `win-x64`; each release keeps Velopack's full package and `releases.win.json` beside the `Setup.exe`.
+  Copies installed before the update check exists need one more `Setup.exe` by hand.
+- Version: the script stamps it into the app; the start line of the log writes the full version (`1.2.0-beta.1`, not
+  `1.2.0.0`).
+
+**CI**:
+- The Git LFS steps (list, cache, pull) become one composite action shared by both workflows.
+- `build.yml`, Windows job: packs an installer on `main` and on pull requests (not on every branch push), so a broken
+  packaging is seen early; not uploaded.
+- `release.yml`: on a `v*` tag, on Windows (`contents: write`): build and test, pack with the tag's version (without
+  the `v`), `gh release create --draft` with the `Setup.exe`, the full package, `releases.win.json` and both guides.
+
+**Install guides** (`build/INSTALL-Windows.md`, `build/INSTALL-Windows.fr.md`, the French one quoting Velopack's French
+dialog texts), short, for friends, no screenshots (the dialog texts are quoted instead): install (the installer is not
+signed: SmartScreen's "More info" → "Run anyway"; Smart App Control, on some new Windows 11 PCs, blocks it with no
+way around except turning it off); WebView2 downloaded if missing; update (**close DM Tools first**, run the newer
+`Setup.exe`; never an older one); uninstall (the data is kept; where it is, to back it up or remove it); the log to send
+when something fails. The `Setup.exe` (size measured on the first build) is shared by link (OneDrive, Google
+Drive...): Discord's free upload limit is 10 MB.
+
+**Verified on this PC** (no DM Tools or debugger running): `%LocalAppData%\DMTools` renamed aside, and restored by
+renaming back after; two test versions built by the script (`1.2.0-test.1`, `1.2.0-test.2`):
+- install test.1: first launch copies the 1.1 database from `C:\Program Files\DMTools` (log line); once more with
+  that file renamed aside: the shipped database is copied;
+- a marker record added to the user database; install test.2 over it, with the app running (stopped by the installer)
+  → the app is test.2, the marker kept; test.2 again (Repair) and test.1 (Downgrade) behave as described;
+- in the installed app: the screens, a stat block, a book preview and a PDF export (the self-contained build and
+  WebView2);
+- uninstall: install folder, shortcuts and Apps entry gone, `%LocalAppData%\DMTools` kept; reinstall: marker kept.
+Not verifiable here: a machine without WebView2, Smart App Control on (the owner's clean-machine check).
 
 ### Phase 4: Avalonia foundations and go / no-go spike
 
@@ -568,10 +633,10 @@ The goal: nothing to install by hand where the system allows it; otherwise the a
 | .NET runtime | Included (self-contained) | Included | Included |
 | Web view (previews, stat blocks) | WebView2: installed by the installer if missing (Windows 11 has it) | WKWebView: part of macOS | **WebKitGTK 4.1 + libsoup3**: an AppImage cannot install system packages. The app detects it at start and shows the exact command for the distribution (from `/etc/os-release`: `apt`, `dnf`, `pacman`, `zypper`) with a Copy button; without it, everything works except previews and stat blocks |
 | PDF engine | Edge (always present) | Edge/Chrome/Chromium/Brave if installed; else one-time download of chrome-headless-shell (~100 MB) on first export, with consent | Same as macOS; on Linux arm64 a system Chromium is required |
-| Opening the app the first time | Normal | Not notarised (no Apple Developer account): opened once, then System Settings → Privacy & Security → **Open Anyway** (macOS Sequoia removed right-click → Open) | AppImage: mark as executable (some distributions need `libfuse2`; the guide says how) |
+| Opening the app the first time | Not signed: SmartScreen's "More info" → "Run anyway"; Smart App Control (some new Windows 11 PCs) blocks it unless turned off | Not notarised (no Apple Developer account): opened once, then System Settings → Privacy & Security → **Open Anyway** (macOS Sequoia removed right-click → Open) | AppImage: mark as executable (some distributions need `libfuse2`; the guide says how) |
 
-Install guides: `build/INSTALL-Windows.md`, `INSTALL-macOS.md`, `INSTALL-Linux.md`, short, with screenshots, attached
-to each release. The Configuration screen's "system check" shows the same information inside the app.
+Install guides: `build/INSTALL-Windows.md`, `INSTALL-macOS.md`, `INSTALL-Linux.md`, short (the dialog texts quoted;
+screenshots if a friend asks), attached to each release. The Configuration screen's "system check" shows the same information inside the app.
 
 Possible later improvement: a Linux `.deb`/`.rpm` package that declares WebKitGTK as a dependency so the package
 manager installs it (not in scope now).
@@ -653,3 +718,7 @@ None at the moment. Answered on 2026-12-23:
   system check move to phase 4, the 1.x archive format reproduced exactly, the 16-bit guard in the repository, real
   characterisation of the loot rolls.
 - 2026-12-23: phase 2 delivered (see the "Delivered" notes under phase 2).
+- 2026-12-24: phase 3 detailed design with the owner's decisions (plan B updates for now, tested on this PC, guides in
+  English and French, 1.1 never distributed), revised after a devil's-advocate review: a newer `Setup.exe` reinstalls
+  and stops a running DM Tools, `--mainExe`, the installer's size, Smart App Control, the frozen update identity, a
+  safer test on this PC.

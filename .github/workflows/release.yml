@@ -1,0 +1,51 @@
+# Builds the Windows installer of a release and puts it in a draft GitHub release, when a version tag is pushed:
+#   git tag v1.2.0 && git push origin v1.2.0
+# The tag's numbers must be VersionPrefix in DMTools/Directory.Build.props. The owner checks the draft, publishes it,
+# and shares the Setup.exe (plan B: the app does not look for updates yet, see docs/cross-platform-plan.md, D11).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    name: Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: pwsh
+    env:
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The shipped database is stored with Git LFS.
+      - uses: ./.github/actions/pull-lfs-files
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+
+      - name: Build and test
+        run: dotnet test --solution DMTools.slnx -c Release
+
+      - name: Build the installer
+        run: ./build/Pack-Windows.ps1 -Version ($env:TAG.TrimStart('v'))
+
+      # Every file vpk made (the Setup.exe, and the package and release list that automatic updates will read later)
+      # and the install guides. A version with a label (1.2.0-beta.1) is marked as a pre-release.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          $files = @(Get-ChildItem artifacts/installer -File).FullName + @('build/INSTALL-Windows.md', 'build/INSTALL-Windows.fr.md')
+          $prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
+          gh release create $env:TAG --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @files
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }

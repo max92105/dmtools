@@ -1,0 +1,20 @@
+# Pulls the files stored with Git LFS (the shipped database) after actions/checkout. They are cached between runs, so
+# each run does not use up the LFS bandwidth quota. Without them, the build would ship a small pointer file instead of
+# the database.
+name: Pull Git LFS files
+description: Pulls the Git LFS files of the repository, through a cache.
+
+runs:
+  using: composite
+  steps:
+    - name: List LFS files
+      shell: bash
+      run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-assets-id
+    - name: Restore LFS cache
+      uses: actions/cache@v4
+      with:
+        path: .git/lfs
+        key: lfs-${{ hashFiles('.lfs-assets-id') }}
+    - name: Pull LFS files
+      shell: bash
+      run: git lfs pull

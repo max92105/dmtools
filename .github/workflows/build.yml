@@ -21,18 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The shipped database is stored with Git LFS. It is cached between runs, so each run does not use up the LFS
-      # bandwidth quota. Without it, the build would ship a small pointer file instead of the database.
-      - name: List LFS files
-        shell: bash
-        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > ../.lfs-assets-id
-      - name: Restore LFS cache
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs
-          key: lfs-${{ hashFiles('.lfs-assets-id') }}
-      - name: Pull LFS files
-        run: git lfs pull
+      # The shipped database is stored with Git LFS.
+      - uses: ./.github/actions/pull-lfs-files
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -47,6 +37,13 @@ jobs:
       - name: Check code style (new code)
         if: runner.os == 'Windows' && !cancelled()
         run: dotnet format DMTools.slnx --verify-no-changes --exclude src/DMTools.Migrations.FiveETools legacy
+
+      # The Windows installer (build/Pack-Windows.ps1), on main and pull requests, so a broken packaging shows before a
+      # release. Not uploaded: releases come from release.yml.
+      - name: Build the Windows installer
+        if: runner.os == 'Windows' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+        shell: pwsh
+        run: ./build/Pack-Windows.ps1
 
       # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf). The PDF tests print with the
       # Chrome of the runner images.
