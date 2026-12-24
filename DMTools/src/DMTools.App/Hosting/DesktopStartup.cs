@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using DMTools.App.Dialogs;
 using DMTools.App.Views;
@@ -23,13 +24,21 @@ internal sealed class DesktopStartup : IDisposable
     private IHost? _host;
 
     /// <summary>The main window, or a window saying why DM Tools could not start.</summary>
-    public Window CreateMainWindow()
+    /// <param name="desktop">The desktop app (its command line may ask for a CI smoke run).</param>
+    public Window CreateMainWindow(IClassicDesktopStyleApplicationLifetime desktop)
     {
         UserFolders folders = PreviewFolders.ForCurrentUser();
         try
         {
             _host = AppHost.Build(folders);
-            return Start(_host.Services, folders);
+            MainWindow window = Start(_host.Services, folders);
+            if (SmokeRun.IsRequested(desktop.Args))
+            {
+                IServiceProvider services = _host.Services;
+                window.Opened += (_, _) => _ = SmokeRun.RunAsync(window, services, desktop);
+            }
+
+            return window;
         }
         catch (Exception exception) // The start-up boundary: whatever failed, the user is told and the log keeps it.
         {

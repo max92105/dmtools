@@ -16,7 +16,7 @@ public sealed partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var startup = new DesktopStartup();
-            desktop.MainWindow = startup.CreateMainWindow();
+            desktop.MainWindow = startup.CreateMainWindow(desktop);
             desktop.Exit += (_, _) => startup.Dispose();
         }
 

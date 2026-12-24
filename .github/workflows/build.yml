@@ -63,3 +63,64 @@ jobs:
             DMTools/TestResults/**
             DMTools/tests/**/Approved/*.received.*
           if-no-files-found: ignore
+
+  # The real Avalonia app (not headless) on Linux and macOS: it opens the monster editor and waits for its stat block
+  # preview in the system's web view (DMTools.App --smoke). The screenshot shows how the app looks there.
+  smoke-run:
+    name: smoke run, ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The shipped database is stored with Git LFS.
+      - uses: ./.github/actions/pull-lfs-files
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+
+      # A screen (Xvfb), the libraries Avalonia needs, and WebKitGTK for the preview.
+      - name: Install the Linux desktop libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0
+
+      - name: Build the app
+        run: dotnet build src/DMTools.App/DMTools.App.csproj -c Release
+
+      - name: Run the app
+        env:
+          # A virtual screen has no GPU: WebKitGTK draws without its DMA-BUF renderer there.
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+        run: |
+          mkdir -p artifacts
+          code=0
+          app="dotnet src/DMTools.App/bin/Release/net10.0/DMTools.App.dll --smoke"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a -s "-screen 0 1600x1000x24" bash -c "$app > artifacts/smoke.log 2>&1 & app=\$!; \
+              for i in \$(seq 1 120); do grep -q 'SMOKE: preview shown' artifacts/smoke.log && break; sleep 1; done; \
+              sleep 2; import -window root artifacts/smoke.png || true; wait \$app" || code=$?
+          else
+            $app > artifacts/smoke.log 2>&1 & app=$!
+            for i in $(seq 1 120); do grep -q 'SMOKE: preview shown' artifacts/smoke.log && break; sleep 1; done
+            sleep 2; screencapture -x artifacts/smoke.png || true
+            wait $app || code=$?
+          fi
+          cat artifacts/smoke.log
+          exit $code
+
+      - name: Upload the screenshot and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-run-${{ matrix.os }}
+          path: DMTools/artifacts/smoke.*
+          if-no-files-found: ignore

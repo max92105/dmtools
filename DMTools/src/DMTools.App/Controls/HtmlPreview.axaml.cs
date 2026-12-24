@@ -19,6 +19,7 @@ internal sealed partial class HtmlPreview : UserControl
     private const string BodyEnd = "</body>";
 
     private readonly NativeWebView? _webView;
+    private readonly TaskCompletionSource<string> _firstPage = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _isFirstPageLoaded;
     private string? _waitingHtml;
 
@@ -29,12 +30,13 @@ internal sealed partial class HtmlPreview : UserControl
         {
             UnavailableText.Text = reason;
             UnavailableText.IsVisible = true;
+            _firstPage.SetException(new InvalidOperationException(reason));
             return;
         }
 
         _webView = new NativeWebView { Background = Brushes.Transparent };
         _webView.EnvironmentRequested += UseThePreviewsDataFolder;
-        _webView.NavigationCompleted += (_, _) => OnFirstPageLoaded();
+        _webView.NavigationCompleted += (_, e) => OnFirstPageLoaded(e.IsSuccess);
         Host.Children.Add(_webView);
     }
 
@@ -54,6 +56,12 @@ internal sealed partial class HtmlPreview : UserControl
         }
     }
 
+    /// <summary>Waits until the first page is shown (the CI smoke run checks the web view this way).</summary>
+    /// <returns>The web view engine that shows it ("WebKitGtk 2.48").</returns>
+    /// <exception cref="InvalidOperationException">There is no web view engine, or the page did not load.</exception>
+    /// <exception cref="TimeoutException">The page was not shown within <paramref name="timeLimit"/>.</exception>
+    public Task<string> WaitForFirstPageAsync(TimeSpan timeLimit) => _firstPage.Task.WaitAsync(timeLimit);
+
     private void Show(string html)
     {
         if (_isFirstPageLoaded && BodyOf(html) is { } body)
@@ -71,8 +79,20 @@ internal sealed partial class HtmlPreview : UserControl
         }
     }
 
-    private void OnFirstPageLoaded()
+    private void OnFirstPageLoaded(bool isSuccess)
     {
+        if (_isFirstPageLoaded)
+        {
+            return;
+        }
+
+        if (!isSuccess)
+        {
+            _firstPage.TrySetException(new InvalidOperationException("The web view could not show the page."));
+            return;
+        }
+
+        _firstPage.TrySetResult(_webView!.AdapterInfo is { } engine ? engine.Type + " " + engine.Version : "the system web view");
         string? shown = _waitingHtml;
         _isFirstPageLoaded = true;
         _waitingHtml = null;
