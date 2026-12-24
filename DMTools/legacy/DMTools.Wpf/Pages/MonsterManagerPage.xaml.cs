@@ -254,7 +254,7 @@ namespace DMTools.Pages
         {
             try
             {
-                MonsterFileHelper.ImportMonsters();
+                if (!MonsterFileHelper.ImportMonsters()) return;
                 _allMonsters = MonsterManagerPageDataController.Load().Monsters.ToList();
                 _view = new ListCollectionView(_allMonsters) { Filter = FilterPredicate };
                 icMonsters.ItemsSource = _view;

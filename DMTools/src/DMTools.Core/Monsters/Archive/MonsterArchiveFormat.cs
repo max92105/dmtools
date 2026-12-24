@@ -44,7 +44,12 @@ public static class MonsterArchiveFormat
         }
 
         List<ArchiveMonster> monsters = ReadList<ArchiveMonster>(files, ArchiveFiles.Monsters);
-        Dictionary<Guid, Guid> newIds = monsters.Select(monster => monster.Id).Distinct().ToDictionary(id => id, _ => Guid.NewGuid());
+        if (monsters.Select(monster => monster.Id).Distinct().Count() < monsters.Count)
+        {
+            throw new InvalidDataException("The archive has the same monster twice.");
+        }
+
+        Dictionary<Guid, Guid> newIds = monsters.ToDictionary(monster => monster.Id, _ => Guid.NewGuid());
         var reading = new ArchiveReading(newIds);
 
         List<AbilityScore> scores = [.. ReadList<ArchiveAbilityScore>(files, ArchiveFiles.AbilityScores).Select(reading.Of)];
@@ -56,7 +61,7 @@ public static class MonsterArchiveFormat
         List<MonsterSense> senses = [.. ReadList<ArchiveSense>(files, ArchiveFiles.Senses).Select(reading.Of)];
         List<DamageModifier> damageModifiers = [.. ReadList<ArchiveDamageModifier>(files, ArchiveFiles.DamageModifiers).Select(reading.Of)];
 
-        return [.. monsters.DistinctBy(monster => monster.Id).Select(archived =>
+        return [.. monsters.Select(archived =>
         {
             Guid id = newIds[archived.Id];
             return OldMonsterStatistics.Complete(new MonsterStatBlock(ArchiveReading.MonsterOf(archived, id))

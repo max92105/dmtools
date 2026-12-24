@@ -1,5 +1,6 @@
 using DMTools.Core.Monsters;
 using DMTools.Core.Persistence;
+using LiteDB;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -14,23 +15,33 @@ namespace DMTools.Helpers
     {
         private const string ArchiveFileName = "MonsterExport" + MonsterArchive.FileExtension;
 
-        /// <summary>Asks for a folder and writes the monsters there as MonsterExport.dmtm, as DM Tools 1.x did.</summary>
+        /// <summary>
+        /// Asks for a folder and writes the monsters there as MonsterExport.dmtm, as DM Tools 1.x did. The archive is made
+        /// in memory first, so a failed export leaves an archive already in the folder as it was.
+        /// </summary>
         public static void ExportMonsters(List<Guid> monsterIds)
         {
             using (var folderDialog = new FolderBrowserDialog())
             {
                 if (folderDialog.ShowDialog() != DialogResult.OK || string.IsNullOrWhiteSpace(folderDialog.SelectedPath)) return;
 
-                using (var file = new FileStream(Path.Combine(folderDialog.SelectedPath, ArchiveFileName), FileMode.Create))
+                using (var archive = new MemoryStream())
                 {
-                    Archive().Export(monsterIds, file);
+                    if (Archive().Export(monsterIds, archive) == 0)
+                    {
+                        System.Windows.MessageBox.Show("The selected monsters no longer exist: nothing was exported.", "Exportation",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
+                        return;
+                    }
+
+                    File.WriteAllBytes(Path.Combine(folderDialog.SelectedPath, ArchiveFileName), archive.ToArray());
                 }
             }
 
             NotificationHelper.NewNotification("Exportation", "Exportation Succeeded", Notifications.Wpf.NotificationType.Success);
         }
 
-        /// <summary>Asks for an archive and adds its monsters; returns false when nothing was imported.</summary>
+        /// <summary>Asks for an archive and adds its monsters, all or none; returns false when nothing was imported.</summary>
         public static bool ImportMonsters()
         {
             using (var fileDialog = new OpenFileDialog { Filter = "Monster archives (*.dmtm)|*.dmtm", FilterIndex = 1 })
@@ -44,9 +55,9 @@ namespace DMTools.Helpers
                         Archive().Import(file);
                     }
                 }
-                catch (InvalidDataException ex)
+                catch (Exception ex) when (ex is InvalidDataException || ex is IOException || ex is LiteException)
                 {
-                    System.Windows.MessageBox.Show(ex.Message, "Importation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    System.Windows.MessageBox.Show("Nothing was imported. " + ex.Message, "Importation", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return false;
                 }
             }

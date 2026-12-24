@@ -133,12 +133,12 @@ namespace DMTools.Helpers
             Name = table.Name ?? "",
             MinCr = table.MinCr,
             MaxCr = table.MaxCr,
-            Coins = new Dictionary<string, string>(table.Coins ?? new Dictionary<string, string>()),
+            Coins = CoinsOf(table.Coins),
             Rows = (table.Rows ?? new List<Legacy.TreasureRow>()).Select(row => new Domain.Loot.TreasureRow
             {
                 Min = row.Min,
                 Max = row.Max,
-                Coins = new Dictionary<string, string>(row.Coins ?? new Dictionary<string, string>()),
+                Coins = CoinsOf(row.Coins),
                 Gems = Of(row.Gems),
                 ArtObjects = Of(row.ArtObjects),
                 MagicItems = (row.MagicItems ?? new List<Legacy.TreasureRoll>()).Select(Of).ToList(),
@@ -150,6 +150,11 @@ namespace DMTools.Helpers
         public static List<Domain.Races.RaceTrait> Of(IEnumerable<Legacy.RaceTrait> traits) => traits.Select(Of).ToList();
 
         public static List<Domain.Classes.Subclass> Of(IEnumerable<Legacy.Subclass> subclasses) => subclasses.Select(Of).ToList();
+
+        /// <summary>Coins by denomination, without nulls (DM Tools 1.x read a missing value as none).</summary>
+        private static Dictionary<string, string> CoinsOf(Dictionary<string, string> coins)
+            => (coins ?? new Dictionary<string, string>()).Where(coin => coin.Key != null)
+                .ToDictionary(coin => coin.Key, coin => coin.Value ?? "");
 
         private static Domain.Loot.TreasureRoll Of(Legacy.TreasureRoll roll) => roll == null ? null : new Domain.Loot.TreasureRoll
         {

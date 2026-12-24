@@ -34,5 +34,5 @@ public class DiceExpressionTests
     [InlineData("3d6*10", true)]
     [InlineData("", false)]
     [InlineData("two", false)]
-    public void Validity(string expression, bool expected) => Assert.Equal(expected, DiceExpression.IsValid(expression));
+    public void A_quantity_is_valid_when_it_is_a_number_or_dice(string expression, bool expected) => Assert.Equal(expected, DiceExpression.IsValid(expression));
 }

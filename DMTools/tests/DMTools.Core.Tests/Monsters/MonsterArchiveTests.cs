@@ -70,6 +70,17 @@ public class MonsterArchiveTests
         Assert.Empty(_monsters.GetAll());
     }
 
+    [Fact]
+    public void An_archive_without_monsters_imports_nothing()
+    {
+        using var archive = new MemoryStream();
+        Core.Monsters.Archive.MonsterArchiveFormat.Write(archive, []);
+        archive.Position = 0;
+
+        Assert.Throws<InvalidDataException>(() => new MonsterArchive(_monsters, _types).Import(archive));
+        Assert.Empty(_types.Types);
+    }
+
     private IReadOnlyList<Monster> Import(string archiveName)
     {
         using FileStream archive = RecordedArchive.Open(archiveName);

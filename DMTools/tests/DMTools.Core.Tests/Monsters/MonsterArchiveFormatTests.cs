@@ -117,6 +117,28 @@ public class MonsterArchiveFormatTests
     public void A_skill_is_found_by_its_name_written_either_way(string name)
         => Assert.Equal(Skills.SleightOfHand, ArchiveSkillNames.Find(name));
 
+    [Theory]
+    [InlineData("[{\"Id\":\"11111111-1111-1111-1111-111111111111\"},{\"Id\":\"11111111-1111-1111-1111-111111111111\"}]", "", "twice")]
+    [InlineData("[{\"Id\":\"11111111-1111-1111-1111-111111111111\"}]", "[{\"MonsterId\":\"22222222-2222-2222-2222-222222222222\"}]", "does not contain")]
+    [InlineData("[{\"Id\":", "", "cannot be read")]
+    public void An_archive_that_does_not_hold_together_is_refused(string monsters, string actions, string reason)
+    {
+        using var archive = new MemoryStream();
+        using (var zip = new ZipArchive(archive, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            WriteEntry(zip, "Monsters.json", monsters);
+            if (actions.Length > 0)
+            {
+                WriteEntry(zip, "Actions.json", actions);
+            }
+        }
+
+        archive.Position = 0;
+
+        var exception = Assert.Throws<InvalidDataException>(() => MonsterArchiveFormat.Read(archive));
+        Assert.Contains(reason, exception.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_file_without_monsters_is_not_an_archive()
     {
@@ -129,6 +151,12 @@ public class MonsterArchiveFormatTests
         archive.Position = 0;
 
         Assert.Throws<InvalidDataException>(() => MonsterArchiveFormat.Read(archive));
+    }
+
+    private static void WriteEntry(ZipArchive zip, string name, string content)
+    {
+        using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+        writer.Write(content);
     }
 
     private static IReadOnlyList<MonsterStatBlock> Read(string name)

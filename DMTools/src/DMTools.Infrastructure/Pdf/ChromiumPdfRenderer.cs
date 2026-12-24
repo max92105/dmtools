@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using DMTools.Core.Books;
@@ -15,6 +16,9 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
     private const int LayoutTimeBudgetMilliseconds = 30_000;
 
     private const int ErrorLinesShown = 8;
+
+    /// <summary>How long a stopped browser may take to exit, so its files can be deleted.</summary>
+    private static readonly TimeSpan ExitAfterStopTimeLimit = TimeSpan.FromSeconds(5);
 
     private static readonly UTF8Encoding Utf8WithoutMark = new(encoderShouldEmitUTF8Identifier: false);
 
@@ -107,15 +111,20 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
         }
     }
 
+    /// <summary>
+    /// Stops the browser and every process it started, and waits a moment for it to exit. A browser that exits by itself
+    /// meanwhile, or cannot be stopped, does not hide why it was stopped (time-out or cancel).
+    /// </summary>
     private static void StopBrowser(Process process)
     {
         try
         {
             process.Kill(entireProcessTree: true);
+            process.WaitForExit(ExitAfterStopTimeLimit);
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception or AggregateException)
         {
-            // It exited in the meantime.
+            // It exited in the meantime, or the system refused: the print is given up either way.
         }
     }
 

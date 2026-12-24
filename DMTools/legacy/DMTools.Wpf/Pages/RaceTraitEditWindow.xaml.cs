@@ -71,7 +71,7 @@ namespace DMTools.Pages
             var trait = CurrentTrait() ?? new RaceTrait();
             if (string.IsNullOrWhiteSpace(trait.Name)) trait.Name = "Trait Name";
             var race = _races.FirstOrDefault(r => r.Id == SelectedRaceId);
-                        return string.Join("\n", RaceBook.SectionBlocks(new RaceBookSection(LegacyCopies.Of(race), new[] { LegacyCopies.Of(trait) })));
+            return string.Join("\n", RaceBook.SectionBlocks(new RaceBookSection(LegacyCopies.Of(race), new[] { LegacyCopies.Of(trait) })));
         }
 
         private void UpdateChecks()

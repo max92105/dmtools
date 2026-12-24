@@ -48,6 +48,18 @@ public class ChromiumPdfRendererTests
     }
 
     [Fact]
+    public async Task A_print_cancelled_while_the_browser_works_stops()
+    {
+        SkipWithoutABrowser();
+        using TemporaryFile pdf = TemporaryFile.Create(".pdf");
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cancel.CancelAfter(TimeSpan.FromMilliseconds(300));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Renderer(new ChromiumLocator()).PrintAsync(FeatBook.Build([], Options).ToHtml(), pdf.Path, BookExporter.StandardTimeLimit, cancel.Token));
+    }
+
+    [Fact]
     public async Task Without_a_browser_printing_says_so()
     {
         var noBrowser = new ChromiumLocator(() => [], _ => false);

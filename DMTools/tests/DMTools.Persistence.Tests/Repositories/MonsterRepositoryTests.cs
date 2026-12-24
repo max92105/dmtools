@@ -98,6 +98,18 @@ public sealed class MonsterRepositoryTests : IDisposable
         Assert.Null(_repository.FindStatBlock(goblin.Monster.Id));
     }
 
+    [Fact]
+    public void Saving_several_stat_blocks_saves_all_or_none()
+    {
+        MonsterStatBlock goblin = Goblin();
+        MonsterStatBlock huge = Goblin();
+        huge.Monster.HitPoints = 40_000;
+
+        Assert.Throws<ArgumentException>(() => _repository.SaveAll([goblin, huge]));
+
+        Assert.Null(_repository.FindStatBlock(goblin.Monster.Id));
+    }
+
     public void Dispose() => _database.Dispose();
 
     private static MonsterStatBlock Goblin()

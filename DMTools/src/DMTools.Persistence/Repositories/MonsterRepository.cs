@@ -25,7 +25,26 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
             return monster is null ? null : LoadStatBlock(database, monster);
         });
 
-    public void Save(MonsterStatBlock statBlock)
+    public void Save(MonsterStatBlock statBlock) => SaveAll([statBlock]);
+
+    public void SaveAll(IReadOnlyList<MonsterStatBlock> statBlocks)
+    {
+        foreach (MonsterStatBlock statBlock in statBlocks)
+        {
+            PrepareForSaving(statBlock);
+        }
+
+        connection.Write(database =>
+        {
+            foreach (MonsterStatBlock statBlock in statBlocks)
+            {
+                Write(database, statBlock);
+            }
+        });
+    }
+
+    /// <summary>Checks the stat block and numbers its parts in their order.</summary>
+    private static void PrepareForSaving(MonsterStatBlock statBlock)
     {
         EnsurePartsBelongToTheMonster(statBlock);
 
@@ -38,20 +57,20 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
         statBlock.DamageModifiers.NumberInOrder();
         statBlock.ArmorClasses.NumberInOrder();
         KeepMainArmorClass(statBlock);
+    }
 
-        connection.Write(database =>
-        {
-            Guid monsterId = statBlock.Monster.Id;
-            database.Monsters().Upsert(statBlock.Monster);
-            ReplaceParts(database.AbilityScores(), monsterId, statBlock.AbilityScores);
-            ReplaceParts(database.MonsterSkills(), monsterId, statBlock.Skills);
-            ReplaceParts(database.MonsterTraits(), monsterId, statBlock.Traits);
-            ReplaceParts(database.MonsterActions(), monsterId, statBlock.Actions);
-            ReplaceParts(database.MonsterSpeeds(), monsterId, statBlock.Speeds);
-            ReplaceParts(database.MonsterSenses(), monsterId, statBlock.Senses);
-            ReplaceParts(database.DamageModifiers(), monsterId, statBlock.DamageModifiers);
-            ReplaceParts(database.ArmorClassEntries(), monsterId, statBlock.ArmorClasses);
-        });
+    private static void Write(ILiteDatabase database, MonsterStatBlock statBlock)
+    {
+        Guid monsterId = statBlock.Monster.Id;
+        database.Monsters().Upsert(statBlock.Monster);
+        ReplaceParts(database.AbilityScores(), monsterId, statBlock.AbilityScores);
+        ReplaceParts(database.MonsterSkills(), monsterId, statBlock.Skills);
+        ReplaceParts(database.MonsterTraits(), monsterId, statBlock.Traits);
+        ReplaceParts(database.MonsterActions(), monsterId, statBlock.Actions);
+        ReplaceParts(database.MonsterSpeeds(), monsterId, statBlock.Speeds);
+        ReplaceParts(database.MonsterSenses(), monsterId, statBlock.Senses);
+        ReplaceParts(database.DamageModifiers(), monsterId, statBlock.DamageModifiers);
+        ReplaceParts(database.ArmorClassEntries(), monsterId, statBlock.ArmorClasses);
     }
 
     public void Delete(Guid monsterId) =>

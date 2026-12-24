@@ -437,7 +437,8 @@ result) and no longer runs the start-up fixes; its data code points at the same 
   1.x's code: today's, and the first version's, whose skills carry only an id. Import gives new ids, finds skills by
   name or else by id, puts a monster type or subtype in the casing of the user's lists and adds a missing one (1.x did
   both at every start), and fills armor class, speeds, senses and damage modifiers from the old text of monsters made
-  before they were structured (`OldMonsterStatistics` in Domain; the migration keeps its own frozen copy of the rule).
+  before they were structured (`OldMonsterStatistics` in Domain; the migration keeps its own copy of the completion
+  rule, while both use Domain's text parsers, as the migration did in phase 1).
 - `Loot/`: `IDiceRoller` (the same calls as `System.Random`, so a seeded roller replays today's rolls) and
   `RandomDiceRoller`, `DiceExpression` (today's LootRoller), `Coins`, `TreasureRoller` (today's TreasureGenerator)
   over an `ILootCatalog` (items, spells, tables, table lines), `RolledLoot`. The Loot Generator builds its catalog from
@@ -489,8 +490,16 @@ systems: the book HTML stays identical; the stat block files change as listed ab
   writes). Newtonsoft.Json is used by Core for this format only.
 - Loot: the legacy and the Core code gave the same results and log for 40 seeds over every treasure table, loot
   tables, spell scrolls, coins and picks, before the legacy code was deleted.
-- The WPF app writes its log to `Logs/` in the user's DM Tools folder (a start line with the version and the database,
-  then warnings and errors, including any error that reaches a screen).
+- The WPF app writes its log to `Logs/` in the user's DM Tools folder (from the information level: a start line with
+  the version and the database, each PDF printed, warnings and errors, including any error that reaches a screen).
+- Independent review: no critical issue. Fixed: a failed monster export no longer destroys an archive already in the
+  folder (made in memory first); an import is all or nothing (`IMonsterRepository.SaveAll`, one transaction; new types
+  added after) and an archive without monsters, with the same monster twice, or with a part of a missing monster is
+  refused; a failed import says so plainly; the browser is waited for after it is stopped and a refusal to stop it does
+  not hide the time-out; null coin values of old treasure tables; tests for cancelling a print, a hoard's gems on their
+  table, and the refused archives. Answered: the WPF editors now pass empty text where they passed null, which
+  changes nothing stored (LiteDB stores empty text as null); the archive records stay in one file (an internal
+  description of 1.x's format).
 - Left for later: initiative and encounter logic with their screens (phase 5); the chrome-headless-shell downloader
   and the system check (phase 4); an embedded stat block font (phase 5).
 

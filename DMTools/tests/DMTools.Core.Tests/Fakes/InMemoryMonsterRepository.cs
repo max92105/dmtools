@@ -22,5 +22,18 @@ internal sealed class InMemoryMonsterRepository : IMonsterRepository
         _statBlocks[statBlock.Monster.Id] = statBlock;
     }
 
+    public void SaveAll(IReadOnlyList<MonsterStatBlock> statBlocks)
+    {
+        foreach (MonsterStatBlock statBlock in statBlocks)
+        {
+            DmTools1NumberLimits.EnsureFits(statBlock);
+        }
+
+        foreach (MonsterStatBlock statBlock in statBlocks)
+        {
+            _statBlocks[statBlock.Monster.Id] = statBlock;
+        }
+    }
+
     public void Delete(Guid monsterId) => _statBlocks.Remove(monsterId);
 }

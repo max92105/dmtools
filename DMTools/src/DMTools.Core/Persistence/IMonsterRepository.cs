@@ -22,6 +22,10 @@ public interface IMonsterRepository
     /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits (<see cref="Monsters.DmTools1NumberLimits"/>).</exception>
     void Save(MonsterStatBlock statBlock);
 
+    /// <summary>Saves the stat blocks as <see cref="Save"/> does, all of them or none (one transaction).</summary>
+    /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits; nothing is saved.</exception>
+    void SaveAll(IReadOnlyList<MonsterStatBlock> statBlocks);
+
     /// <summary>Deletes the monster and all its parts.</summary>
     void Delete(Guid monsterId);
 }

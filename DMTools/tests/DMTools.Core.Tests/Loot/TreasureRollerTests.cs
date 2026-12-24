@@ -110,6 +110,28 @@ public class TreasureRollerTests
         Assert.Equal(("Gemstone (50 gp)", 2, 50m), (loot.Name, loot.Quantity, loot.UnitValueGp));
     }
 
+    [Fact]
+    public void A_hoard_rolls_its_coins_then_its_gems_on_their_table()
+    {
+        var gemTable = new LootTable { Name = "DMG Gemstones (10 gp)" };
+        LootTableEntry[] gems = [new() { LootTableId = gemTable.Id, Name = "Azurite" }];
+        var hoard = new TreasureTable
+        {
+            Kind = TreasureTable.HoardKind,
+            Name = "Challenge 0-4",
+            Coins = new() { ["gp"] = "2d6*10" },
+            Rows = [new TreasureRow { Min = 1, Max = 100, Gems = new TreasureRoll { Type = "10", Amount = "1" } }],
+        };
+        var roller = new TreasureRoller(new LootCatalog([], [], [gemTable], _ => gems), new ScriptedDice(3, 4, 60));
+        List<string> log = [];
+
+        List<RolledLoot> loot = roller.RollTreasure(hoard, 1, log);
+
+        Assert.Equal([("gp", 70, 1m), ("", 1, 10m)], loot.Select(rolled => (rolled.Coin, rolled.Quantity, rolled.UnitValueGp!.Value)));
+        Assert.Equal("Azurite", loot[1].Name);
+        Assert.Equal(["Hoard — Challenge 0-4", "  2d6*10 gp → 70 gp", "  d100 = 60", "    1 = 1 × gemstones worth 10 gp", "      Azurite"], log);
+    }
+
     private static TreasureRoller Roller(IDiceRoller dice) =>
         new(new LootCatalog([Longsword, Scroll], [MagicMissile, Playtest], [], _ => []), dice);
 }
