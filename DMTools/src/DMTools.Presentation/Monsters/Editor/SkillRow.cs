@@ -10,6 +10,7 @@ public sealed partial class SkillRow : PartRow<MonsterSkill>
 {
     private readonly Func<Ability, int> _scoreOf;
     private readonly Func<int> _proficiencyBonus;
+    private readonly int _loadedBonus;
 
     /// <param name="loaded">The skill loaded, or null when the monster has none for this skill.</param>
     /// <param name="skill">The skill.</param>
@@ -22,19 +23,23 @@ public sealed partial class SkillRow : PartRow<MonsterSkill>
         WasLoaded = loaded is not null;
         _scoreOf = scoreOf;
         _proficiencyBonus = proficiencyBonus;
-        Bonus = loaded?.Bonus ?? 0;
+        _loadedBonus = loaded?.Bonus ?? 0;
+        Bonus = _loadedBonus;
     }
 
     public Skill Skill { get; }
 
-    /// <summary>The monster had a record for this skill: it is kept, even with a bonus of 0.</summary>
+    /// <summary>The monster had a record for this skill.</summary>
     public bool WasLoaded { get; }
 
     [ObservableProperty]
     public partial int Bonus { get; set; }
 
-    /// <summary>Whether the skill is saved: it was there, or it has a bonus now.</summary>
-    public bool IsKept => WasLoaded || Bonus != 0;
+    /// <summary>
+    /// Whether the skill is saved: it has a bonus, or it was there with 0 and was not touched (old data). A bonus set to 0
+    /// takes the skill out of the stat block, as the editor says.
+    /// </summary>
+    public bool IsKept => Bonus != 0 || (WasLoaded && _loadedBonus == 0);
 
     /// <summary>Fills the bonus of a proficient monster: the ability's modifier plus the proficiency bonus.</summary>
     [RelayCommand]

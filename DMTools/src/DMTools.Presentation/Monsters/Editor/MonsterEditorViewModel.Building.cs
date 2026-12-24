@@ -56,7 +56,8 @@ public sealed partial class MonsterEditorViewModel
             Senses.Load(statBlock.Senses.OrderBy(part => part.SortOrder).Select(part => new SenseRow(part)));
             DamageModifiers.Load(statBlock.DamageModifiers.OrderBy(part => part.SortOrder).Select(part => new DamageModifierRow(part)));
             Traits.Load(statBlock.Traits.OrderBy(part => part.SortOrder).Select(part => new TraitRow(part)));
-            Actions.Load(statBlock.Actions.OrderBy(part => part.SortOrder).Select(part => new ActionRow(part, AttackBonusFor)));
+            // As the repository gives them: a Multiattack first.
+            Actions.Load(statBlock.Actions.Select(part => new ActionRow(part, AttackBonusFor)));
             IsNew = isUnsaved;
         }
         finally
@@ -104,15 +105,44 @@ public sealed partial class MonsterEditorViewModel
         monster.LairActionsIntro = LairActionsIntro.Trim();
         monster.RegionalEffects = RegionalEffects.Trim();
         monster.ArmorClass = ArmorClasses.Rows.FirstOrDefault()?.Value ?? monster.ArmorClass;
-
-        // The lists above replace the old text fields of monsters made before them; left there, an archive import
-        // would bring the old values back (OldMonsterStatistics fills an empty list from its text).
-        monster.Speed = "";
-        monster.Senses = "";
-        monster.DamageVulnerabilities = "";
-        monster.DamageResistances = "";
-        monster.DamageImmunities = "";
+        ClearOldTextOfEmptiedLists(monster);
     }
+
+    /// <summary>
+    /// The lists replace the old text fields of monsters made before them. An archive import fills an empty list from its
+    /// old text (OldMonsterStatistics): the text of a list left empty is cleared, so what the user removed stays removed.
+    /// The text of a list with entries is kept as it is (it may hold wording the list cannot).
+    /// </summary>
+    private void ClearOldTextOfEmptiedLists(Monster monster)
+    {
+        if (Speeds.Rows.Count == 0)
+        {
+            monster.Speed = "";
+        }
+
+        if (Senses.Rows.Count == 0)
+        {
+            monster.Senses = "";
+        }
+
+        if (!HasDamageModifier(DamageModifierTypes.Vulnerability))
+        {
+            monster.DamageVulnerabilities = "";
+        }
+
+        if (!HasDamageModifier(DamageModifierTypes.Resistance))
+        {
+            monster.DamageResistances = "";
+        }
+
+        if (!HasDamageModifier(DamageModifierTypes.Immunity))
+        {
+            monster.DamageImmunities = "";
+        }
+    }
+
+    private bool HasDamageModifier(string modifierType) =>
+        DamageModifiers.Rows.Any(row => row.ModifierType == modifierType);
 
     /// <summary>One score per ability (a missing one at 10; of two, the first), and a row for each of the 18 skills.</summary>
     private void LoadAbilitiesAndSkills(MonsterStatBlock statBlock)
@@ -156,15 +186,14 @@ public sealed partial class MonsterEditorViewModel
         }
     }
 
-    private int ProficiencyBonusNow() =>
-        ProficiencyBonus > 0 ? ProficiencyBonus : Domain.Rules.ProficiencyBonus.ForChallengeRating(ChallengeRating?.Value ?? 0m);
+    private int ProficiencyBonusNow() => MonsterBonuses.ProficiencyBonusFrom(ProficiencyBonus, ChallengeRating?.Value ?? 0m);
 
     private int ScoreOf(Ability ability) =>
         AbilityScores.FirstOrDefault(row => row.Ability == ability)?.Score ?? AbilityModifier.AverageScore;
 
     /// <summary>The attack bonus of an action using an ability ("STR"); null for no ability.</summary>
     private int? AttackBonusFor(string abbreviation) =>
-        Abilities.All.FirstOrDefault(ability => ability.Abbreviation == abbreviation) is { } ability
+        Abilities.All.FirstOrDefault(ability => string.Equals(ability.Abbreviation, abbreviation.Trim(), StringComparison.OrdinalIgnoreCase)) is { } ability
             ? MonsterBonuses.Proficient(ScoreOf(ability), ProficiencyBonusNow())
             : null;
 }

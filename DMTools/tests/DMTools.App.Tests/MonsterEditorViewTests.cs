@@ -6,6 +6,7 @@ using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Monsters.Editor;
 using DMTools.Presentation.Shell;
 using DMTools.TestKit.Fakes;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DMTools.App.Tests;
 
@@ -18,7 +19,8 @@ public sealed class MonsterEditorViewTests(HeadlessSession session)
         var goblin = new MonsterStatBlock(new Monster { Name = "Goblin" }) { ArmorClasses = [new ArmorClassEntry { Value = 15 }] };
         goblin.ArmorClasses[0].MonsterId = goblin.Monster.Id;
         monsters.Save(goblin);
-        MainWindow window = TestWindows.OpenMainWindow(TestWindows.Services(monsters));
+        using ServiceProvider services = TestWindows.Services(monsters);
+        MainWindow window = TestWindows.OpenMainWindow(services);
         var shell = (ShellViewModel)window.DataContext!;
         await shell.Navigation.NavigateToAsync<MonsterListViewModel>();
         TestWindows.Settle();
@@ -39,7 +41,8 @@ public sealed class MonsterEditorViewTests(HeadlessSession session)
     [Fact]
     public Task Closing_the_window_with_unsaved_changes_asks_first() => session.RunAsync(async () =>
     {
-        MainWindow window = TestWindows.OpenMainWindow(TestWindows.Services());
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
         var shell = (ShellViewModel)window.DataContext!;
         await shell.Navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.StartNew());
         ((MonsterEditorViewModel)shell.Navigation.CurrentPage!).Name = "Cave Toad";
@@ -57,6 +60,45 @@ public sealed class MonsterEditorViewTests(HeadlessSession session)
         PressButton(Assert.Single(window.OwnedWindows), "Discard changes");
         TestWindows.Settle();
         Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public Task Closing_twice_while_the_question_is_open_asks_once() => session.RunAsync(async () =>
+    {
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        var shell = (ShellViewModel)window.DataContext!;
+        await shell.Navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.StartNew());
+        ((MonsterEditorViewModel)shell.Navigation.CurrentPage!).Name = "Cave Toad";
+        TestWindows.Settle();
+
+        window.Close();
+        TestWindows.Settle();
+        window.Close();
+        TestWindows.Settle();
+
+        Window question = Assert.Single(window.OwnedWindows);
+        PressButton(question, "Discard changes");
+        TestWindows.Settle();
+        Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public Task A_number_box_left_empty_comes_back_to_0() => session.RunAsync(() =>
+    {
+        var box = new DMTools.App.Controls.WholeNumberBox { Minimum = 0, Maximum = 100, Value = 12 };
+        var next = new TextBox();
+        var host = new Window { Content = new StackPanel { Children = { box, next } } };
+        host.Show();
+        TestWindows.Settle();
+        box.Focus();
+
+        box.Value = null;
+        next.Focus();
+        TestWindows.Settle();
+
+        Assert.Equal(0m, box.Value);
+        host.Close();
     });
 
     private static void PressButton(Window window, string text) =>

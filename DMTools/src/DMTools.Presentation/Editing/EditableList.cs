@@ -28,6 +28,8 @@ public sealed partial class EditableList<TRow> : ObservableObject, IEditableRows
 
     public ObservableCollection<TRow> Rows { get; } = [];
 
+    object? IEditableRows.AddedRow => AddedRow;
+
     ICommand IEditableRows.AddRowCommand => AddCommand;
 
     ICommand IEditableRows.RemoveRowCommand => RemoveCommand;

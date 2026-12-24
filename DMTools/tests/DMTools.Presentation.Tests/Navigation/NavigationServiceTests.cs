@@ -78,20 +78,54 @@ public sealed class NavigationServiceTests
         guarded.MayLeave = false;
 
         Assert.False(await Navigation.GoBackAsync());
-        Assert.False(await Navigation.NavigateToAsync<OtherPage>());
         Assert.False(await Navigation.CanCloseAsync());
         Assert.Same(guarded, Navigation.CurrentPage);
     }
 
     [Fact]
-    public async Task A_page_that_lets_go_is_left()
+    public async Task A_page_covered_by_another_is_not_asked_it_stays_as_it_is()
     {
         Navigation.ShowStartPage<StartPage>();
         await Navigation.NavigateToAsync<GuardedPage>();
+        var guarded = (GuardedPage)Navigation.CurrentPage!;
+        guarded.MayLeave = false;
 
-        Assert.True(await Navigation.CanCloseAsync());
         Assert.True(await Navigation.NavigateToAsync<OtherPage>());
-        Assert.IsType<OtherPage>(Navigation.CurrentPage);
+        Assert.True(await Navigation.GoBackAsync());
+        Assert.Same(guarded, Navigation.CurrentPage);
+    }
+
+    [Fact]
+    public async Task Closing_asks_every_open_page_not_only_the_one_shown()
+    {
+        Navigation.ShowStartPage<StartPage>();
+        await Navigation.NavigateToAsync<GuardedPage>();
+        ((GuardedPage)Navigation.CurrentPage!).MayLeave = false;
+        await Navigation.NavigateToAsync<OtherPage>();
+
+        Assert.False(await Navigation.CanCloseAsync());
+    }
+
+    [Fact]
+    public async Task A_page_left_for_good_is_not_kept_in_memory()
+    {
+        Navigation.ShowStartPage<StartPage>();
+        WeakReference left = await OpenThenLeaveAsync();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(left.IsAlive);
+    }
+
+    // Apart, so no local of the test keeps the page.
+    private async Task<WeakReference> OpenThenLeaveAsync()
+    {
+        await Navigation.NavigateToAsync<OtherPage>();
+        var page = new WeakReference(Navigation.CurrentPage);
+        await Navigation.GoBackAsync();
+        return page;
     }
 
     [Fact]

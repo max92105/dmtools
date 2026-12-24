@@ -20,11 +20,13 @@ internal sealed partial class DialogWindow : Window
     }
 
     /// <summary>The window shown instead of the main window when DM Tools could not start.</summary>
-    public static DialogWindow ForStartupError(string error, string logFolder)
+    /// <param name="error">What went wrong.</param>
+    /// <param name="logFolder">Where the log is; null when DM Tools could not even find its folder.</param>
+    public static DialogWindow ForStartupError(string error, string? logFolder)
     {
         DialogWindow dialog = Build(
             "DM Tools",
-            "DM Tools could not start:\n" + error + "\n\nThe log has the details, in " + logFolder,
+            "DM Tools could not start:\n" + error + (logFolder is null ? "" : "\n\nThe log has the details, in " + logFolder),
             [new DialogButton("Close", DialogButton.Amber, IsDefault: true, IsCancel: true)]);
         dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         dialog.ShowInTaskbar = true;

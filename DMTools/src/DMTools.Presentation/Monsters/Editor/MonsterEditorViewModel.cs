@@ -159,7 +159,8 @@ public sealed partial class MonsterEditorViewModel : PageViewModel, INavigationG
         // Made in memory first: a failure never leaves a half-written file over an existing one.
         using var archive = new MemoryStream();
         _archive.Export([MonsterId], archive);
-        await using Stream? file = await _files.CreateFileAsync("Export monster", Title + FileKind.MonsterArchive.Extension, FileKind.MonsterArchive);
+        await using Stream? file = await _files.CreateFileAsync(
+            "Export monster", FileNames.From(Title, "Monster") + FileKind.MonsterArchive.Extension, FileKind.MonsterArchive);
         if (file is null)
         {
             return;

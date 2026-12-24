@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DMTools.Presentation.Navigation;
 
 /// <inheritdoc cref="INavigationService"/>
-/// <param name="services">Creates the pages (registered by <see cref="PresentationServiceCollectionExtensions"/>).</param>
+/// <param name="services">Gives the pages their services.</param>
 public sealed partial class NavigationService(IServiceProvider services) : ObservableObject, INavigationService
 {
     private readonly Stack<PageViewModel> _previousPages = new();
@@ -23,19 +23,15 @@ public sealed partial class NavigationService(IServiceProvider services) : Obser
         }
 
         PageViewModel? leaving = CurrentPage;
-        Show(services.GetRequiredService<TPage>());
+        Show(Create<TPage>());
         Forget(leaving);
     }
 
-    public async Task<bool> NavigateToAsync<TPage>(Action<TPage>? prepare = null)
+    // The page shown is not asked: it stays behind the new one, as it is, and going back finds it.
+    public Task<bool> NavigateToAsync<TPage>(Action<TPage>? prepare = null)
         where TPage : PageViewModel
     {
-        if (!await CanLeaveCurrentPageAsync())
-        {
-            return false;
-        }
-
-        TPage page = services.GetRequiredService<TPage>();
+        TPage page = Create<TPage>();
         prepare?.Invoke(page);
         if (CurrentPage is not null)
         {
@@ -43,12 +39,12 @@ public sealed partial class NavigationService(IServiceProvider services) : Obser
         }
 
         Show(page);
-        return true;
+        return Task.FromResult(true);
     }
 
     public async Task<bool> GoBackAsync()
     {
-        if (!CanGoBack || !await CanLeaveCurrentPageAsync())
+        if (!CanGoBack || !await MayLeaveAsync(CurrentPage))
         {
             return false;
         }
@@ -59,10 +55,30 @@ public sealed partial class NavigationService(IServiceProvider services) : Obser
         return true;
     }
 
-    public Task<bool> CanCloseAsync() => CanLeaveCurrentPageAsync();
+    /// <summary>Every open page is asked, the page shown first: closing the window leaves them all.</summary>
+    public async Task<bool> CanCloseAsync()
+    {
+        foreach (PageViewModel page in OpenPages())
+        {
+            if (!await MayLeaveAsync(page))
+            {
+                return false;
+            }
+        }
 
-    private Task<bool> CanLeaveCurrentPageAsync() =>
-        CurrentPage is INavigationGuard guard ? guard.CanLeaveAsync() : Task.FromResult(true);
+        return true;
+    }
+
+    // Not resolved from the container: it would keep every disposable page it made until the app closes.
+    private TPage Create<TPage>()
+        where TPage : PageViewModel =>
+        ActivatorUtilities.CreateInstance<TPage>(services);
+
+    private IEnumerable<PageViewModel> OpenPages() =>
+        CurrentPage is null ? _previousPages : _previousPages.Prepend(CurrentPage);
+
+    private static Task<bool> MayLeaveAsync(PageViewModel? page) =>
+        page is INavigationGuard guard ? guard.CanLeaveAsync() : Task.FromResult(true);
 
     private void Show(PageViewModel page)
     {

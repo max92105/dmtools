@@ -15,24 +15,27 @@ namespace DMTools.App.Hosting;
 
 /// <summary>
 /// Starts DM Tools on a desktop: the services, the database (first launch, backup, migrations) before the main window,
-/// and the reporting of errors. Disposing it stops the services and flushes the log.
+/// and the reporting of errors. Disposing it stops reporting, stops the services and flushes the log.
 /// </summary>
 internal sealed class DesktopStartup : IDisposable
 {
     private const string LogCategory = "DMTools.App";
 
     private IHost? _host;
+    private ErrorReporting? _errorReporting;
 
     /// <summary>The main window, or a window saying why DM Tools could not start.</summary>
     /// <param name="desktop">The desktop app (its command line may ask for a CI smoke run).</param>
     public Window CreateMainWindow(IClassicDesktopStyleApplicationLifetime desktop)
     {
-        UserFolders folders = PreviewFolders.ForCurrentUser();
+        bool isSmokeRun = SmokeRun.IsRequested(desktop.Args);
+        UserFolders? folders = null;
         try
         {
+            folders = PreviewFolders.ForCurrentUser();
             _host = AppHost.Build(folders);
             MainWindow window = Start(_host.Services, folders);
-            if (SmokeRun.IsRequested(desktop.Args))
+            if (isSmokeRun)
             {
                 IServiceProvider services = _host.Services;
                 window.Opened += (_, _) => _ = SmokeRun.RunAsync(window, services, desktop);
@@ -47,13 +50,22 @@ internal sealed class DesktopStartup : IDisposable
                 AppLog.StartFailed(Logger(_host.Services), exception);
             }
 
-            return DialogWindow.ForStartupError(exception.Message, folders.Logs);
+            if (isSmokeRun)
+            {
+                SmokeRun.FailAtStart(desktop, exception);
+            }
+
+            return DialogWindow.ForStartupError(exception.Message, folders?.Logs);
         }
     }
 
-    public void Dispose() => _host?.Dispose();
+    public void Dispose()
+    {
+        _errorReporting?.Dispose();
+        _host?.Dispose();
+    }
 
-    private static MainWindow Start(IServiceProvider services, UserFolders folders)
+    private MainWindow Start(IServiceProvider services, UserFolders folders)
     {
         ILogger logger = Logger(services);
         DatabaseLocation location = services.GetRequiredService<DatabaseLocation>();
@@ -62,7 +74,7 @@ internal sealed class DesktopStartup : IDisposable
 
         DatabaseInitializationResult database = services.GetRequiredService<DatabaseInitializer>().Initialize();
         IDialogService dialogs = services.GetRequiredService<IDialogService>();
-        ReportUnhandledExceptions(logger, dialogs, folders);
+        _errorReporting = new ErrorReporting(logger, dialogs, folders);
 
         MainWindow window = MainWindow.Create(services);
         if (database.Creation == DatabaseCreation.StartedEmpty)
@@ -73,22 +85,57 @@ internal sealed class DesktopStartup : IDisposable
         return window;
     }
 
-    private static void ReportUnhandledExceptions(ILogger logger, IDialogService dialogs, UserFolders folders)
-    {
-        Dispatcher.UIThread.UnhandledException += (_, error) =>
-        {
-            AppLog.UnhandledOnScreen(logger, error.Exception);
-            error.Handled = true;
-            _ = dialogs.ShowMessageAsync("DM Tools", "Something went wrong: " + error.Exception.Message
-                + "\n\nThe log has the details, in " + folders.Logs);
-        };
-        TaskScheduler.UnobservedTaskException += (_, error) => AppLog.UnobservedTask(logger, error.Exception);
-    }
-
     private static string ShippedDatabaseMissing(DatabaseLocation location) =>
         "The database installed with DM Tools is missing:\n" + location.ShippedDatabasePath
         + "\n\nDM Tools started with an empty database:\n" + location.DatabasePath;
 
     private static ILogger Logger(IServiceProvider services) =>
         services.GetRequiredService<ILoggerFactory>().CreateLogger(LogCategory);
+
+    /// <summary>
+    /// Errors nobody caught: those of the UI thread are logged and shown, those of background tasks and of the process are
+    /// logged. Stops when disposed (the logger and the dialogs go with the services).
+    /// </summary>
+    private sealed class ErrorReporting : IDisposable
+    {
+        private readonly ILogger _logger;
+        private readonly IDialogService _dialogs;
+        private readonly UserFolders _folders;
+
+        public ErrorReporting(ILogger logger, IDialogService dialogs, UserFolders folders)
+        {
+            _logger = logger;
+            _dialogs = dialogs;
+            _folders = folders;
+            Dispatcher.UIThread.UnhandledException += OnUnhandledOnScreen;
+            TaskScheduler.UnobservedTaskException += OnUnobservedTask;
+            AppDomain.CurrentDomain.UnhandledException += OnUnhandledInProcess;
+        }
+
+        public void Dispose()
+        {
+            Dispatcher.UIThread.UnhandledException -= OnUnhandledOnScreen;
+            TaskScheduler.UnobservedTaskException -= OnUnobservedTask;
+            AppDomain.CurrentDomain.UnhandledException -= OnUnhandledInProcess;
+        }
+
+        private void OnUnhandledOnScreen(object? sender, DispatcherUnhandledExceptionEventArgs error)
+        {
+            AppLog.UnhandledOnScreen(_logger, error.Exception);
+            error.Handled = true;
+            _ = _dialogs.ShowMessageAsync("DM Tools", "Something went wrong: " + error.Exception.Message
+                + "\n\nThe log has the details, in " + _folders.Logs);
+        }
+
+        private void OnUnobservedTask(object? sender, UnobservedTaskExceptionEventArgs error) =>
+            AppLog.UnobservedTask(_logger, error.Exception);
+
+        private void OnUnhandledInProcess(object? sender, UnhandledExceptionEventArgs error)
+        {
+            if (error.ExceptionObject is Exception exception)
+            {
+                AppLog.StoppedByError(_logger, exception);
+            }
+        }
+    }
 }

@@ -78,9 +78,11 @@ needed to keep working.
 **UI (Avalonia)**:
 - MVVM with **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`, source-generated).
 - **Compiled bindings** everywhere (`x:DataType`); a view has no logic beyond view-only behaviour.
-- View-model-first navigation through `INavigationService`; a view is found from its view model by convention.
-- Platform interactions behind services: `IDialogService`, `IFilePickerService`, `ILauncherService`,
-  `INotificationService`, `IWebPreviewService`. View models never touch Avalonia types, so they are tested without UI.
+- View-model-first navigation through `INavigationService`; a view is found from its view model (`ViewLocator`, every
+  page listed).
+- Platform interactions behind services: `IDialogService`, `IFilePickerService`, `INoticeService` (and
+  `ILauncherService` when a screen needs it); web pages are shown by the `HtmlPreview` control from an HTML string.
+  View models live in `DMTools.Presentation`, which has no Avalonia reference, so they are tested without UI.
 - One theme project folder: palette (resources), shared styles, a few shared controls. No per-view templates.
 
 **Logging**: Microsoft.Extensions.Logging with a rolling log file in the app data folder (Serilog file sink). The
@@ -167,7 +169,7 @@ PDFs and checking the database).
 
 | Kind | Project | Runs |
 |---|---|---|
-| Unit | Domain, Core, App (view models) | Every build, CI on the three systems |
+| Unit | Domain, Core, Presentation (view models) | Every build, CI on the three systems |
 | Integration | Persistence, Migrations, Infrastructure | Every build, CI on the three systems |
 | Regression baseline | Regression | Every build, CI on the three systems |
 | UI (headless) | App | CI on the three systems |
@@ -671,8 +673,9 @@ phase 7.
   they are still in the Windows app.
 - Keyboard: Ctrl+S saves, Esc goes back (through the guard); focus goes to a new row; icon buttons have automation
   names (also used by UI scripts).
-- A `--smoke <screenshot.png>` option (CI only): opens the editor on the first monster, waits for the preview, saves
-  a screenshot, exits with 0, or 1 on failure.
+- A `--smoke` option (CI only): opens the editor on the first monster, waits for the preview, prints the web view
+  engine that showed it, stays open for CI's screenshot (`import` on Linux, `screencapture` on macOS), exits with 0,
+  or 1 on failure (also when DM Tools cannot start).
 
 **Spike: the monster editor** (and a minimal monster list: search by name with a short pause, new, open):
 - `MonsterEditorViewModel` edits one `MonsterStatBlock`, loaded whole and saved whole (`IMonsterRepository.Save`),
@@ -703,7 +706,7 @@ phase 7.
   trait with "Apply", the "Generate" description templates.
 
 **Tests**: view model tests (load, edit, save, copy, delete, export, problems, guard, navigation, free text surviving,
-data rules), run under the French culture too; the save tests also run against the real `MonsterRepository` on a
+data rules; the challenge ratings under the French culture, the only culture-sensitive input left); the save tests also run against the real `MonsterRepository` on a
 temporary database. The in-memory monster repository copies what it stores and returns (as the real one does) and
 moves to `DMTools.TestKit` with the other fakes. Headless UI tests: the app starts on the main menu; list → editor →
 change → save; the guard on close; the theme's resources and fonts (Skia drawing).

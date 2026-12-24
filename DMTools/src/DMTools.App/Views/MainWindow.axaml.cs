@@ -1,14 +1,17 @@
+using System.Runtime.ExceptionServices;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using DMTools.App.Services;
 using DMTools.Presentation.Shell;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DMTools.App.Views;
 
-/// <summary>The main window: the shell around the pages. Closing it asks the page shown first (unsaved changes).</summary>
+/// <summary>The main window: the shell around the pages. Closing it asks the open pages first (unsaved changes).</summary>
 internal sealed partial class MainWindow : Window
 {
     private bool _mayClose;
+    private bool _isAskingToClose;
 
     public MainWindow() => InitializeComponent();
 
@@ -30,18 +33,33 @@ internal sealed partial class MainWindow : Window
             return;
         }
 
-        // Closing can only be cancelled now: the page is asked (maybe through a dialog), then the window closes again
-        // if it may.
+        // Closing can only be cancelled now: the pages are asked (maybe through a dialog), then the window closes again if
+        // it may. A second close while they are asked waits for the same answer.
         e.Cancel = true;
-        _ = CloseIfAllowedAsync(shell);
+        if (!_isAskingToClose)
+        {
+            _ = CloseIfAllowedAsync(shell);
+        }
     }
 
     private async Task CloseIfAllowedAsync(ShellViewModel shell)
     {
-        if (await shell.CanCloseAsync())
+        _isAskingToClose = true;
+        try
         {
-            _mayClose = true;
-            Close();
+            if (await shell.CanCloseAsync())
+            {
+                _mayClose = true;
+                Close();
+            }
+        }
+        catch (Exception exception) // A failed save on the way out is reported like any error that reaches the screen.
+        {
+            Dispatcher.UIThread.Post(() => ExceptionDispatchInfo.Throw(exception));
+        }
+        finally
+        {
+            _isAskingToClose = false;
         }
     }
 }

@@ -17,6 +17,6 @@ internal sealed class FilePickerService(AppWindows windows) : IFilePickerService
             ShowOverwritePrompt = true,
             FileTypeChoices = [new FilePickerFileType(kind.Name) { Patterns = ["*" + kind.Extension] }],
         });
-        return file is null ? null : await file.OpenWriteAsync();
+        return file is null ? null : new PickedFileStream(await file.OpenWriteAsync(), file);
     }
 }

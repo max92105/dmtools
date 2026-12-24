@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DMTools.Domain.Monsters;
+using DMTools.Presentation.Editing;
 
 namespace DMTools.Presentation.Monsters.Editor;
 
@@ -75,6 +76,15 @@ public sealed partial class ActionRow : PartRow<MonsterAction>
     [ObservableProperty]
     public partial string DamageType { get; set; }
 
+    /// <summary>A bonus typed in starts from the one the ability gives.</summary>
+    partial void OnOverrideAttackBonusChanged(bool value)
+    {
+        if (value && _attackBonusFor(AttackAbility) is { } fromAbility)
+        {
+            AttackBonus = fromAbility;
+        }
+    }
+
     public static ActionRow New(Func<string, int?> attackBonusFor) => new(new MonsterAction(), attackBonusFor);
 
     protected override void WriteTo(MonsterAction part)
@@ -86,7 +96,7 @@ public sealed partial class ActionRow : PartRow<MonsterAction>
         part.IsLegendary = IsLegendary;
         part.IsLair = IsLair;
         part.Range = Range.Trim();
-        part.AttackAbility = AttackAbility;
+        part.AttackAbility = Choices.Matching(AttackAbility.Trim(), Abilities.All.Select(ability => ability.Abbreviation));
         part.OverrideAttackBonus = OverrideAttackBonus;
         part.AttackBonus = OverrideAttackBonus ? AttackBonus : _attackBonusFor(AttackAbility) ?? AttackBonus;
         part.DamageDice = DamageDice.Trim();

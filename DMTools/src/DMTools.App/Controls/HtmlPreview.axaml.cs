@@ -17,6 +17,7 @@ internal sealed partial class HtmlPreview : UserControl
 
     private const string BodyStart = "<body>";
     private const string BodyEnd = "</body>";
+    private const string NotShown = "The preview could not be shown.";
 
     private readonly NativeWebView? _webView;
     private readonly TaskCompletionSource<string> _firstPage = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -26,6 +27,8 @@ internal sealed partial class HtmlPreview : UserControl
     public HtmlPreview()
     {
         InitializeComponent();
+        // Nobody may wait for the first page (on a computer without a web view): its failure is not an error to report.
+        _ = _firstPage.Task.ContinueWith(page => page.Exception, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
         if (WebViewAvailability.MissingReason() is { } reason)
         {
             UnavailableText.Text = reason;
@@ -37,6 +40,9 @@ internal sealed partial class HtmlPreview : UserControl
         _webView = new NativeWebView { Background = Brushes.Transparent };
         _webView.EnvironmentRequested += UseThePreviewsDataFolder;
         _webView.NavigationCompleted += (_, e) => OnFirstPageLoaded(e.IsSuccess);
+        // The engine can be created again (moved to another window) or its process restarted: the page is shown again.
+        _webView.AdapterCreated += (_, _) => ShowAgainIfShownBefore();
+        _webView.ProcessTerminated += (_, _) => ShowAgainIfShownBefore();
         Host.Children.Add(_webView);
     }
 
@@ -66,7 +72,9 @@ internal sealed partial class HtmlPreview : UserControl
     {
         if (_isFirstPageLoaded && BodyOf(html) is { } body)
         {
-            _ = _webView!.InvokeScript("document.body.innerHTML = " + JsonSerializer.Serialize(body) + ";");
+            // A failed update leaves the last page; the next edit tries again.
+            _ = _webView!.InvokeScript("document.body.innerHTML = " + JsonSerializer.Serialize(body) + ";")
+                .ContinueWith(update => update.Exception, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
         }
         else if (_waitingHtml is null)
         {
@@ -88,7 +96,11 @@ internal sealed partial class HtmlPreview : UserControl
 
         if (!isSuccess)
         {
-            _firstPage.TrySetException(new InvalidOperationException("The web view could not show the page."));
+            _waitingHtml = null;
+            _webView!.IsVisible = false;
+            UnavailableText.Text = NotShown;
+            UnavailableText.IsVisible = true;
+            _firstPage.TrySetException(new InvalidOperationException(NotShown));
             return;
         }
 
@@ -100,6 +112,21 @@ internal sealed partial class HtmlPreview : UserControl
         if (Html is { } latest && latest != shown)
         {
             Show(latest);
+        }
+    }
+
+    private void ShowAgainIfShownBefore()
+    {
+        if (!_isFirstPageLoaded)
+        {
+            return;
+        }
+
+        _isFirstPageLoaded = false;
+        _waitingHtml = null;
+        if (!string.IsNullOrEmpty(Html))
+        {
+            Show(Html);
         }
     }
 

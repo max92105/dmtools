@@ -73,6 +73,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    # A stuck app must not hold the runner for GitHub's default six hours.
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: DMTools
@@ -106,11 +108,11 @@ jobs:
           app="dotnet src/DMTools.App/bin/Release/net10.0/DMTools.App.dll --smoke"
           if [ "$RUNNER_OS" = "Linux" ]; then
             xvfb-run -a -s "-screen 0 1600x1000x24" bash -c "$app > artifacts/smoke.log 2>&1 & app=\$!; \
-              for i in \$(seq 1 120); do grep -q 'SMOKE: preview shown' artifacts/smoke.log && break; sleep 1; done; \
+              for i in \$(seq 1 120); do grep -q -e 'SMOKE: preview shown' -e 'SMOKE FAILED' artifacts/smoke.log && break; sleep 1; done; \
               sleep 2; import -window root artifacts/smoke.png || true; wait \$app" || code=$?
           else
             $app > artifacts/smoke.log 2>&1 & app=$!
-            for i in $(seq 1 120); do grep -q 'SMOKE: preview shown' artifacts/smoke.log && break; sleep 1; done
+            for i in $(seq 1 120); do grep -q -e 'SMOKE: preview shown' -e 'SMOKE FAILED' artifacts/smoke.log && break; sleep 1; done
             sleep 2; screencapture -x artifacts/smoke.png || true
             wait $app || code=$?
           fi

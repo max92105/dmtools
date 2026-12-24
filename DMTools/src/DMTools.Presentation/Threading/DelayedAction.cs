@@ -10,6 +10,7 @@ namespace DMTools.Presentation.Threading;
 public sealed class DelayedAction(TimeProvider time, TimeSpan delay, Action action) : IDisposable
 {
     private ITimer? _timer;
+    private bool _disposed;
 
     /// <summary>Starts waiting again; the action runs once, after the delay.</summary>
     public void Restart()
@@ -19,19 +20,31 @@ public sealed class DelayedAction(TimeProvider time, TimeSpan delay, Action acti
         _timer = time.CreateTimer(_ => Run(restartingContext), null, delay, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Cancels a pending run.</summary>
-    public void Dispose() => _timer?.Dispose();
+    /// <summary>Cancels a pending run, even one already on its way to the UI thread.</summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        _timer?.Dispose();
+    }
 
     // The timer fires on a thread pool thread.
     private void Run(SynchronizationContext? context)
     {
         if (context is null)
         {
-            action();
+            RunUnlessDisposed();
         }
         else
         {
-            context.Post(_ => action(), null);
+            context.Post(_ => RunUnlessDisposed(), null);
+        }
+    }
+
+    private void RunUnlessDisposed()
+    {
+        if (!_disposed)
+        {
+            action();
         }
     }
 }

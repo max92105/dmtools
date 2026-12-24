@@ -3,6 +3,7 @@ using DMTools.App.Views;
 using DMTools.Presentation.MainMenu;
 using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Shell;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DMTools.App.Tests;
 
@@ -11,7 +12,8 @@ public sealed class MainWindowTests(HeadlessSession session)
     [Fact]
     public Task The_app_starts_on_the_main_menu() => session.RunAsync(() =>
     {
-        MainWindow window = TestWindows.OpenMainWindow(TestWindows.Services());
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
 
         Assert.IsType<MainMenuViewModel>(((ShellViewModel)window.DataContext!).Navigation.CurrentPage);
         Assert.Equal(10, window.Buttons().Count(button => button.Classes.Contains("menu")));
@@ -21,7 +23,8 @@ public sealed class MainWindowTests(HeadlessSession session)
     [Fact]
     public Task Only_the_screens_already_ported_can_be_opened() => session.RunAsync(() =>
     {
-        MainWindow window = TestWindows.OpenMainWindow(TestWindows.Services());
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
 
         Button[] enabled = [.. window.Buttons().Where(button => button.Classes.Contains("menu") && button.IsEffectivelyEnabled)];
 
@@ -32,7 +35,8 @@ public sealed class MainWindowTests(HeadlessSession session)
     [Fact]
     public Task The_Monster_Manager_button_opens_the_monster_list() => session.RunAsync(() =>
     {
-        MainWindow window = TestWindows.OpenMainWindow(TestWindows.Services());
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
 
         window.Button("Monster Manager").Command!.Execute(null);
         TestWindows.Settle();

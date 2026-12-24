@@ -23,10 +23,20 @@ internal static class SmokeRun
     /// <summary>The line CI waits for before taking its screenshot.</summary>
     public const string PreviewShown = "SMOKE: preview shown by ";
 
+    /// <summary>The line written when the check fails; CI stops waiting on it.</summary>
+    public const string Failed = "SMOKE FAILED: ";
+
     private static readonly TimeSpan PreviewTimeLimit = TimeSpan.FromSeconds(90);
     private static readonly TimeSpan StayOpen = TimeSpan.FromSeconds(10);
 
     public static bool IsRequested(IEnumerable<string>? arguments) => arguments?.Contains(Option) == true;
+
+    /// <summary>DM Tools could not start: the check fails at once instead of waiting on the error window.</summary>
+    public static void FailAtStart(IClassicDesktopStyleApplicationLifetime desktop, Exception exception)
+    {
+        Console.WriteLine(Failed + exception.Message);
+        Dispatcher.UIThread.Post(() => desktop.Shutdown(1));
+    }
 
     public static async Task RunAsync(Window window, IServiceProvider services, IClassicDesktopStyleApplicationLifetime desktop)
     {
@@ -45,7 +55,7 @@ internal static class SmokeRun
         }
         catch (Exception exception) // The check reports any failure through its exit code.
         {
-            Console.WriteLine("SMOKE FAILED: " + exception.Message);
+            Console.WriteLine(Failed + exception.Message);
         }
 
         desktop.Shutdown(exitCode);

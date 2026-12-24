@@ -4,7 +4,8 @@ A desktop companion for Dungeons & Dragons game masters: monsters, initiative, e
 feats and house rules, with book-style PDF exports.
 
 DM Tools is being rebuilt for Windows, macOS and Linux on .NET 10: see
-[the plan](DMTools/docs/cross-platform-plan.md). Today the application is the WPF version (Windows only).
+[the plan](DMTools/docs/cross-platform-plan.md). Today the application given to friends is the WPF version (Windows
+only); the new Avalonia application runs beside it as a preview (below).
 
 ## Build and test
 
@@ -18,13 +19,29 @@ dotnet test --solution DMTools.slnx                    # Windows: every test
 dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everything but the WPF application
 ```
 
+## The new app (preview)
+
+```bash
+cd DMTools
+dotnet run --project src/DMTools.App                   # Windows, macOS, Linux
+```
+
+Until it replaces the WPF app, it keeps its own folder, `DMTools/Preview` in the user's data folder
+(`%LocalAppData%\DMTools\Preview` on Windows): its first launch copies the user's database there, and nothing it saves
+ever reaches the WPF app's database. Deleting that folder starts the preview over from the user's database.
+
+Linux needs the X11 libraries and WebKitGTK 4.1 for the stat block preview (Ubuntu/Debian:
+`sudo apt install libx11-6 libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0`); without a GPU (a virtual screen),
+set `WEBKIT_DISABLE_DMABUF_RENDERER=1`. CI runs the real app on Linux and macOS (`--smoke`) and keeps a screenshot
+in the `smoke-run-*` artifacts.
+
 ## Layout
 
 | Folder | Content |
 |---|---|
-| `DMTools/src` | The rewritten code: `DMTools.Domain` (the D&D model and rules), `DMTools.Core` (use cases and the interfaces they need), `DMTools.Persistence` (the LiteDB database), `DMTools.Infrastructure` (PDF printing with a Chromium browser, the log file), `DMTools.Migrations` (every change of the data), `DMTools.Migrations.FiveETools` (build-only imports of the books), `DMTools.DatabaseBuilder` (the database tool) |
+| `DMTools/src` | The rewritten code: `DMTools.Domain` (the D&D model and rules), `DMTools.Core` (use cases and the interfaces they need), `DMTools.Presentation` (the new app's view models, no Avalonia), `DMTools.App` (the new Avalonia app), `DMTools.Persistence` (the LiteDB database), `DMTools.Infrastructure` (PDF printing with a Chromium browser, the log file), `DMTools.Migrations` (every change of the data), `DMTools.Migrations.FiveETools` (build-only imports of the books), `DMTools.DatabaseBuilder` (the database tool) |
 | `DMTools/legacy` | The WPF application and its own data code, kept until the new application replaces them |
-| `DMTools/tests` | Test projects; `DMTools.Regression.Tests/Approved` holds the regression baseline |
+| `DMTools/tests` | Test projects, one per project (`DMTools.App.Tests` runs the views on Avalonia's headless platform); `DMTools.Regression.Tests/Approved` holds the regression baseline |
 | `DMTools/database` | The database shipped with the application (Git LFS) |
 | `DMTools/build` | The Windows installer script and the install guides given to friends |
 | `DMTools/docs` | The plan of the rewrite |

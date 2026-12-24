@@ -42,18 +42,31 @@ public sealed class MonsterEditorDataRulesTests : IDisposable
     }
 
     [Fact]
-    public async Task Saving_clears_the_old_text_the_lists_replace()
+    public async Task The_old_text_of_a_list_left_empty_is_cleared_so_an_import_cannot_bring_it_back()
     {
         MonsterStatBlock old = Goblins.Goblin();
-        old.Monster.Speed = "30 ft.";
+        old.Monster.Senses = "darkvision 60 ft.";
         old.Monster.DamageResistances = "fire";
+        MonsterEditorViewModel editor = await _harness.OpenAsync(old);
+
+        editor.Senses.RemoveCommand.Execute(editor.Senses.Rows[0]);
+        editor.SaveCommand.Execute(null);
+
+        Monster saved = _harness.Saved(old.Monster.Id).Monster;
+        Assert.Equal(("", ""), (saved.Senses, saved.DamageResistances));
+    }
+
+    [Fact]
+    public async Task The_old_text_of_a_list_with_entries_is_kept()
+    {
+        MonsterStatBlock old = Goblins.Goblin();
+        old.Monster.Speed = "30 ft. (40 ft. when running)";
         MonsterEditorViewModel editor = await _harness.OpenAsync(old);
 
         editor.HitPoints = 8;
         editor.SaveCommand.Execute(null);
 
-        Monster saved = _harness.Saved(old.Monster.Id).Monster;
-        Assert.Equal(("", ""), (saved.Speed, saved.DamageResistances));
+        Assert.Equal("30 ft. (40 ft. when running)", _harness.Saved(old.Monster.Id).Monster.Speed);
     }
 
     [Fact]
@@ -110,6 +123,28 @@ public sealed class MonsterEditorDataRulesTests : IDisposable
     }
 
     [Fact]
+    public async Task An_attack_ability_typed_in_small_letters_is_the_ability()
+    {
+        MonsterEditorViewModel editor = await _harness.OpenAsync(Goblins.Goblin());
+
+        editor.Actions.Rows[0].AttackAbility = " dex";
+
+        MonsterAction built = editor.Build().Actions[0];
+        Assert.Equal(("DEX", 4), (built.AttackAbility, built.AttackBonus));
+    }
+
+    [Fact]
+    public async Task A_typed_attack_bonus_starts_from_the_one_of_the_ability()
+    {
+        MonsterEditorViewModel editor = await _harness.OpenAsync(Goblins.Goblin());
+        ActionRow scimitar = editor.Actions.Rows[0];
+
+        scimitar.OverrideAttackBonus = true;
+
+        Assert.Equal(4, scimitar.AttackBonus);
+    }
+
+    [Fact]
     public async Task Proficient_fills_a_saving_throw_and_a_skill_from_the_score_and_the_proficiency()
     {
         MonsterEditorViewModel editor = await _harness.OpenAsync(Goblins.Goblin());
@@ -122,6 +157,17 @@ public sealed class MonsterEditorDataRulesTests : IDisposable
 
         Assert.Equal(5, dexterity.SavingThrowBonus);
         Assert.Equal(3, perception.Bonus);
+    }
+
+    [Fact]
+    public async Task A_skill_set_to_0_leaves_the_stat_block()
+    {
+        MonsterEditorViewModel editor = await _harness.OpenAsync(Goblins.Goblin());
+
+        editor.Skills.Single(row => row.Skill == Skills.Stealth).Bonus = 0;
+        editor.SaveCommand.Execute(null);
+
+        Assert.Empty(_harness.Saved(editor.Build().Monster.Id).Skills);
     }
 
     [Fact]

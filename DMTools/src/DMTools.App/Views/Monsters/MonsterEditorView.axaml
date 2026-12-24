@@ -8,7 +8,7 @@
 
     <!-- Actions on the monster. -->
     <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="24,12,24,8">
-      <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" HotKey="Ctrl+S" ToolTip.Tip="Save (Ctrl+S)" />
+      <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" HotKey="{OnPlatform Ctrl+S, macOS=Cmd+S}" ToolTip.Tip="Save (Ctrl+S, or Cmd+S on a Mac)" />
       <Button Classes="ghost" Content="Copy" Command="{Binding CopyCommand}" ToolTip.Tip="Open an unsaved copy of this monster" />
       <Button Classes="ghost" Content="Export…" Command="{Binding ExportCommand}" ToolTip.Tip="Save this monster to a .dmtm file, to give it to someone (saved changes only)" />
       <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
@@ -40,7 +40,7 @@
             </StackPanel>
             <StackPanel Grid.Column="3" Classes="field" ToolTip.Tip="0: the one of the challenge rating">
               <TextBlock Classes="label" Text="PROFICIENCY BONUS" />
-              <NumericUpDown Value="{Binding ProficiencyBonus}" Minimum="0" Maximum="30" />
+              <controls:WholeNumberBox Value="{Binding ProficiencyBonus}" Minimum="0" Maximum="30" />
             </StackPanel>
           </Grid>
         </Border>
@@ -70,7 +70,7 @@
           <Grid ColumnDefinitions="Auto,*">
             <StackPanel Classes="field">
               <TextBlock Classes="label" Text="HIT POINTS" />
-              <NumericUpDown Value="{Binding HitPoints}" Minimum="0" Maximum="32767" />
+              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" Maximum="32767" />
             </StackPanel>
             <StackPanel Grid.Column="1" Classes="field">
               <TextBlock Classes="label" Text="HIT DICE" />
@@ -83,7 +83,7 @@
           <controls:ListSection.ItemTemplate>
             <DataTemplate x:DataType="editor:ArmorClassRow">
               <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,6">
-                <NumericUpDown Value="{Binding Value}" Minimum="0" Maximum="99" Margin="0,0,8,0" />
+                <controls:WholeNumberBox Value="{Binding Value}" Minimum="0" Maximum="99" Margin="0,0,8,0" />
                 <TextBox Grid.Column="1" Text="{Binding Label}" PlaceholderText="natural armor (empty: none)" />
                 <controls:RowButtons Grid.Column="2" Margin="8,0,0,0" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
@@ -97,7 +97,7 @@
               <Grid ColumnDefinitions="200,Auto,Auto,*,Auto" Margin="0,0,0,6">
                 <ComboBox IsEditable="True" Text="{Binding SpeedType}" HorizontalAlignment="Stretch"
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.SpeedTypeChoices}" />
-                <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
                 <TextBlock Grid.Column="2" Classes="faint" Text="ft." VerticalAlignment="Center" />
                 <controls:RowButtons Grid.Column="4" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
@@ -118,10 +118,11 @@
                 <DataTemplate x:DataType="editor:AbilityScoreRow">
                   <StackPanel Classes="field" Spacing="4">
                     <TextBlock Text="{Binding Ability.Abbreviation}" Foreground="{StaticResource AmberBrush}" HorizontalAlignment="Center" />
-                    <NumericUpDown Value="{Binding Score}" Minimum="1" Maximum="99" MinWidth="0" />
+                    <controls:WholeNumberBox Value="{Binding Score}" Minimum="1" Maximum="99" MinWidth="0" />
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <NumericUpDown Value="{Binding SavingThrowBonus}" Minimum="-20" Maximum="40" MinWidth="0" Width="84" ToolTip.Tip="Saving throw" />
-                      <Button Classes="icon" Content="P" Command="{Binding MakeProficientCommand}" ToolTip.Tip="Proficient: modifier + proficiency bonus" />
+                      <controls:WholeNumberBox Value="{Binding SavingThrowBonus}" Minimum="-20" Maximum="40" MinWidth="0" Width="84" ToolTip.Tip="Saving throw" />
+                      <Button Classes="icon" Content="P" Command="{Binding MakeProficientCommand}" ToolTip.Tip="Proficient: modifier + proficiency bonus"
+                              AutomationProperties.Name="{Binding Ability.Abbreviation, StringFormat='Proficient {0} saving throw'}" />
                     </StackPanel>
                   </StackPanel>
                 </DataTemplate>
@@ -143,8 +144,9 @@
                 <DataTemplate x:DataType="editor:SkillRow">
                   <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,16,6">
                     <TextBlock Text="{Binding Skill.Name}" VerticalAlignment="Center" />
-                    <NumericUpDown Grid.Column="1" Value="{Binding Bonus}" Minimum="-20" Maximum="40" MinWidth="0" Width="84" Margin="8,0,4,0" />
-                    <Button Grid.Column="2" Classes="icon" Content="P" Command="{Binding MakeProficientCommand}" ToolTip.Tip="Proficient: modifier + proficiency bonus" />
+                    <controls:WholeNumberBox Grid.Column="1" Value="{Binding Bonus}" Minimum="-20" Maximum="40" MinWidth="0" Width="84" Margin="8,0,4,0" />
+                    <Button Grid.Column="2" Classes="icon" Content="P" Command="{Binding MakeProficientCommand}" ToolTip.Tip="Proficient: modifier + proficiency bonus"
+                            AutomationProperties.Name="{Binding Skill.Name, StringFormat='Proficient {0}'}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -161,9 +163,9 @@
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.DamageTypeChoices}" />
                 <ComboBox Grid.Column="1" SelectedItem="{Binding ModifierType}" HorizontalAlignment="Stretch" Margin="8,0"
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.DamageModifierTypeChoices}" />
-                <NumericUpDown Grid.Column="2" Value="{Binding DiceCount}" Minimum="0" Maximum="99" MinWidth="0" Width="76" ToolTip.Tip="Dice" />
+                <controls:WholeNumberBox Grid.Column="2" Value="{Binding DiceCount}" Minimum="0" Maximum="99" MinWidth="0" Width="76" ToolTip.Tip="Dice" />
                 <TextBlock Grid.Column="3" Classes="faint" Text="d" VerticalAlignment="Center" Margin="4,0" />
-                <NumericUpDown Grid.Column="4" Value="{Binding DiceSize}" Minimum="0" Maximum="100" MinWidth="0" Width="76" ToolTip.Tip="Faces" />
+                <controls:WholeNumberBox Grid.Column="4" Value="{Binding DiceSize}" Minimum="0" Maximum="100" MinWidth="0" Width="76" ToolTip.Tip="Faces" />
                 <controls:RowButtons Grid.Column="5" Margin="8,0,0,0" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
             </DataTemplate>
@@ -189,7 +191,7 @@
               <Grid ColumnDefinitions="200,Auto,*,Auto" Margin="0,0,0,6">
                 <ComboBox IsEditable="True" Text="{Binding SenseType}" HorizontalAlignment="Stretch"
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.SenseTypeChoices}" />
-                <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
                 <controls:RowButtons Grid.Column="3" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
             </DataTemplate>
@@ -202,7 +204,7 @@
               <StackPanel Spacing="4" Margin="0,0,0,12">
                 <Grid ColumnDefinitions="*,Auto,Auto">
                   <TextBox Text="{Binding Name}" PlaceholderText="Name" />
-                  <NumericUpDown Grid.Column="1" Value="{Binding AttackBonus}" Minimum="-20" Maximum="40" Margin="8,0" ToolTip.Tip="Attack bonus used by the description" />
+                  <controls:WholeNumberBox Grid.Column="1" Value="{Binding AttackBonus}" Minimum="-20" Maximum="40" Margin="8,0" ToolTip.Tip="Attack bonus used by the description" />
                   <controls:RowButtons Grid.Column="2" Rows="{Binding $parent[controls:ListSection].Rows}" />
                 </Grid>
                 <TextBox Classes="multiline" Text="{Binding Description}" PlaceholderText="Description" />
@@ -231,12 +233,12 @@
                             ItemsSource="{x:Static editor:MonsterEditorViewModel.AttackAbilityChoices}" />
                   <CheckBox Grid.Column="2" Content="Typed bonus" IsChecked="{Binding OverrideAttackBonus}"
                             ToolTip.Tip="Unchecked: ability modifier + proficiency bonus" />
-                  <NumericUpDown Grid.Column="3" Value="{Binding AttackBonus}" Minimum="-20" Maximum="40" Margin="8,0,0,0"
-                                 IsEnabled="{Binding OverrideAttackBonus}" ToolTip.Tip="Attack bonus" />
+                  <controls:WholeNumberBox Grid.Column="3" Value="{Binding AttackBonus}" Minimum="-20" Maximum="40" Margin="8,0,0,0"
+                                 IsVisible="{Binding OverrideAttackBonus}" ToolTip.Tip="Attack bonus" />
                 </Grid>
                 <Grid ColumnDefinitions="Auto,Auto,*">
                   <TextBox Text="{Binding DamageDice}" PlaceholderText="Damage: 1d6" Width="120" />
-                  <NumericUpDown Grid.Column="1" Value="{Binding DamageBonus}" Minimum="-20" Maximum="99" Margin="8,0" ToolTip.Tip="Damage bonus" />
+                  <controls:WholeNumberBox Grid.Column="1" Value="{Binding DamageBonus}" Minimum="-20" Maximum="99" Margin="8,0" ToolTip.Tip="Damage bonus" />
                   <ComboBox Grid.Column="2" IsEditable="True" Text="{Binding DamageType}" HorizontalAlignment="Stretch"
                             ItemsSource="{x:Static editor:MonsterEditorViewModel.DamageTypeChoices}" />
                 </Grid>
@@ -250,7 +252,7 @@
           <StackPanel>
             <StackPanel Classes="field" HorizontalAlignment="Left">
               <TextBlock Classes="label" Text="LEGENDARY ACTIONS PER ROUND (0: THE USUAL 3)" />
-              <NumericUpDown Value="{Binding LegendaryActionCount}" Minimum="0" Maximum="10" HorizontalAlignment="Left" />
+              <controls:WholeNumberBox Value="{Binding LegendaryActionCount}" Minimum="0" Maximum="10" HorizontalAlignment="Left" />
             </StackPanel>
             <StackPanel Classes="field">
               <TextBlock Classes="label" Text="LAIR ACTIONS INTRODUCTION" />

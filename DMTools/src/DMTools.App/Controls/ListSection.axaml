@@ -7,7 +7,7 @@
   <Border Classes="card">
     <StackPanel Spacing="8">
       <TextBlock Classes="label" Text="{Binding #Section.Title}" />
-      <ItemsControl ItemsSource="{Binding #Section.ItemsSource}" ItemTemplate="{Binding #Section.ItemTemplate}" />
+      <ItemsControl x:Name="RowItems" ItemsSource="{Binding #Section.ItemsSource}" ItemTemplate="{Binding #Section.ItemTemplate}" />
       <Button Classes="ghost" HorizontalAlignment="Left" Content="{Binding #Section.AddText}"
               Command="{Binding #Section.Rows.AddRowCommand}" />
     </StackPanel>

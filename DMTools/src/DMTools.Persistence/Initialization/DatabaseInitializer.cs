@@ -6,8 +6,9 @@ namespace DMTools.Persistence.Initialization;
 /// <summary>
 /// Prepares the user's database when DM Tools starts.
 /// <list type="number">
-/// <item>On first launch, creates it: a copy of DM Tools 1.1's database when there is one (Windows), else of the
-/// database installed with DM Tools.</item>
+/// <item>On first launch, creates it: a copy of an earlier database when there is one
+/// (<see cref="DatabaseLocation.FirstCopySourcePath"/>: DM Tools 1.1's, or the user's own for the preview of the new
+/// app), else of the database installed with DM Tools.</item>
 /// <item>After an update of DM Tools, applies the migrations it doesn't have yet, after keeping a copy of it
 /// (<c>DmToolDatabase.before-update.db</c>). Migrations add data and structure and never overwrite what the user
 /// changed (DMTools.Migrations README).</item>
@@ -70,7 +71,10 @@ public sealed partial class DatabaseInitializer(
 
     private void CopyAsUserDatabase(string sourcePath)
     {
-        File.Copy(sourcePath, location.DatabasePath);
+        // Copied under another name first: a copy cut short is never taken for the user's database at the next launch.
+        string partialCopyPath = location.DatabasePath + ".partial";
+        File.Copy(sourcePath, partialCopyPath, overwrite: true);
+        File.Move(partialCopyPath, location.DatabasePath);
         // An installed file can be read only; the user's copy must not be.
         File.SetAttributes(location.DatabasePath, FileAttributes.Normal);
         LogCreated(location.DatabasePath, sourcePath);

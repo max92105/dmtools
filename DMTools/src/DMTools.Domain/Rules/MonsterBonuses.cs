@@ -9,8 +9,13 @@ public static class MonsterBonuses
     public static int ProficiencyBonusOf(Monster monster)
     {
         ArgumentNullException.ThrowIfNull(monster);
-        return monster.ProficiencyBonus > 0 ? monster.ProficiencyBonus : ProficiencyBonus.ForChallengeRating(monster.ChallengeRating);
+        return ProficiencyBonusFrom(monster.ProficiencyBonus, monster.ChallengeRating);
     }
+
+    /// <param name="ownBonus">The monster's own bonus; 0 for none.</param>
+    /// <param name="challengeRating">Its challenge rating.</param>
+    public static int ProficiencyBonusFrom(int ownBonus, decimal challengeRating) =>
+        ownBonus > 0 ? ownBonus : ProficiencyBonus.ForChallengeRating(challengeRating);
 
     /// <summary>
     /// A saving throw, skill or attack the monster is proficient in: the ability's modifier plus the proficiency bonus.

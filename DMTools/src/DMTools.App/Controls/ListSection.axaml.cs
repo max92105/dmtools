@@ -1,12 +1,19 @@
 using System.Collections;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DMTools.Presentation.Editing;
 
 namespace DMTools.App.Controls;
 
-/// <summary>An editor's section for one list (armor classes, speeds, actions...), written once for all of them.</summary>
+/// <summary>
+/// An editor's section for one list (armor classes, speeds, actions...), written once for all of them. A row added with
+/// its button gets the focus.
+/// </summary>
 internal sealed partial class ListSection : UserControl
 {
     public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<ListSection, string>(nameof(Title), "");
@@ -54,4 +61,34 @@ internal sealed partial class ListSection : UserControl
         get => GetValue(ItemTemplateProperty);
         set => SetValue(ItemTemplateProperty, value);
     }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == RowsProperty)
+        {
+            if (change.OldValue is IEditableRows oldRows)
+            {
+                oldRows.PropertyChanged -= OnRowsChanged;
+            }
+
+            if (change.NewValue is IEditableRows newRows)
+            {
+                newRows.PropertyChanged += OnRowsChanged;
+            }
+        }
+    }
+
+    private void OnRowsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IEditableRows.AddedRow) && Rows?.AddedRow is { } row)
+        {
+            // The row's controls exist after the next layout.
+            Dispatcher.UIThread.Post(() => FocusFirstField(row), DispatcherPriority.Background);
+        }
+    }
+
+    private void FocusFirstField(object row) =>
+        RowItems.ContainerFromItem(row)?.GetVisualDescendants().OfType<InputElement>()
+            .FirstOrDefault(control => control is TextBox or ComboBox or NumericUpDown)?.Focus();
 }

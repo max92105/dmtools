@@ -87,6 +87,19 @@ public sealed class MonsterEditorLeavingTests : IDisposable
     }
 
     [Fact]
+    public async Task A_copy_of_an_edited_monster_has_the_edits_and_asks_nothing()
+    {
+        MonsterEditorViewModel original = await _harness.OpenAsync(Goblins.Goblin());
+        original.HitPoints = 11;
+
+        await original.CopyCommand.ExecuteAsync(null);
+
+        Assert.Empty(_harness.Dialogs.Asked);
+        Assert.Equal(11, _harness.Editor.HitPoints);
+        Assert.True(original.IsDirty);
+    }
+
+    [Fact]
     public async Task Deleting_asks_first_then_goes_back_to_the_list()
     {
         MonsterStatBlock goblin = Goblins.Goblin();
