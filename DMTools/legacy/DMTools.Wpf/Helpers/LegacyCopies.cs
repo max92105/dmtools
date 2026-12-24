@@ -74,11 +74,88 @@ namespace DMTools.Helpers
             Features = Of(subclass.Features),
         };
 
+        public static Domain.Loot.Item Of(Legacy.Item item) => item == null ? null : new Domain.Loot.Item
+        {
+            Id = item.Id,
+            Name = item.Name ?? "",
+            Source = item.Source ?? "",
+            Category = item.Category ?? "",
+            Rarity = item.Rarity ?? "",
+            IsMagic = item.IsMagic,
+            RequiresAttunement = item.RequiresAttunement,
+            AttunementNote = item.AttunementNote ?? "",
+            ValueGp = item.ValueGp,
+            Weight = item.Weight,
+            Properties = item.Properties ?? "",
+            Description = item.Description ?? "",
+        };
+
+        public static Domain.Spells.Spell Of(Legacy.Spell spell) => new Domain.Spells.Spell
+        {
+            Id = spell.Id,
+            Name = spell.Name ?? "",
+            Source = spell.Source ?? "",
+            Level = spell.Level,
+            School = spell.School ?? "",
+            Ritual = spell.Ritual,
+            Concentration = spell.Concentration,
+            CastingTime = spell.CastingTime ?? "",
+            Range = spell.Range ?? "",
+            Components = spell.Components ?? "",
+            Duration = spell.Duration ?? "",
+            Classes = spell.Classes ?? "",
+            Description = spell.Description ?? "",
+        };
+
+        public static Domain.Loot.LootTable Of(Legacy.LootTable table) => new Domain.Loot.LootTable
+        {
+            Id = table.Id,
+            Name = table.Name ?? "",
+            Description = table.Description ?? "",
+            Source = table.Source ?? "",
+        };
+
+        public static Domain.Loot.LootTableEntry Of(Legacy.LootTableEntry entry) => new Domain.Loot.LootTableEntry
+        {
+            Id = entry.Id,
+            LootTableId = entry.LootTableId,
+            ItemId = entry.ItemId,
+            Name = entry.Name ?? "",
+            Weight = entry.Weight,
+            Quantity = entry.Quantity ?? "",
+            SortOrder = entry.SortOrder,
+        };
+
+        public static Domain.Loot.TreasureTable Of(Legacy.TreasureTable table) => new Domain.Loot.TreasureTable
+        {
+            Id = table.Id,
+            Kind = table.Kind ?? "",
+            Name = table.Name ?? "",
+            MinCr = table.MinCr,
+            MaxCr = table.MaxCr,
+            Coins = new Dictionary<string, string>(table.Coins ?? new Dictionary<string, string>()),
+            Rows = (table.Rows ?? new List<Legacy.TreasureRow>()).Select(row => new Domain.Loot.TreasureRow
+            {
+                Min = row.Min,
+                Max = row.Max,
+                Coins = new Dictionary<string, string>(row.Coins ?? new Dictionary<string, string>()),
+                Gems = Of(row.Gems),
+                ArtObjects = Of(row.ArtObjects),
+                MagicItems = (row.MagicItems ?? new List<Legacy.TreasureRoll>()).Select(Of).ToList(),
+            }).ToList(),
+        };
+
         public static List<Domain.Feats.Feat> Of(IEnumerable<Legacy.Feat> feats) => feats.Select(Of).ToList();
 
         public static List<Domain.Races.RaceTrait> Of(IEnumerable<Legacy.RaceTrait> traits) => traits.Select(Of).ToList();
 
         public static List<Domain.Classes.Subclass> Of(IEnumerable<Legacy.Subclass> subclasses) => subclasses.Select(Of).ToList();
+
+        private static Domain.Loot.TreasureRoll Of(Legacy.TreasureRoll roll) => roll == null ? null : new Domain.Loot.TreasureRoll
+        {
+            Type = roll.Type ?? "",
+            Amount = roll.Amount ?? "",
+        };
 
         private static List<Domain.Classes.ClassTableColumn> Of(IEnumerable<Legacy.ClassTableColumn> columns)
             => (columns ?? Enumerable.Empty<Legacy.ClassTableColumn>())
