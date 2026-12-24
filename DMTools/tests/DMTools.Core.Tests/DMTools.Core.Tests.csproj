@@ -6,4 +6,9 @@
     <ProjectReference Include="..\..\src\DMTools.Core\DMTools.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Monster archives written by DM Tools 1.x's own code (1.0's layout and 1.1's). -->
+    <None Include="Monsters\Archives\*.dmtm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

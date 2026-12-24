@@ -86,6 +86,18 @@ public sealed class MonsterRepositoryTests : IDisposable
         Assert.Equal(["Goblin", "Hobgoblin"], _repository.SearchByName("GOB").Select(monster => monster.Name));
     }
 
+    [Fact]
+    public void A_number_too_large_for_the_WPF_app_is_refused_and_nothing_is_saved()
+    {
+        MonsterStatBlock goblin = Goblin();
+        goblin.Monster.HitPoints = 40_000;
+
+        var exception = Assert.Throws<ArgumentException>(() => _repository.Save(goblin));
+
+        Assert.Contains("hit points (40000)", exception.Message, StringComparison.Ordinal);
+        Assert.Null(_repository.FindStatBlock(goblin.Monster.Id));
+    }
+
     public void Dispose() => _database.Dispose();
 
     private static MonsterStatBlock Goblin()

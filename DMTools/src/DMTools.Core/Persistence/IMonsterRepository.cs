@@ -19,7 +19,7 @@ public interface IMonsterRepository
     /// each list is kept (Multiattack first among the actions), and the monster's armor class becomes the first armor
     /// class entry's.
     /// </summary>
-    /// <exception cref="ArgumentException">A part belongs to another monster.</exception>
+    /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits (<see cref="Monsters.DmTools1NumberLimits"/>).</exception>
     void Save(MonsterStatBlock statBlock);
 
     /// <summary>Deletes the monster and all its parts.</summary>

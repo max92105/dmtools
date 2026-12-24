@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The monster archives are written as DM Tools 1.x writes them. -->
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="DMTools.Core.Tests" />
   </ItemGroup>
 
