@@ -20,6 +20,9 @@ public sealed class CultureScope : IDisposable
     /// <summary>The culture the regression baseline was recorded in.</summary>
     public static CultureScope English() => new(CultureInfo.GetCultureInfo("en-US"));
 
+    /// <summary>A culture that writes "0,25": where a number written with the current culture shows.</summary>
+    public static CultureScope French() => new(CultureInfo.GetCultureInfo("fr-FR"));
+
     public void Dispose()
     {
         CultureInfo.CurrentCulture = _previousCulture;

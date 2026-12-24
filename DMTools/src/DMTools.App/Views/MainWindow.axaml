@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:DMTools.Presentation.Shell"
+        x:Class="DMTools.App.Views.MainWindow"
+        x:DataType="shell:ShellViewModel"
+        Title="DM Tools (preview)"
+        Width="1280" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/DMTools.ico">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding GoBackCommand}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+    <!-- Top: going back and the page's title. -->
+    <Border DockPanel.Dock="Top" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AmberLineBrush}"
+            BorderThickness="0,0,0,1" Padding="16,10">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <Button Classes="ghost" Content="← Back" Command="{Binding GoBackCommand}"
+                IsVisible="{Binding Navigation.CanGoBack}" AutomationProperties.Name="Back" />
+        <TextBlock Classes="pageTitle" Text="{Binding Navigation.CurrentPage.Title}" />
+      </StackPanel>
+    </Border>
+
+    <!-- Bottom: the notices ("Saved"), never over the page, whose web view would hide them. -->
+    <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource AmberLineBrush}"
+            BorderThickness="0,1,0,0" Padding="16,6" MinHeight="30">
+      <TextBlock Text="{Binding Notices.Notice}" Foreground="{StaticResource AmberBrush}" />
+    </Border>
+
+    <ContentControl Content="{Binding Navigation.CurrentPage}" />
+  </DockPanel>
+</Window>

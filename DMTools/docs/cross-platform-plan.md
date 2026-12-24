@@ -105,7 +105,8 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
                                         the interfaces it needs from outside (IMonsterRepository, IPdfRenderer...)
     DMTools.Infrastructure    net10.0   Operating-system adapters: Chromium PDF renderer (browser locator +
                                         downloader), prerequisite checks, logging setup
-    DMTools.App               net10.0   Avalonia: views, view models, theme, platform services, startup (host + DI)
+    DMTools.Presentation      net10.0   View models and the service interfaces they use (no Avalonia reference)
+    DMTools.App               net10.0   Avalonia: views, theme, platform services, startup (host + DI)
     DMTools.DatabaseBuilder   net10.0   Console tool (today's DatabaseCreationTool): builds the shipped database,
                                         runs migrations, imports an old SQLite database
   tests/
@@ -114,7 +115,8 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
     DMTools.Persistence.Tests     integration tests on temporary LiteDB files
     DMTools.Migrations.Tests      migrations on a copy of the shipped database
     DMTools.Infrastructure.Tests  browser locator, PDF smoke test (skipped where no Chromium), prerequisite checks
-    DMTools.App.Tests             view model tests + Avalonia headless UI tests of whole screens
+    DMTools.Presentation.Tests    view model tests
+    DMTools.App.Tests             Avalonia headless UI tests of whole screens
     DMTools.Regression.Tests      the regression baseline: today's outputs, approved files (section 5.2)
     DMTools.TestKit               shared test helpers: builders of test data, temporary database, fakes
   legacy/
@@ -604,17 +606,128 @@ Not verifiable here: a machine without WebView2, Smart App Control on (the owner
 
 ### Phase 4: Avalonia foundations and go / no-go spike
 
-1. `DMTools.App`: generic host + DI, logging, startup (database initializer before the main window), dark theme
-   (palette, shared styles, embedded fonts: Gelasio for the UI text that used Georgia), shell window with navigation,
-   services (dialogs, file pickers, launcher, notifications, web preview with fallback message).
-   From phase 2: the chrome-headless-shell downloader (consent, progress, cancellation; macOS and Linux without a
-   browser) and the system check (PDF engine; on Linux, the web view's library with the install command).
-2. **Spike: the hardest screen**, the Monster edition page with its editor windows (or the Initiative Manager).
-3. Run on Windows, Linux (WSL2 + WSLg on this PC) and macOS (CI headless tests; a first manual run by the macOS
-   friend).
-4. **Gate**: if the spike screen takes more than about 3 sessions or shows a blocker on Linux/macOS, we stop and
-   decide (alternative: a web UI in a native shell). Otherwise continue; from here, **new features go to Avalonia
-   only**.
+1. `DMTools.Presentation` (view models, no Avalonia) and `DMTools.App` (Avalonia): generic host + DI, logging,
+   start-up (database initializer before the main window), dark theme (palette, shared styles, embedded fonts: Gelasio
+   for the UI text that used Georgia), shell window with navigation, the services the spike uses (dialogs, file
+   picker, notices, web preview with a fallback message).
+2. **Spike: the hardest screen**, the monster editor (with a minimal monster list to open one).
+3. Run on Windows and on Linux (WSL2 + WSLg on this PC); macOS and Linux also by a CI smoke run of the real app; the
+   macOS friend in phase 6.
+4. **Gate**: a technical go / no-go checklist, and the time the spike took (to re-estimate phase 5). A blocker stops
+   us to decide (alternative: a web UI in a native shell). Otherwise continue; from here, **new features go to
+   Avalonia only**.
+
+#### Phase 4 detailed design (2026-12-24, revised after the devil's-advocate review)
+
+**Decided with the owner (2026-12-24)**: the Linux run is done in WSL2 + WSLg on this PC (the owner installs WSL when
+the check is reached); the macOS friend tries the first real package in phase 6.
+
+**Facts checked (2026-12-24)**: Avalonia **12.2.2** is the current stable version (net10.0). The WebView is open source
+since Avalonia 12: `Avalonia.Controls.WebView` **12.1.2**, MIT, on WebView2 (Windows), WKWebView (macOS) and WebKitGTK
+4.1 or WPE (Linux; WebKitGTK needs GDK's X11 backend, so Avalonia's opt-in Wayland backend stays off), with a headless
+mode (D1 confirmed). The native web view is drawn above everything in its area ("airspace": only Linux WPE renders
+off-screen), so nothing may overlap it. `Avalonia.Headless.XUnit` requires xUnit v3 below 4 (the repository uses 4.0.4
+on Microsoft Testing Platform 2): the UI tests use `Avalonia.Headless` directly (`HeadlessUnitTestSession`) under
+xUnit 4 instead. Avalonia does not support variable fonts (missing weights are synthesized): Gelasio is shipped as
+static Regular, Italic, Bold and Bold Italic files with its OFL licence. CommunityToolkit.Mvvm 8.4.2;
+Microsoft.Extensions.Hosting 10.0.16; the classic Fluent theme (`Avalonia.Themes.Fluent`, not Fluent2).
+
+**A preview that cannot harm the real data**: until the Avalonia app replaces the WPF app (phase 7), it is a preview
+and keeps its own folder, `%LocalAppData%\DMTools\Preview` (database, log, web view data; same layout on macOS and
+Linux). Its first launch copies the user's database (else the shipped one). The two apps therefore never open the same
+LiteDB file, never overwrite each other's saves, and never share a log or web view folder. One constant, removed in
+phase 7.
+
+**Projects**:
+- `DMTools.Presentation` (`net10.0`, no Avalonia reference, so the compiler keeps view models free of UI types): view
+  models (CommunityToolkit.Mvvm), the service interfaces they use (`INavigationService`, `IDialogService`,
+  `IFilePickerService`, `INoticeService`), `EditableList<T>` (add, remove, move up and down: the one rows pattern).
+- `DMTools.App` (Avalonia, the composition root): `Program`, `App`, views, theme, the Avalonia implementations of the
+  services, the `HtmlPreview` control.
+- Tests: `DMTools.Presentation.Tests` (view models, plain xUnit) and `DMTools.App.Tests` (headless UI tests). Both are
+  in `DMTools.CrossPlatform.slnf`.
+
+**DMTools.App**:
+- Start-up: `Host.CreateEmptyApplicationBuilder` (content root = the program folder, no settings files or watchers):
+  logging to the preview's log file, `AddPersistence`, `AddMigrations`, `AddInfrastructure`, the app's services and
+  view models; the host is disposed on exit (the log is flushed). The database is prepared (`DatabaseInitializer`)
+  before the main window; a start-up error window (message, log folder) if that fails. Unhandled exceptions on the UI
+  thread are logged and shown; unobserved tasks are logged.
+- Theme: Fluent, dark variant, the WPF palette (amber `#E69A28` on near-black, parchment text `#F0E6D3`) as
+  resources; shared styles (amber, ghost and danger buttons, inputs, section headings, rows, cards); Gelasio embedded
+  for what was Georgia; Inter (`Avalonia.Fonts.Inter`) for the few Segoe UI texts.
+- Shell and navigation: `MainWindow` shows `ShellViewModel.CurrentPage`. `INavigationService`:
+  `NavigateTo<TViewModel>(Action<TViewModel>? prepare)` (the monster id is given that way), `GoBack()`; the back stack
+  keeps the pages it covers (the list keeps its search, and refreshes when shown again); a page left for good is
+  disposed if it is disposable. Before leaving a page, and before the window closes (`Window.Closing` is cancelled,
+  then closed again if allowed), the page is asked (`INavigationGuard.CanLeaveAsync`). A `ViewLocator` finds `XxxView`
+  for `XxxViewModel`; a test checks every page view model has one.
+- Dialogs are separate windows, notices are shown in a status area of the shell: nothing is drawn over the web view.
+- `HtmlPreview`: a `NativeWebView` showing an HTML string, in a fixed column (never inside a scroll viewer). It
+  updates the page's content by script after the first load (no flicker, the scroll position kept). It shows a short
+  message instead when no web view engine is available (on Linux: neither WPE nor WebKitGTK 4.1, detected as Avalonia
+  chooses them, or the control's own failure). The WebView2 data folder is the preview's.
+- Main menu: the ten buttons of today; those not ported yet are disabled, with a tooltip (`ShowOnDisabled`) saying
+  they are still in the Windows app.
+- Keyboard: Ctrl+S saves, Esc goes back (through the guard); focus goes to a new row; icon buttons have automation
+  names (also used by UI scripts).
+- A `--smoke <screenshot.png>` option (CI only): opens the editor on the first monster, waits for the preview, saves
+  a screenshot, exits with 0, or 1 on failure.
+
+**Spike: the monster editor** (and a minimal monster list: search by name with a short pause, new, open):
+- `MonsterEditorViewModel` edits one `MonsterStatBlock`, loaded whole and saved whole (`IMonsterRepository.Save`),
+  synchronously (milliseconds). Save is enabled only when something changed (an unedited monster is never rewritten:
+  migrations recognise records the user changed).
+- Fields: identity, armor classes, hit points and dice, speeds, the six ability scores and saving throws, skills,
+  damage modifiers, senses, languages, condition immunities, challenge rating and proficiency bonus, traits, actions,
+  legendary actions per round, lair intro, regional effects. Copy and delete (confirmed). Export this monster to a
+  `.dmtm` file (`MonsterArchive`, through `IFilePickerService`: tests the file dialogs on each system).
+- **Free text stays free text**: size, type, subtype, alignment, speed and sense types, the attack ability, range and
+  damage type are editable combo boxes whose list always contains the current value, so a value outside the lists
+  survives load and save; languages and condition immunities are text, with picking help. Tested.
+- Numbers: integer boxes limited to the 16-bit range (`DmTools1NumberLimits`); the challenge rating from its fixed list
+  (0, 1/8, 1/4, 1/2, 1–30), so no decimal is typed in any culture.
+- Data rules, tested: the action kinds stay the four independent check boxes they are in the data; one score per
+  ability (a missing one is added at 10, a duplicate keeps the first); at least one armor class (a problem otherwise);
+  saving the speeds, senses or damage modifiers clears the old text field they replace (else an archive import would
+  bring it back); a "proficient" button fills a saving throw or skill bonus (only the bonus is stored, as in WPF); after
+  saving, the editor reloads the stat block (the repository numbers and copies values); Copy opens an unsaved copy
+  named "… (copy)" with new ids.
+- The seven editor windows of the WPF page become **inline sections** (`EditableList<T>` rows): everything visible,
+  the rows pattern written once.
+- A **live stat block preview** beside the form (`StatBlockRenderer` on the current edits, refreshed after a short
+  pause), with Gelasio inlined in the preview page so it reads the same on the three systems (the WPF preview keeps
+  Georgia).
+- Leaving with unsaved changes asks: save, discard or stay.
+- Not in the spike (phase 5 step 4; the WPF editor stays the full editor until then): the libraries of every action and
+  trait with "Apply", the "Generate" description templates.
+
+**Tests**: view model tests (load, edit, save, copy, delete, export, problems, guard, navigation, free text surviving,
+data rules), run under the French culture too; the save tests also run against the real `MonsterRepository` on a
+temporary database. The in-memory monster repository copies what it stores and returns (as the real one does) and
+moves to `DMTools.TestKit` with the other fakes. Headless UI tests: the app starts on the main menu; list → editor →
+change → save; the guard on close; the theme's resources and fonts (Skia drawing).
+
+**CI**: the headless tests on the three systems; the `--smoke` run of the real app on macOS and on Linux (under
+`xvfb-run`, with WebKitGTK installed), its screenshot kept as an artifact.
+
+**Moved to phase 5, with their screens**: the chrome-headless-shell downloader (book export, step 2) and the system
+check screen (Configuration, step 1); the launcher.
+
+**Gate** (after the spike), two parts:
+- Technical checklist: the app, the editor and the preview work on Windows 10/11, in WSL (window, fonts, the preview,
+  a file dialog, saving), in the CI smoke runs on macOS and Linux (screenshot), and headless on the three; a dialog
+  over the preview; dark title bar on Windows (Linux decorations belong to the desktop). WSLg is not a full Linux
+  desktop: a real desktop is tried in phase 6.
+- Effort: the sessions the spike took (the skeleton counted apart), used to re-estimate phase 5.
+
+**WSL run**: `wsl --install` (virtualization on in the BIOS), then in Ubuntu the packages `libx11-6 libice6 libsm6
+fontconfig libwebkit2gtk-4.1-0`; the app published `linux-x64` self-contained and copied into the Linux file system
+(not `/mnt/c`); if the preview is blank, `WEBKIT_DISABLE_DMABUF_RENDERER=1` is tried before calling it a blocker.
+
+**Order of work** (one commit each, green at every step): projects, host, start-up, theme, shell, navigation, dialogs,
+tests → monster list → monster editor view model and rules → editor view, live preview, export → smoke run and CI →
+WSL run and phase review.
 
 ### Phase 5: port the screens
 
@@ -742,3 +855,7 @@ None at the moment. Answered on 2026-12-23:
   and stops a running DM Tools, `--mainExe`, the installer's size, Smart App Control, the frozen update identity, a
   safer test on this PC.
 - 2026-12-24: phase 3 delivered (see the "Delivered" notes under phase 3).
+- 2026-12-24: phase 4 detailed design, revised after a devil's-advocate review: the preview app keeps its own data
+  folder until phase 7, view models in a project without Avalonia, UI tests on `Avalonia.Headless` under xUnit 4, free
+  text kept through the editor, the web view's airspace, static Gelasio files, a CI smoke run on macOS and Linux, the
+  gate split into a technical checklist and an effort measure; the action and trait libraries stay in phase 5.

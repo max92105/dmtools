@@ -38,7 +38,7 @@ public sealed class DatabaseInitializerTests : IDisposable
     {
         DatabaseLocation location = Location(withShippedDatabase: true, withLegacyDatabase: true);
 
-        Assert.Equal(DatabaseCreation.CopiedFromDmTools11, Initialize(location).Creation);
+        Assert.Equal(DatabaseCreation.CopiedFromEarlierDatabase, Initialize(location).Creation);
         Assert.Equal("legacy", OriginOf(location.DatabasePath));
     }
 
@@ -119,7 +119,7 @@ public sealed class DatabaseInitializerTests : IDisposable
 
         if (withLegacyDatabase)
         {
-            CreateDatabase(location.LegacyDatabasePath!, "legacy");
+            CreateDatabase(location.FirstCopySourcePath!, "legacy");
         }
 
         return location;

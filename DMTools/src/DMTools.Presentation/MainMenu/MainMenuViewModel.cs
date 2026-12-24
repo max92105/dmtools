@@ -1,0 +1,29 @@
+using CommunityToolkit.Mvvm.Input;
+using DMTools.Core;
+using DMTools.Presentation.Monsters;
+using DMTools.Presentation.Navigation;
+
+namespace DMTools.Presentation.MainMenu;
+
+/// <summary>The first page: the screens of DM Tools, in the order of the Windows app's menu.</summary>
+public sealed class MainMenuViewModel(INavigationService navigation) : PageViewModel
+{
+    public override string Title => "Main Menu";
+
+    /// <summary>"v1.2.0 preview": the version, which a friend gives when something fails.</summary>
+    public string Version { get; } = "v" + AppVersion.Of(typeof(MainMenuViewModel).Assembly) + " preview";
+
+    public IReadOnlyList<MainMenuEntry> Entries { get; } =
+    [
+        new("Monster Manager", new AsyncRelayCommand(() => navigation.NavigateToAsync<MonsterListViewModel>())),
+        new("Initiative Manager"),
+        new("PC Manager"),
+        new("Encounter Builder"),
+        new("Loot Generator"),
+        new("Races"),
+        new("Classes"),
+        new("Feats"),
+        new("House Rules"),
+        new("Configuration"),
+    ];
+}

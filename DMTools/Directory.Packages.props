@@ -23,6 +23,18 @@
     <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
+  <ItemGroup Label="Avalonia application">
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
+    <!-- Released on its own schedule; works with Avalonia 12.x. -->
+    <PackageVersion Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+  </ItemGroup>
+
   <ItemGroup Label="Legacy WPF application">
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <PackageVersion Include="Notifications.Wpf" Version="0.1.1" />
@@ -31,5 +43,6 @@
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
   </ItemGroup>
 </Project>

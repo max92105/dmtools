@@ -52,10 +52,10 @@ public sealed partial class DatabaseInitializer(
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(location.DatabasePath))!);
 
-        if (location.LegacyDatabasePath is { } legacyPath && File.Exists(legacyPath))
+        if (location.FirstCopySourcePath is { } earlierPath && File.Exists(earlierPath))
         {
-            CopyAsUserDatabase(legacyPath);
-            return DatabaseCreation.CopiedFromDmTools11;
+            CopyAsUserDatabase(earlierPath);
+            return DatabaseCreation.CopiedFromEarlierDatabase;
         }
 
         if (File.Exists(location.ShippedDatabasePath))

@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:monsters="using:DMTools.Presentation.Monsters"
+             x:Class="DMTools.App.Views.Monsters.MonsterListView"
+             x:DataType="monsters:MonsterListViewModel">
+  <DockPanel Margin="24,16">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
+      <TextBox Text="{Binding SearchText}" PlaceholderText="Search by name" Width="320"
+               AutomationProperties.Name="Search" />
+      <TextBlock Classes="faint" VerticalAlignment="Center" Text="{Binding Monsters.Count, StringFormat='{}{0} monsters'}" />
+    </StackPanel>
+    <ListBox ItemsSource="{Binding Monsters}" Background="Transparent">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="monsters:MonsterListItem">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Name}" FontSize="16" Foreground="{StaticResource AmberBrush}" />
+            <TextBlock Classes="faint" Text="{Binding Summary}" FontSize="12" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

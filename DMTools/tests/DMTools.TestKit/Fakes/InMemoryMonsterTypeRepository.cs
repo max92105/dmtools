@@ -1,9 +1,10 @@
 using DMTools.Core.Persistence;
 using DMTools.Domain;
 
-namespace DMTools.Core.Tests.Fakes;
+namespace DMTools.TestKit.Fakes;
 
-internal sealed class InMemoryMonsterTypeRepository : IMonsterTypeRepository
+/// <summary>Monster types and subtypes kept in memory.</summary>
+public sealed class InMemoryMonsterTypeRepository : IMonsterTypeRepository
 {
     public List<LookupEntry> Types { get; } = [];
 

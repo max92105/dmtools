@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The colours and font of DM Tools, those of the Windows app: amber on near-black, parchment text, Georgia's
+       measurements (Gelasio). -->
+  <Color x:Key="AmberColor">#E69A28</Color>
+  <Color x:Key="WindowColor">#100800</Color>
+  <Color x:Key="TextColor">#F0E6D3</Color>
+
+  <SolidColorBrush x:Key="AmberBrush" Color="#E69A28" />
+  <SolidColorBrush x:Key="AmberSoftBrush" Color="#99E69A28" />
+  <SolidColorBrush x:Key="AmberLineBrush" Color="#55E69A28" />
+  <SolidColorBrush x:Key="AmberFillBrush" Color="#66E69A28" />
+  <SolidColorBrush x:Key="AmberHoverBrush" Color="#33E69A28" />
+  <SolidColorBrush x:Key="WindowBrush" Color="#100800" />
+  <SolidColorBrush x:Key="PanelBrush" Color="#E6100800" />
+  <SolidColorBrush x:Key="TextBrush" Color="#F0E6D3" />
+  <SolidColorBrush x:Key="TextSoftBrush" Color="#CCE6D3B8" />
+  <SolidColorBrush x:Key="TextFaintBrush" Color="#99E6D3B8" />
+  <SolidColorBrush x:Key="InputBrush" Color="#22FFFFFF" />
+  <SolidColorBrush x:Key="DangerBrush" Color="#DD7766" />
+  <SolidColorBrush x:Key="DangerLineBrush" Color="#66CC4433" />
+
+  <FontFamily x:Key="BookFont">avares://DMTools.App/Assets/Fonts#Gelasio</FontFamily>
+</ResourceDictionary>

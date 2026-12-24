@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What the screens of the new app show and do, without any user interface toolkit: view models (CommunityToolkit.Mvvm)
+    and the interfaces of the services they need (navigation, dialogs, file picker, notices), implemented by DMTools.App.
+    No Avalonia reference, so the compiler keeps view models free of UI types and they are tested like any class.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Core\DMTools.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.Presentation.Tests" />
+  </ItemGroup>
+
+</Project>

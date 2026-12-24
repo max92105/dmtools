@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The new DM Tools app (Avalonia: Windows, macOS, Linux): the views, the theme, the Avalonia side of the services, and
+    the composition root (Hosting/AppHost). What the screens show and do is in DMTools.Presentation. Until it replaces
+    the Windows app (docs/cross-platform-plan.md, phase 7), it is a preview with its own data folder (PreviewFolders).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\DMTools.ico</ApplicationIcon>
+    <!-- Bindings are compiled against each view's x:DataType: a wrong binding is a build error, not a silent blank. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <!-- Gelasio, the font of the Windows app's Georgia text: the files built into DMTools.Core (SIL OFL). -->
+    <AvaloniaResource Include="..\DMTools.Core\Fonts\*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
+    <!-- The database installed with DM Tools: the first database of a new user (DatabaseInitializer). -->
+    <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Controls.WebView" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Presentation\DMTools.Presentation.csproj" />
+    <ProjectReference Include="..\DMTools.Persistence\DMTools.Persistence.csproj" />
+    <ProjectReference Include="..\DMTools.Migrations\DMTools.Migrations.csproj" />
+    <ProjectReference Include="..\DMTools.Infrastructure\DMTools.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.App.Tests" />
+  </ItemGroup>
+
+</Project>

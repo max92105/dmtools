@@ -1,6 +1,6 @@
-using System.Globalization;
 using DMTools.Core.StatBlocks;
 using DMTools.Domain.Monsters;
+using DMTools.TestKit;
 
 namespace DMTools.Core.Tests.StatBlocks;
 
@@ -26,16 +26,23 @@ public class StatBlockRendererTests
     [Fact]
     public void A_challenge_rating_reads_the_same_in_every_language()
     {
-        CultureInfo previous = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
-        try
-        {
-            Assert.Contains("<p>0.25 (proficiency +2)</p>", Render(new MonsterStatBlock(Goblin)), StringComparison.Ordinal);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = previous;
-        }
+        using var french = CultureScope.French();
+
+        Assert.Contains("<p>0.25 (proficiency +2)</p>", Render(new MonsterStatBlock(Goblin)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void By_default_the_page_uses_the_computers_Georgia() =>
+        Assert.DoesNotContain("@font-face", Render(new MonsterStatBlock(Goblin)), StringComparison.Ordinal);
+
+    [Fact]
+    public void With_embedded_fonts_the_page_gives_Gelasio_as_Georgia_in_its_four_faces()
+    {
+        string html = StatBlockRenderer.Render(new MonsterStatBlock(Goblin), StatBlockFonts.Embedded);
+
+        string head = html[..html.IndexOf("</head>", StringComparison.Ordinal)];
+        Assert.Equal(4, head.Split("@font-face{font-family:'Georgia'").Length - 1);
+        Assert.Contains("font-weight:700;font-style:italic;src:url('data:font/ttf;base64,", head, StringComparison.Ordinal);
     }
 
     [Fact]

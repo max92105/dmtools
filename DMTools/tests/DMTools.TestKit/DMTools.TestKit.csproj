@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Helpers shared by the test projects: approved files, temporary files, the shipped database, database snapshots. -->
+  <!--
+    Helpers shared by the test projects: approved files, temporary files, the shipped database, database snapshots,
+    and fakes of the repositories (Fakes/).
+  -->
 
   <ItemGroup>
     <!-- Every test project that references the kit gets a copy of the shipped database in its output folder. -->
@@ -9,6 +12,10 @@
 
   <ItemGroup>
     <PackageReference Include="LiteDB" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.Core\DMTools.Core.csproj" />
   </ItemGroup>
 
 </Project>

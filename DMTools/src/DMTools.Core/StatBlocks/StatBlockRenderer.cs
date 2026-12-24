@@ -11,12 +11,20 @@ public static class StatBlockRenderer
 {
     private const int UsualLegendaryActions = 3;
 
+    private const string HeadEnd = "</head>";
+
     private static readonly Lazy<string> Template = new(() => EmbeddedFiles.ReadText("StatBlocks/StatBlockTemplate.html"));
 
-    public static string Render(MonsterStatBlock statBlock)
+    // The template asks for Georgia: Gelasio is given under that name.
+    private static readonly Lazy<string> TemplateWithEmbeddedFonts = new(() => Template.Value.Replace(
+        HeadEnd, "<style>" + EmbeddedFonts.GelasioFontFaces("Georgia") + "</style>" + HeadEnd, StringComparison.Ordinal));
+
+    /// <param name="statBlock">The monster to show.</param>
+    /// <param name="fonts">The computer's Georgia, or Gelasio built into the page (the same on every system).</param>
+    public static string Render(MonsterStatBlock statBlock, StatBlockFonts fonts = StatBlockFonts.System)
     {
         var context = new StatBlockContext(statBlock);
-        var html = new StringBuilder(Template.Value);
+        var html = new StringBuilder(fonts == StatBlockFonts.Embedded ? TemplateWithEmbeddedFonts.Value : Template.Value);
         html.Append("<div class=\"stat-block\"><div class=\"bar\"></div><div class=\"content-wrap\">");
         AppendHeading(html, statBlock.Monster);
         AppendTopStats(html, context);

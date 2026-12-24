@@ -9,6 +9,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Books\Template\**\*" Exclude="Books\Template\**\*.txt" />
     <EmbeddedResource Include="StatBlocks\StatBlockTemplate.html" />
+    <!-- Gelasio (SIL OFL, Fonts/Gelasio-OFL.txt): also the Avalonia app's text font, which links these files. -->
+    <EmbeddedResource Include="Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>

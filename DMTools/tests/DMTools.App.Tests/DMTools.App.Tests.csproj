@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of the Avalonia app's windows and views, on Avalonia's headless platform (no screen; runs on the three systems).
+    Avalonia.Headless is used directly (HeadlessSession): Avalonia.Headless.XUnit requires an older xUnit than the
+    other test projects use.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.App\DMTools.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

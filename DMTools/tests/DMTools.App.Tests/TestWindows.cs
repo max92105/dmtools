@@ -1,0 +1,44 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DMTools.App.Hosting;
+using DMTools.App.Views;
+using DMTools.Core.Persistence;
+using DMTools.Presentation;
+using DMTools.TestKit.Fakes;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DMTools.App.Tests;
+
+/// <summary>The app's main window on in-memory data, and helpers to find and press its controls.</summary>
+internal static class TestWindows
+{
+    public static ServiceProvider Services(InMemoryMonsterRepository? monsters = null) => new ServiceCollection()
+        .AddSingleton<IMonsterRepository>(monsters ?? new InMemoryMonsterRepository())
+        .AddSingleton<IMonsterTypeRepository>(new InMemoryMonsterTypeRepository())
+        .AddPresentation()
+        .AddAppServices()
+        .BuildServiceProvider();
+
+    public static MainWindow OpenMainWindow(IServiceProvider services)
+    {
+        MainWindow window = MainWindow.Create(services);
+        window.Show();
+        Settle();
+        return window;
+    }
+
+    /// <summary>Lets bindings, layout and posted work run.</summary>
+    public static void Settle()
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static IEnumerable<Button> Buttons(this Control root) => root.GetVisualDescendants().OfType<Button>();
+
+    public static Button Button(this Control root, string text) =>
+        root.Buttons().Single(button => Equals(button.Content, text));
+}

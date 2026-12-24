@@ -1,7 +1,7 @@
 using DMTools.Core.Monsters;
-using DMTools.Core.Tests.Fakes;
 using DMTools.Domain;
 using DMTools.Domain.Monsters;
+using DMTools.TestKit.Fakes;
 
 namespace DMTools.Core.Tests.Monsters;
 

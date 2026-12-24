@@ -4,3 +4,5 @@ DMTools/DMTools/libcef.dll filter=lfs diff=lfs merge=lfs -text
 DMTools/database/*.db filter=lfs diff=lfs merge=lfs -text
 DMTools/tests/**/Approved/* text eol=lf
 DMTools/tests/**/*.dmtm binary
+*.ttf binary
+*.woff2 binary

@@ -1,0 +1,32 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using DMTools.App.Views;
+using DMTools.App.Views.Monsters;
+using DMTools.Presentation.MainMenu;
+using DMTools.Presentation.Monsters;
+using DMTools.Presentation.Navigation;
+
+namespace DMTools.App;
+
+/// <summary>
+/// Finds the view of a page's view model (navigation is view model first). Every page is listed here, so a missing view
+/// is found by a test, not by a user.
+/// </summary>
+public sealed class ViewLocator : IDataTemplate
+{
+    private static readonly Dictionary<Type, Func<Control>> Views = new()
+    {
+        [typeof(MainMenuViewModel)] = () => new MainMenuView(),
+        [typeof(MonsterListViewModel)] = () => new MonsterListView(),
+    };
+
+    /// <summary>The view models that have a view.</summary>
+    public static IReadOnlyCollection<Type> ViewModelTypes => Views.Keys;
+
+    public Control Build(object? param) =>
+        param is not null && Views.TryGetValue(param.GetType(), out Func<Control>? create)
+            ? create()
+            : new TextBlock { Text = "No view for " + param?.GetType().Name };
+
+    public bool Match(object? data) => data is PageViewModel;
+}
