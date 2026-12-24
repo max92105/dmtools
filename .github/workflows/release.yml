@@ -45,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = $env:TAG.TrimStart('v')
-          $files = @(Get-ChildItem artifacts/installer -File).FullName + @('build/INSTALL-Windows.md', 'build/INSTALL-Windows.fr.md')
+          $files = @((Get-ChildItem artifacts/installer -File).FullName) + @('build/INSTALL-Windows.md', 'build/INSTALL-Windows.fr.md')
           $prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
           gh release create $env:TAG --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @files
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }

@@ -2,7 +2,9 @@ using System.Reflection;
 
 namespace DMTools.Core;
 
-/// <summary>The version of DM Tools as it is released ("1.2.0", "1.2.0-beta.1"), written in the log.</summary>
+/// <summary>
+/// The version of DM Tools as it is released ("1.2.0", "1.2.0-beta.1"), written in the log and shown on the main menu.
+/// </summary>
 public static class AppVersion
 {
     /// <summary>

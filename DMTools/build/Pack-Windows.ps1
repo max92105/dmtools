@@ -41,9 +41,19 @@ function Invoke-Tool {
     if ($LASTEXITCODE -ne 0) { throw "'$Command $($Arguments -join ' ')' failed (exit code $LASTEXITCODE)." }
 }
 
+# The value of one MSBuild element or attribute of a file of the solution, or a clear error when it is missing.
+function Get-MSBuildValue {
+    param([string] $FileName, [string] $XPath)
+    [xml] $document = Get-Content (Join-Path $SolutionFolder $FileName)
+    $node = $document.SelectSingleNode($XPath)
+    if (-not $node) { throw "$FileName has no $XPath." }
+    # An attribute's text is its Value (its InnerText reads empty in Windows PowerShell 5.1).
+    if ($node -is [System.Xml.XmlAttribute]) { return $node.Value }
+    return $node.InnerText
+}
+
 function Get-VersionPrefix {
-    [xml] $buildProperties = Get-Content (Join-Path $SolutionFolder 'Directory.Build.props')
-    return @($buildProperties.Project.PropertyGroup | Where-Object { $_['VersionPrefix'] })[0].VersionPrefix
+    return Get-MSBuildValue 'Directory.Build.props' '/Project/PropertyGroup/VersionPrefix'
 }
 
 function Resolve-ReleaseVersion {
@@ -60,17 +70,22 @@ function Resolve-ReleaseVersion {
 }
 
 function Assert-VpkMatchesVelopack {
-    [xml] $packages = Get-Content (Join-Path $SolutionFolder 'Directory.Packages.props')
-    $library = ($packages.Project.ItemGroup.PackageVersion | Where-Object Include -eq 'Velopack').Version
+    $library = Get-MSBuildValue 'Directory.Packages.props' "/Project/ItemGroup/PackageVersion[@Include='Velopack']/@Version"
     $tool = (Get-Content (Join-Path $SolutionFolder 'dotnet-tools.json') -Raw | ConvertFrom-Json).tools.vpk.version
     if ($library -ne $tool) {
         throw "vpk $tool (dotnet-tools.json) differs from the Velopack package $library (Directory.Packages.props)."
     }
 }
 
+# A folder that could not be emptied (a file still open) stops the script: old files would be packed with the new ones.
+function Clear-Folder {
+    param([string] $Folder)
+    if (Test-Path $Folder) { Remove-Item $Folder -Recurse -Force }
+}
+
 function Publish-Application {
     param([string] $ReleaseVersion)
-    Remove-Item $PublishFolder -Recurse -Force -ErrorAction SilentlyContinue
+    Clear-Folder $PublishFolder
     Invoke-Tool dotnet @('publish', $Project, '-c', 'Release', '-r', $Runtime, '--self-contained', 'true',
         "-p:Version=$ReleaseVersion", '-o', $PublishFolder)
 }
@@ -87,7 +102,7 @@ function Assert-PublishedDatabase {
 function New-Installer {
     param([string] $ReleaseVersion)
     # Emptied first: vpk refuses a version that is not newer than a release already in its output folder.
-    Remove-Item $InstallerFolder -Recurse -Force -ErrorAction SilentlyContinue
+    Clear-Folder $InstallerFolder
     Invoke-Tool dotnet @('tool', 'restore')
     Invoke-Tool dotnet @('vpk', 'pack', '--skip-updates',
         '--packId', $PackId, '--packVersion', $ReleaseVersion, '--packDir', $PublishFolder, '--runtime', $Runtime,

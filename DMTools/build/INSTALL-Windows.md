@@ -2,14 +2,16 @@
 
 DM Tools runs on Windows 10 and 11 (64-bit). Everything it needs is included; nothing else to install by hand.
 
-*Version française : [INSTALL-Windows.fr.md](INSTALL-Windows.fr.md).*
+*Version française : le fichier INSTALL-Windows.fr.md.*
 
 ## Install
 
-1. Download `DMToolsApp-win-Setup.exe` from the link you were sent.
+1. Download `DMToolsApp-win-Setup.exe` from the link you were sent. Your browser may warn that the file **"isn't
+   commonly downloaded"**: it is new, not dangerous. In Edge, click **…** next to it, then **Keep**, **Show more** and
+   **Keep anyway**; in Chrome, **Download anyway** (or **Keep**).
 2. Run it. Windows may show **"Windows protected your PC"**: the installer is not signed by a company, so Windows does
    not know it yet. Click **More info**, then **Run anyway**.
-3. If Windows asks to install **"Additional Components Required"** (the WebView2 runtime, which shows the previews),
+3. If the installer asks to install **"Additional Components Required"** (the WebView2 runtime, which shows the previews),
    click **Install**. This needs an internet connection. Windows 11 usually has it already.
 4. DM Tools opens when the install is done. You find it on the desktop and in the Start menu as **DM Tools**.
 
@@ -33,7 +35,11 @@ The version you have is written at the bottom right of DM Tools' main menu.
 
 ## Uninstall
 
-**Settings → Apps → Installed apps → DM Tools → Uninstall**, then **OK** on "Uninstall Complete".
+- Windows 11: **Settings → Apps → Installed apps**, the **⋯** button next to **DM Tools**, **Uninstall**, and
+  **Uninstall** again to confirm.
+- Windows 10: **Settings → Apps → Apps & features → DM Tools → Uninstall**, and **Uninstall** again to confirm.
+
+Then **OK** on "Uninstall Complete".
 
 Your data is **kept** (in case you reinstall). To remove it too, or to back it up, open the File Explorer, type
 `%LocalAppData%\DMTools` in the address bar and press Enter: `DmToolDatabase.db` is your data. To start over from

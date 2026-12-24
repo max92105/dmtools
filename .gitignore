@@ -46,3 +46,5 @@ DMTools/Reference/
 
 # Installers and published apps built by DMTools/build/Pack-Windows.ps1
 DMTools/artifacts/
+# The list of Git LFS files that CI writes to key its cache (.github/actions/pull-lfs-files)
+.lfs-assets-id

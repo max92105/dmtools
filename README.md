@@ -37,14 +37,18 @@ installed copy; the user's data (`%LocalAppData%\DMTools`) is outside the instal
 
 ```powershell
 cd DMTools
-./build/Pack-Windows.ps1                     # an installer for testing (version VersionPrefix-dev)
-./build/Pack-Windows.ps1 -Version 1.2.0      # a release; the numbers must be VersionPrefix in Directory.Build.props
+# An installer for testing (version VersionPrefix-dev):
+powershell -ExecutionPolicy Bypass -File build\Pack-Windows.ps1
+# A release; the numbers must be VersionPrefix in Directory.Build.props:
+powershell -ExecutionPolicy Bypass -File build\Pack-Windows.ps1 -Version 1.2.0
+# With PowerShell 7: pwsh ./build/Pack-Windows.ps1 [-Version 1.2.0]
 ```
 
 The installer lands in `DMTools/artifacts/installer`. To release: set `VersionPrefix`, commit, then push a tag
 (`git tag v1.2.0`, `git push origin v1.2.0`): the Release workflow tests, builds the installer and creates a draft
 GitHub release with it and the install guides (`DMTools/build/INSTALL-Windows*.md`). Check the draft, publish it, and
-share the `Setup.exe` by a link (it is about 90 MB). The app does not look for updates yet
+share the `Setup.exe` by a link (it is about 90 MB, above Discord's upload limit) with the guide in the friend's
+language beside it (or its text pasted in the message): the guides read as plain text too. The app does not look for updates yet
 ([plan](DMTools/docs/cross-platform-plan.md), D11).
 
 ## The database

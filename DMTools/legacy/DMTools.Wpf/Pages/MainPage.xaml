@@ -71,7 +71,7 @@
 
                 <!-- Footer: the version, which a friend gives when something fails -->
                 <TextBlock x:Name="tbVersion" FontFamily="Georgia" FontSize="11"
-                           Foreground="#55E69A28" HorizontalAlignment="Right" Margin="0,22,18,16"/>
+                           Foreground="#99E69A28" HorizontalAlignment="Right" Margin="0,22,18,16"/>
             </StackPanel>
         </Border>
         </ScrollViewer>

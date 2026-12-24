@@ -562,7 +562,8 @@ installer (internet needed; cancelling it cancels the install).
 - `build.yml`, Windows job: packs an installer on `main` and on pull requests (not on every branch push), so a broken
   packaging is seen early; not uploaded.
 - `release.yml`: on a `v*` tag, on Windows (`contents: write`): build and test, pack with the tag's version (without
-  the `v`), `gh release create --draft` with the `Setup.exe`, the full package, `releases.win.json` and both guides.
+  the `v`), `gh release create --draft` with every file `vpk` made (the `Setup.exe`, the full package,
+  `releases.win.json`, `assets.win.json`, `RELEASES`) and both guides.
 
 **Install guides** (`build/INSTALL-Windows.md`, `build/INSTALL-Windows.fr.md`, the French one quoting Velopack's French
 dialog texts), short, for friends, no screenshots (the dialog texts are quoted instead): install (the installer is not
@@ -582,6 +583,24 @@ renaming back after; two test versions built by the script (`1.2.0-test.1`, `1.2
   WebView2);
 - uninstall: install folder, shortcuts and Apps entry gone, `%LocalAppData%\DMTools` kept; reinstall: marker kept.
 Not verifiable here: a machine without WebView2, Smart App Control on (the owner's clean-machine check).
+
+**Delivered (2026-12-24)**, with these choices made on the way:
+- Velopack 1.2.161 in the WPF app (`Program.Main`, `App.xaml` as a page); `vpk` pinned in `dotnet-tools.json` (the .NET 10
+  SDK puts the manifest there, not in `.config`); `build/Pack-Windows.ps1`; `release.yml`; the shared LFS action;
+  guides in English and French. The installer is about 88 MB.
+- The main menu shows the real version (it said "v1.0"); `AppVersion` in Core gives it with its label.
+- Checked on this PC with two test versions, as planned: first launch from the 1.1 database and from the shipped one
+  (log lines), update over a running copy (stopped by the installer; marker kept), Repair and Downgrade dialogs read and
+  cancelled (cancelling changes nothing), uninstall (install folder, shortcuts, Apps entry gone; data kept), reinstall
+  (data kept), and in the installed app the ten screens, a stat block and the WebView2 book preview. The update was run
+  with `--silent` (Velopack's buttons cannot be pressed by UI automation); without it, the dialog offers "Update". The
+  user's folder and the 1.1 database were restored afterwards. Not run here: a PDF export from the installed app (it
+  opens the default PDF viewer; the same code prints in the tests), the CI workflows (they run on the owner's push).
+- Independent review: no critical issue. Fixed: the browser's download warning and the uninstall steps of Windows 10
+  and 11 in the guides; the guides read as plain text and are shared beside the `Setup.exe` (a private repository's
+  release is not visible to friends); a readable version on the main menu; the pack script's XML reads and folder
+  cleanup fail with a clear message; the file list of the release; tag pushes no longer run the build workflow twice;
+  the LFS list file ignored; the README runs the script under Windows PowerShell's default policy.
 
 ### Phase 4: Avalonia foundations and go / no-go spike
 
@@ -722,3 +741,4 @@ None at the moment. Answered on 2026-12-23:
   English and French, 1.1 never distributed), revised after a devil's-advocate review: a newer `Setup.exe` reinstalls
   and stops a running DM Tools, `--mainExe`, the installer's size, Smart App Control, the frozen update identity, a
   safer test on this PC.
+- 2026-12-24: phase 3 delivered (see the "Delivered" notes under phase 3).

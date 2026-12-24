@@ -3,13 +3,16 @@
 DM Tools fonctionne sous Windows 10 et 11 (64 bits). Tout ce dont il a besoin est inclus ; rien d'autre à installer à
 la main.
 
-*English version: [INSTALL-Windows.md](INSTALL-Windows.md).*
+*English version: the file INSTALL-Windows.md.*
 
 DM Tools lui-même est en anglais ; l'installateur s'affiche dans la langue de Windows.
 
 ## Installer
 
-1. Téléchargez `DMToolsApp-win-Setup.exe` depuis le lien que vous avez reçu.
+1. Téléchargez `DMToolsApp-win-Setup.exe` depuis le lien que vous avez reçu. Votre navigateur peut prévenir que le
+   fichier **« n'est pas téléchargé couramment »** : il est nouveau, pas dangereux. Dans Edge, cliquez sur **…** à côté,
+   puis **Conserver**, **Afficher plus** et **Conserver quand même** ; dans Chrome, **Télécharger quand même** (ou
+   **Conserver**).
 2. Lancez-le. Windows peut afficher **« Windows a protégé votre ordinateur »** : l'installateur n'est pas signé par une
    entreprise, donc Windows ne le connaît pas encore. Cliquez sur **Informations complémentaires**, puis sur
    **Exécuter quand même**.
@@ -40,8 +43,12 @@ La version installée est écrite en bas à droite du menu principal de DM Tools
 
 ## Désinstaller
 
-**Paramètres → Applications → Applications installées → DM Tools → Désinstaller**, puis **OK** sur « Désinstallation
-terminée ».
+- Windows 11 : **Paramètres → Applications → Applications installées**, le bouton **⋯** à côté de **DM Tools**,
+  **Désinstaller**, puis **Désinstaller** de nouveau pour confirmer.
+- Windows 10 : **Paramètres → Applications → Applications et fonctionnalités → DM Tools → Désinstaller**, puis
+  **Désinstaller** de nouveau pour confirmer.
+
+Puis **OK** sur « Désinstallation terminée ».
 
 Vos données sont **conservées** (au cas où vous réinstalleriez). Pour les supprimer aussi, ou pour les sauvegarder,
 ouvrez l'Explorateur de fichiers, tapez `%LocalAppData%\DMTools` dans la barre d'adresse et appuyez sur Entrée :
