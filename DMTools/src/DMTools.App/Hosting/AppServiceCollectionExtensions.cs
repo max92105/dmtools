@@ -1,6 +1,7 @@
 using DMTools.App.Dialogs;
 using DMTools.App.Services;
 using DMTools.Presentation.Dialogs;
+using DMTools.Presentation.Files;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DMTools.App.Hosting;
@@ -12,6 +13,7 @@ internal static class AppServiceCollectionExtensions
     {
         services.AddSingleton<AppWindows>();
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<IFilePickerService, FilePickerService>();
         return services;
     }
 }

@@ -30,9 +30,10 @@ public sealed class MainMenuViewModelTests
         ServiceProvider services = new ServiceCollection()
             .AddSingleton<TimeProvider>(new FakeTimeProvider())
             .AddSingleton<DMTools.Core.Persistence.IMonsterRepository>(new InMemoryMonsterRepository())
+            .AddSingleton<INavigationService, NavigationService>()
             .AddTransient<MonsterListViewModel>()
             .BuildServiceProvider();
-        var navigation = new NavigationService(services);
+        INavigationService navigation = services.GetRequiredService<INavigationService>();
         var menu = new MainMenuViewModel(navigation);
 
         MainMenuEntry monsters = menu.Entries.Single(entry => entry.Title == "Monster Manager");

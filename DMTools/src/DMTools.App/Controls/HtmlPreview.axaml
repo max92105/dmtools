@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DMTools.App.Controls.HtmlPreview">
+  <!-- A native web view is drawn over everything in its area: nothing of the app may overlap this control. -->
+  <Panel x:Name="Host">
+    <TextBlock x:Name="UnavailableText" IsVisible="False" TextWrapping="Wrap" Margin="16"
+               Foreground="{StaticResource TextFaintBrush}" />
+  </Panel>
+</UserControl>

@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using DMTools.Core.Persistence;
+using DMTools.Presentation.Monsters.Editor;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Threading;
 
@@ -15,11 +17,13 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
     public static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
 
     private readonly IMonsterRepository _monsters;
+    private readonly INavigationService _navigation;
     private readonly DelayedAction _search;
 
-    public MonsterListViewModel(IMonsterRepository monsters, TimeProvider time)
+    public MonsterListViewModel(IMonsterRepository monsters, INavigationService navigation, TimeProvider time)
     {
         _monsters = monsters;
+        _navigation = navigation;
         _search = new DelayedAction(time, SearchPause, Search);
         SearchText = "";
         Monsters = [];
@@ -38,6 +42,13 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
     public override void OnShown() => Search();
 
     public void Dispose() => _search.Dispose();
+
+    [RelayCommand]
+    private async Task NewMonsterAsync() => await _navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.StartNew());
+
+    [RelayCommand]
+    private async Task OpenAsync(MonsterListItem monster) =>
+        await _navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.Open(monster.Id));
 
     partial void OnSearchTextChanged(string oldValue, string newValue)
     {

@@ -1,0 +1,96 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using DMTools.Domain.Monsters;
+
+namespace DMTools.Presentation.Monsters.Editor;
+
+/// <summary>
+/// An action, bonus action, reaction, legendary action or lair action. Its attack bonus comes from its ability and the
+/// monster's proficiency, unless it is typed in (<see cref="OverrideAttackBonus"/>).
+/// </summary>
+public sealed partial class ActionRow : PartRow<MonsterAction>
+{
+    private readonly Func<string, int?> _attackBonusFor;
+
+    /// <param name="loaded">The action loaded (or a new one).</param>
+    /// <param name="attackBonusFor">The attack bonus of an ability ("STR"), from the monster as edited; null for none.</param>
+    public ActionRow(MonsterAction loaded, Func<string, int?> attackBonusFor)
+        : base(loaded)
+    {
+        _attackBonusFor = attackBonusFor;
+        Name = loaded.Name;
+        Description = loaded.Description;
+        IsBonus = loaded.IsBonus;
+        IsReaction = loaded.IsReaction;
+        IsLegendary = loaded.IsLegendary;
+        IsLair = loaded.IsLair;
+        Range = loaded.Range;
+        AttackAbility = loaded.AttackAbility;
+        AttackBonus = loaded.AttackBonus;
+        OverrideAttackBonus = loaded.OverrideAttackBonus;
+        DamageDice = loaded.DamageDice;
+        DamageBonus = loaded.DamageBonus;
+        DamageType = loaded.DamageType;
+    }
+
+    [ObservableProperty]
+    public partial string Name { get; set; }
+
+    [ObservableProperty]
+    public partial string Description { get; set; }
+
+    // The four kinds are separate flags in the data (an action can have more than one): kept as they are.
+    [ObservableProperty]
+    public partial bool IsBonus { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsReaction { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLegendary { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLair { get; set; }
+
+    /// <summary>"Melee (5 ft.)"; empty for an action that is not an attack.</summary>
+    [ObservableProperty]
+    public partial string Range { get; set; }
+
+    /// <summary>"STR", "DEX"...; empty for none.</summary>
+    [ObservableProperty]
+    public partial string AttackAbility { get; set; }
+
+    [ObservableProperty]
+    public partial int AttackBonus { get; set; }
+
+    [ObservableProperty]
+    public partial bool OverrideAttackBonus { get; set; }
+
+    /// <summary>"2d6".</summary>
+    [ObservableProperty]
+    public partial string DamageDice { get; set; }
+
+    [ObservableProperty]
+    public partial int DamageBonus { get; set; }
+
+    [ObservableProperty]
+    public partial string DamageType { get; set; }
+
+    public static ActionRow New(Func<string, int?> attackBonusFor) => new(new MonsterAction(), attackBonusFor);
+
+    protected override void WriteTo(MonsterAction part)
+    {
+        part.Name = Name.Trim();
+        part.Description = Description.Trim();
+        part.IsBonus = IsBonus;
+        part.IsReaction = IsReaction;
+        part.IsLegendary = IsLegendary;
+        part.IsLair = IsLair;
+        part.Range = Range.Trim();
+        part.AttackAbility = AttackAbility;
+        part.OverrideAttackBonus = OverrideAttackBonus;
+        part.AttackBonus = OverrideAttackBonus ? AttackBonus : _attackBonusFor(AttackAbility) ?? AttackBonus;
+        part.DamageDice = DamageDice.Trim();
+        part.DamageBonus = DamageBonus;
+        part.DamageType = DamageType.Trim();
+    }
+}

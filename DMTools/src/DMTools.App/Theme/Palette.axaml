@@ -21,4 +21,6 @@
   <SolidColorBrush x:Key="DangerLineBrush" Color="#66CC4433" />
 
   <FontFamily x:Key="BookFont">avares://DMTools.App/Assets/Fonts#Gelasio</FontFamily>
+  <!-- Symbols (arrows, crosses) the book font does not draw, and the few texts that were Segoe UI. -->
+  <FontFamily x:Key="UiFont">fonts:Inter#Inter</FontFamily>
 </ResourceDictionary>

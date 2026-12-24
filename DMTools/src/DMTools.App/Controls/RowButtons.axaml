@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DMTools.App.Controls.RowButtons">
+  <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+    <Button Classes="icon" Content="↑" Click="MoveUp" ToolTip.Tip="Move up" AutomationProperties.Name="Move up" />
+    <Button Classes="icon" Content="↓" Click="MoveDown" ToolTip.Tip="Move down" AutomationProperties.Name="Move down" />
+    <Button Classes="icon danger" Content="✕" Click="Remove" ToolTip.Tip="Remove" AutomationProperties.Name="Remove" />
+  </StackPanel>
+</UserControl>

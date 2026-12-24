@@ -4,6 +4,7 @@ using DMTools.App.Views;
 using DMTools.App.Views.Monsters;
 using DMTools.Presentation.MainMenu;
 using DMTools.Presentation.Monsters;
+using DMTools.Presentation.Monsters.Editor;
 using DMTools.Presentation.Navigation;
 
 namespace DMTools.App;
@@ -18,6 +19,7 @@ public sealed class ViewLocator : IDataTemplate
     {
         [typeof(MainMenuViewModel)] = () => new MainMenuView(),
         [typeof(MonsterListViewModel)] = () => new MonsterListView(),
+        [typeof(MonsterEditorViewModel)] = () => new MonsterEditorView(),
     };
 
     /// <summary>The view models that have a view.</summary>

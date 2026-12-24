@@ -10,9 +10,7 @@ internal sealed class StatBlockContext
     {
         StatBlock = statBlock;
         Monster monster = statBlock.Monster;
-        ProficiencyBonus = monster.ProficiencyBonus > 0
-            ? monster.ProficiencyBonus
-            : Domain.Rules.ProficiencyBonus.ForChallengeRating(monster.ChallengeRating);
+        ProficiencyBonus = MonsterBonuses.ProficiencyBonusOf(monster);
         Modifiers = Abilities.All.ToDictionary(
             ability => ability.Abbreviation,
             ability => AbilityModifier.For(statBlock.AbilityScores.FirstOrDefault(score => score.AbilityId == ability.Id)?.Score ?? AbilityModifier.AverageScore));

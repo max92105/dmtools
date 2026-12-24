@@ -1,5 +1,7 @@
+using DMTools.Core.Monsters;
 using DMTools.Presentation.MainMenu;
 using DMTools.Presentation.Monsters;
+using DMTools.Presentation.Monsters.Editor;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Notices;
 using DMTools.Presentation.Shell;
@@ -20,8 +22,10 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<NoticeBoard>();
         services.AddSingleton<INoticeService>(provider => provider.GetRequiredService<NoticeBoard>());
         services.AddSingleton<ShellViewModel>();
+        services.AddTransient<MonsterArchive>();
         services.AddTransient<MainMenuViewModel>();
         services.AddTransient<MonsterListViewModel>();
+        services.AddTransient<MonsterEditorViewModel>();
         return services;
     }
 }
