@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The operating-system adapters: where browsers are looked for on each system, a PDF printed for each kind of book
+    (skipped where no Chromium browser is installed), and the log file.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.Infrastructure\DMTools.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+</Project>

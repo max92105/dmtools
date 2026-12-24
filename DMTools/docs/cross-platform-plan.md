@@ -477,6 +477,23 @@ systems: the book HTML stays identical; the stat block files change as listed ab
 **Order of work** (one commit each, green at every step): books → stat blocks → monster archive → loot
 (characterisation, then the move) → Infrastructure and the WPF PDF/log switch → phase review.
 
+**Delivered (2026-12-23)**, with these choices made on the way:
+- New projects `DMTools.Infrastructure`, `DMTools.Core.Tests`, `DMTools.Infrastructure.Tests`; `DMTools.Regression.Tests`
+  is `net10.0` and no longer references the WPF app, so the whole baseline runs on the three systems.
+- Books: the approved HTML is byte-identical through Core. The WPF exports print through `BookExporter` and
+  `ChromiumPdfRenderer` (Edge first on Windows, the same arguments as before).
+- Stat blocks: the approved files are compared one element per line (the reformatting alone was checked to change no
+  content); the intended changes listed in the design are the only differences.
+- Monster archive: 1.x stores skill names without spaces ("SleightOfHand", "AnimalHandling"), so the archive writes
+  them that way and reads either spelling (found by the test that runs 1.x's own import code on what DM Tools 2
+  writes). Newtonsoft.Json is used by Core for this format only.
+- Loot: the legacy and the Core code gave the same results and log for 40 seeds over every treasure table, loot
+  tables, spell scrolls, coins and picks, before the legacy code was deleted.
+- The WPF app writes its log to `Logs/` in the user's DM Tools folder (a start line with the version and the database,
+  then warnings and errors, including any error that reaches a screen).
+- Left for later: initiative and encounter logic with their screens (phase 5); the chrome-headless-shell downloader
+  and the system check (phase 4); an embedded stat block font (phase 5).
+
 ### Phase 3: Windows installer and updates
 
 1. Velopack packaging of the WPF app (self-contained .NET 10, no runtime to install), packId `DMToolsApp`, WebView2
@@ -497,6 +514,8 @@ systems: the book HTML stays identical; the stat block files change as listed ab
 1. `DMTools.App`: generic host + DI, logging, startup (database initializer before the main window), dark theme
    (palette, shared styles, embedded fonts: Gelasio for the UI text that used Georgia), shell window with navigation,
    services (dialogs, file pickers, launcher, notifications, web preview with fallback message).
+   From phase 2: the chrome-headless-shell downloader (consent, progress, cancellation; macOS and Linux without a
+   browser) and the system check (PDF engine; on Linux, the web view's library with the install command).
 2. **Spike: the hardest screen**, the Monster edition page with its editor windows (or the Initiative Manager).
 3. Run on Windows, Linux (WSL2 + WSLg on this PC) and macOS (CI headless tests; a first manual run by the macOS
    friend).
@@ -514,8 +533,10 @@ and committed):
    the deprecated DataGrid)
 3. Loot Generator
 4. Monster Manager + import/export; remaining monster editor windows
-5. PC Manager / PC edition; Encounter Builder; Load Encounter
-6. Initiative Manager (stat block preview, leave guard)
+5. PC Manager / PC edition; Encounter Builder; Load Encounter (from phase 2: `MonsterFilter` and `EncounterDraft` in
+   Core, tested from today's rules)
+6. Initiative Manager (stat block preview, leave guard; from phase 2: `InitiativeTracker` in Core, tested from today's
+   rules, with the Dexterity modifier rounded down)
 
 ### Phase 6: macOS and Linux packages
 
@@ -618,3 +639,8 @@ None at the moment. Answered on 2026-12-23:
   `Migrations → Persistence`, build-only importers in their own project, synchronous repositories, `_type` in user
   databases (D9 corrected), round-trip and user-database tests.
 - 2026-12-23: phase 1 delivered (see the "Delivered" notes under phase 1).
+- 2026-12-23: phase 2 detailed design, revised after a devil's-advocate review: WPF keeps its legacy reads (one-way
+  copies for the services), initiative and encounter logic move with their screens in phase 5, the downloader and the
+  system check move to phase 4, the 1.x archive format reproduced exactly, the 16-bit guard in the repository, real
+  characterisation of the loot rolls.
+- 2026-12-23: phase 2 delivered (see the "Delivered" notes under phase 2).

@@ -14,6 +14,7 @@
     <Project Path="src/DMTools.Core/DMTools.Core.csproj" />
     <Project Path="src/DMTools.DatabaseBuilder/DMTools.DatabaseBuilder.csproj" />
     <Project Path="src/DMTools.Domain/DMTools.Domain.csproj" />
+    <Project Path="src/DMTools.Infrastructure/DMTools.Infrastructure.csproj" />
     <Project Path="src/DMTools.Migrations.FiveETools/DMTools.Migrations.FiveETools.csproj" />
     <Project Path="src/DMTools.Migrations/DMTools.Migrations.csproj" />
     <Project Path="src/DMTools.Persistence/DMTools.Persistence.csproj" />
@@ -27,6 +28,7 @@
     <Project Path="tests/DMTools.Core.Tests/DMTools.Core.Tests.csproj" />
     <Project Path="tests/DMTools.DatabaseBuilder.Tests/DMTools.DatabaseBuilder.Tests.csproj" />
     <Project Path="tests/DMTools.Domain.Tests/DMTools.Domain.Tests.csproj" />
+    <Project Path="tests/DMTools.Infrastructure.Tests/DMTools.Infrastructure.Tests.csproj" />
     <Project Path="tests/DMTools.Migrations.Tests/DMTools.Migrations.Tests.csproj" />
     <Project Path="tests/DMTools.Persistence.Tests/DMTools.Persistence.Tests.csproj" />
     <Project Path="tests/DMTools.Regression.Tests/DMTools.Regression.Tests.csproj" />

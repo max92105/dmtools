@@ -262,7 +262,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName;
-                await Task.Run(() => EdgePdfPrinter.Print(RaceBook.Build(sections, new BookOptions(title, options.Footer, options.Intro)).ToHtml(), path));
+                await BookPdf.ExportAsync(exporter => exporter.ExportRacesAsync(sections, new BookOptions(title, options.Footer, options.Intro), path));
                 int count = sections.Sum(s => s.Traits.Count);
                 NotificationHelper.NewNotification("Export to PDF", $"{count} traits exported", Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);

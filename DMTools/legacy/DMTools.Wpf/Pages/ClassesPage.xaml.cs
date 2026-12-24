@@ -484,7 +484,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
-                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.EdgePdfPrinter.Print(DMTools.Core.Books.ClassBook.Build(new DMTools.Core.Books.ClassChapter(LegacyCopies.Of(cls), LegacyCopies.Of(subclasses)), new DMTools.Core.Books.BookOptions(title, footer, intro)).ToHtml(), path));
+                await DMTools.Helpers.Book.BookPdf.ExportAsync(exporter => exporter.ExportClassAsync(new DMTools.Core.Books.ClassChapter(LegacyCopies.Of(cls), LegacyCopies.Of(subclasses)), new DMTools.Core.Books.BookOptions(title, footer, intro), path));
                 NotificationHelper.NewNotification("Export to PDF", $"{cls.Name} and {subclasses.Count} {subTitle}{(subclasses.Count == 1 ? "" : "s")} exported",
                     Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);
@@ -538,7 +538,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
-                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.EdgePdfPrinter.Print(DMTools.Core.Books.ClassBook.BuildAll(chapters, new DMTools.Core.Books.BookOptions(title, footer, intro)).ToHtml(), path, timeoutMs: 15 * 60 * 1000));
+                await DMTools.Helpers.Book.BookPdf.ExportAsync(exporter => exporter.ExportAllClassesAsync(chapters, new DMTools.Core.Books.BookOptions(title, footer, intro), path));
                 NotificationHelper.NewNotification("Export to PDF", $"{chapters.Count} classes and {chapters.Sum(c => c.Subclasses.Count)} subclasses exported",
                     Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);

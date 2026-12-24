@@ -22,7 +22,7 @@ dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everythi
 
 | Folder | Content |
 |---|---|
-| `DMTools/src` | The rewritten code: `DMTools.Domain` (the D&D model and rules), `DMTools.Core` (use cases and the interfaces they need), `DMTools.Persistence` (the LiteDB database), `DMTools.Migrations` (every change of the data), `DMTools.Migrations.FiveETools` (build-only imports of the books), `DMTools.DatabaseBuilder` (the database tool) |
+| `DMTools/src` | The rewritten code: `DMTools.Domain` (the D&D model and rules), `DMTools.Core` (use cases and the interfaces they need), `DMTools.Persistence` (the LiteDB database), `DMTools.Infrastructure` (PDF printing with a Chromium browser, the log file), `DMTools.Migrations` (every change of the data), `DMTools.Migrations.FiveETools` (build-only imports of the books), `DMTools.DatabaseBuilder` (the database tool) |
 | `DMTools/legacy` | The WPF application and its own data code, kept until the new application replaces them |
 | `DMTools/tests` | Test projects; `DMTools.Regression.Tests/Approved` holds the regression baseline |
 | `DMTools/database` | The database shipped with the application (Git LFS) |

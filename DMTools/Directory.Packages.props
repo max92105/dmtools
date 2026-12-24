@@ -15,6 +15,10 @@
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageVersion Include="System.CommandLine" Version="2.0.16" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <!-- 10.x goes with the .NET 10 Microsoft.Extensions packages (11.x needs .NET 11's). -->
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="Legacy WPF application">

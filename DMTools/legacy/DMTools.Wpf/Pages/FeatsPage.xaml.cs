@@ -244,7 +244,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName;
-                await Task.Run(() => EdgePdfPrinter.Print(FeatBook.Build(LegacyCopies.Of(feats), new BookOptions(options.BookTitle, options.Footer, options.Intro)).ToHtml(), path));
+                await BookPdf.ExportAsync(exporter => exporter.ExportFeatsAsync(LegacyCopies.Of(feats), new BookOptions(options.BookTitle, options.Footer, options.Intro), path));
                 NotificationHelper.NewNotification("Export to PDF", $"{feats.Count} feats exported", Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);
             }

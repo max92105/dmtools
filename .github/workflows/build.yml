@@ -38,7 +38,7 @@ jobs:
         with:
           global-json-file: DMTools/global.json
 
-      # Windows: the whole solution, including the WPF application and the tests that still use its code.
+      # Windows: the whole solution, including the WPF application.
       - name: Build and test (Windows, whole solution)
         if: runner.os == 'Windows'
         run: dotnet test --solution DMTools.slnx -c Release --coverage --coverage-output-format cobertura
@@ -48,8 +48,8 @@ jobs:
         if: runner.os == 'Windows' && !cancelled()
         run: dotnet format DMTools.slnx --verify-no-changes --exclude src/DMTools.Migrations.FiveETools legacy
 
-      # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf); the regression tests that
-      # use its code (Legacy/) are left out there.
+      # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf). The PDF tests print with the
+      # Chrome of the runner images.
       - name: Build and test (cross-platform projects)
         if: runner.os != 'Windows'
         run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release --coverage --coverage-output-format cobertura

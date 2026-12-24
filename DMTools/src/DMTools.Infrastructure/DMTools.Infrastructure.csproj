@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What DM Tools needs from the operating system, behind the interfaces of DMTools.Core: a Chromium browser that prints
+    PDF documents (Pdf/), and the log file (Logging/).
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\DMTools.Core\DMTools.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.Infrastructure.Tests" />
+  </ItemGroup>
+
+</Project>

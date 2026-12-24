@@ -43,6 +43,7 @@
     <ProjectReference Include="..\Controllers\Controllers.csproj" />
     <ProjectReference Include="..\Data\Data.csproj" />
     <ProjectReference Include="..\..\src\DMTools.Migrations\DMTools.Migrations.csproj" />
+    <ProjectReference Include="..\..\src\DMTools.Infrastructure\DMTools.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

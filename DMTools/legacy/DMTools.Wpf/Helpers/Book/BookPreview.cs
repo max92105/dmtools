@@ -54,7 +54,7 @@ namespace DMTools.Helpers.Book
         [MethodImpl(MethodImplOptions.NoInlining)]
         private async Task StartAsync()
         {
-            string dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DMTools", "WebView2");
+            string dataFolder = DMTools.Core.UserFolders.ForCurrentUser().WebView;
             var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
 
             _view = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x1B, 0x13, 0x0E) };

@@ -1,3 +1,5 @@
+using DMTools.Core;
+
 namespace DMTools.Persistence;
 
 /// <summary>Where the databases are.</summary>
@@ -8,7 +10,6 @@ public sealed record DatabaseLocation(string DatabasePath, string ShippedDatabas
 {
     public const string FileName = "DmToolDatabase.db";
 
-    private const string UserFolderName = "DMTools";
     private const string ShippedFolderName = "Database";
 
     /// <summary>
@@ -19,20 +20,12 @@ public sealed record DatabaseLocation(string DatabasePath, string ShippedDatabas
     /// <param name="programFolder">The folder DM Tools runs from (<see cref="AppContext.BaseDirectory"/>).</param>
     /// <exception cref="InvalidOperationException">The system gives no application data folder (no home folder).</exception>
     public static DatabaseLocation ForCurrentUser(string programFolder) => new(
-        Path.Combine(UserApplicationDataFolder(), UserFolderName, FileName),
+        Path.Combine(UserFolders.ForCurrentUser().Root, FileName),
         Path.Combine(programFolder, ShippedFolderName, FileName),
         LegacyDatabaseOfDmTools11());
 
-    private static string UserApplicationDataFolder()
-    {
-        string folder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.IsPathRooted(folder)
-            ? folder
-            : throw new InvalidOperationException("The system gives no folder for application data: DM Tools cannot keep its database.");
-    }
-
     private static string? LegacyDatabaseOfDmTools11() =>
         OperatingSystem.IsWindows()
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), UserFolderName, FileName)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), UserFolders.FolderName, FileName)
             : null;
 }
