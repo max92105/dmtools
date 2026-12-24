@@ -3,8 +3,8 @@
   <!--
     The regression baseline (docs/cross-platform-plan.md, section 5.2): outputs recorded from DM Tools before the rewrite,
     in Approved/, that every later version must still produce.
-    The stat blocks and the PDF printing still live in the WPF application until later in phase 2: their tests (Legacy/)
-    are built and run on Windows only. The book and database tests run everywhere.
+    The PDF printing still lives in the WPF application until later in phase 2: its smoke tests (Legacy/) are built and
+    run on Windows only. The book, stat block and database tests run everywhere.
   -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <TargetFramework>net10.0-windows</TargetFramework>

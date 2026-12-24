@@ -18,7 +18,6 @@
   <ItemGroup>
     <Resource Include="Ressource\*.png" />
     <Content Include="Ressource\DNDIcon.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Html\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- The database installed with DM Tools: copied to each user's folder on first launch (Helpers\DatabaseSetup.cs). -->
     <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

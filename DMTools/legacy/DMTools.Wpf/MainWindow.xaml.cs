@@ -11,7 +11,6 @@ namespace DMTools
         public MainWindow()
         {
             InitializeComponent();
-            StatBlockHelper.Initialize();
         }
 
         protected override void OnSourceInitialized(EventArgs e)

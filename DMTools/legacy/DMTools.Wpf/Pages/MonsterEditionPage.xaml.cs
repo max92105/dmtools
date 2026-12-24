@@ -641,7 +641,7 @@ namespace DMTools.Pages
             try
             {
                 if (Save())
-                    StatBlockHelper.ShowStatBlock(_MonsterEditionPageDataModel.Monster);
+                    StatBlockHelper.ShowStatBlockWithMonsterId(_MonsterEditionPageDataModel.Monster.Id);
             }
             catch (Exception ex)
             {

@@ -1,10 +1,11 @@
-using DMTools.Helpers;
+using DMTools.Core.StatBlocks;
+using DMTools.Domain.Monsters;
 using DMTools.TestKit;
 
-namespace DMTools.Regression.Tests.Legacy;
+namespace DMTools.Regression.Tests.StatBlocks;
 
-[Collection(SharedLegacyDatabase.Name)]
-public class StatBlockRegressionTests(LegacyDatabaseFixture database)
+/// <summary>The stat blocks still produce the HTML recorded from DM Tools 1.x (Approved/statblock-*.approved.html).</summary>
+public class StatBlockRegressionTests(ShippedDatabaseContent database) : IClassFixture<ShippedDatabaseContent>
 {
     /// <summary>A simple creature, a spellcaster, a legendary one with lair actions, a dragon, an aberration.</summary>
     [Theory]
@@ -16,8 +17,9 @@ public class StatBlockRegressionTests(LegacyDatabaseFixture database)
     public void Stat_block_is_unchanged(string monsterName)
     {
         using var culture = CultureScope.English();
+        MonsterStatBlock statBlock = database.Monsters.FindStatBlock(database.FirstMonsterNamed(monsterName))!;
 
-        string html = StatBlockHelper.GenerateMonsterWithId(database.MonsterId(monsterName));
+        string html = StatBlockLines.Of(StatBlockRenderer.Render(statBlock));
 
         ApprovedFile.Verify(html, $"statblock-{monsterName.ToLowerInvariant().Replace(' ', '-')}", "html");
     }

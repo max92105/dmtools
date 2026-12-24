@@ -4,6 +4,7 @@ using DMTools.Domain.Feats;
 using DMTools.Domain.Races;
 using DMTools.Persistence;
 using DMTools.TestKit;
+using LiteDB;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DMTools.Regression.Tests;
@@ -41,6 +42,13 @@ public sealed class ShippedDatabaseContent : IDisposable
     public IReadOnlyList<Subclass> Subclasses { get; }
 
     public IMonsterRepository Monsters => Repository<IMonsterRepository>();
+
+    /// <summary>The id of the first monster with this name in the database (several books may share a name).</summary>
+    public Guid FirstMonsterNamed(string name)
+    {
+        using var database = new LiteDatabase($"Filename={_database.Path};ReadOnly=true");
+        return database.GetCollection("monsters").FindOne(Query.EQ("Name", name))["_id"].AsGuid;
+    }
 
     public void Dispose()
     {

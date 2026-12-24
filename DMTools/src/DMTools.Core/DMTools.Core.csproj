@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Books\Template\**\*" Exclude="Books\Template\**\*.txt" />
+    <EmbeddedResource Include="StatBlocks\StatBlockTemplate.html" />
   </ItemGroup>
 
   <ItemGroup>
