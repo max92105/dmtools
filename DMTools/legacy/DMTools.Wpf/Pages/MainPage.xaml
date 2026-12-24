@@ -69,8 +69,8 @@
                 <Button Name="btnHouseRules"        Content="House Rules"       Style="{StaticResource MenuButtonStyle}" Click="btnHouseRules_Click"/>
                 <Button Name="btnConfiguration"     Content="Configuration"     Style="{StaticResource MenuButtonStyle}" Click="btnConfiguration_Click"/>
 
-                <!-- Footer -->
-                <TextBlock Text="v1.0" FontFamily="Georgia" FontSize="11"
+                <!-- Footer: the version, which a friend gives when something fails -->
+                <TextBlock x:Name="tbVersion" FontFamily="Georgia" FontSize="11"
                            Foreground="#55E69A28" HorizontalAlignment="Right" Margin="0,22,18,16"/>
             </StackPanel>
         </Border>

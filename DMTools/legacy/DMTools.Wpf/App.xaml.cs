@@ -41,7 +41,7 @@ namespace DMTools
                 .BuildServiceProvider();
             Services = _services;
             _logger = _services.GetRequiredService<ILogger<App>>();
-            LogStarted(_logger, typeof(App).Assembly.GetName().Version?.ToString() ?? "", location.DatabasePath, null);
+            LogStarted(_logger, AppVersion.Of(typeof(App).Assembly), location.DatabasePath, null);
 
             // Logged only: the screens still show their own messages, as before.
             DispatcherUnhandledException += (sender, args) => LogUnhandledException(_logger, args.Exception);

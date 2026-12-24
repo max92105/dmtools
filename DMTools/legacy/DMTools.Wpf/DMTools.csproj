@@ -13,12 +13,22 @@
     <RootNamespace>DMTools</RootNamespace>
     <AssemblyName>DMTools</AssemblyName>
     <ApplicationIcon>Ressource\DNDIcon.ico</ApplicationIcon>
+    <!-- Program.Main starts the app: Velopack must run before WPF (see Program.cs). -->
+    <StartupObject>DMTools.Program</StartupObject>
+    <!-- The app is in English: the translated resources of WPF and Windows Forms would only make the installer bigger. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A page, not the application definition, so WPF does not generate a second Main. -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Ressource\*.png" />
     <Content Include="Ressource\DNDIcon.ico" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The database installed with DM Tools: copied to each user's folder on first launch (Helpers\DatabaseSetup.cs). -->
+    <!-- The database installed with DM Tools: copied to each user's folder on first launch (DMTools.Persistence, DatabaseInitializer). -->
     <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
@@ -35,6 +45,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" />
     <PackageReference Include="Microsoft.Web.WebView2" />
     <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Velopack" />
     <!-- A .NET Framework package (no .NET build exists); checked to work on .NET 10. Replaced by Avalonia notifications. -->
     <PackageReference Include="Notifications.Wpf" NoWarn="NU1701" />
   </ItemGroup>

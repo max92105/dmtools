@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DMTools.Core;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
@@ -15,6 +16,7 @@ namespace DMTools.Pages
             try
             {
                 InitializeComponent();
+                tbVersion.Text = "v" + AppVersion.Of(typeof(MainPage).Assembly);
             }
             catch(Exception ex)
             {

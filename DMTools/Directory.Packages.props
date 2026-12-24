@@ -19,6 +19,8 @@
     <!-- 10.x goes with the .NET 10 Microsoft.Extensions packages (11.x needs .NET 11's). -->
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+    <!-- Installs and updates the app. vpk, its packaging tool, must have the same version (dotnet-tools.json). -->
+    <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup Label="Legacy WPF application">
