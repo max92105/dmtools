@@ -19,7 +19,10 @@ public sealed record UserFolders(string Root)
     /// <exception cref="InvalidOperationException">The system gives no application data folder (no home folder).</exception>
     public static UserFolders ForCurrentUser()
     {
-        string applicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        // Created when missing: a new Linux account has no ~/.local/share yet, and without the option .NET then answers
+        // with an empty path instead of the folder (found running DM Tools on a fresh Ubuntu).
+        string applicationData = Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create);
         return Path.IsPathRooted(applicationData)
             ? new UserFolders(Path.Combine(applicationData, FolderName))
             : throw new InvalidOperationException("The system gives no folder for application data: DM Tools cannot keep its data.");
