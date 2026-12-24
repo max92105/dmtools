@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DMTools.Core.HouseRules;
@@ -37,22 +36,20 @@ public sealed partial class HouseRuleEditorViewModel : PageViewModel, INavigatio
     private HouseRule _loaded = new();
     private Action<Guid>? _onSaved;
     private (string Title, string Content) _saved = ("", "");
-    private readonly bool _isConstructed;
 
     public HouseRuleEditorViewModel(IHouseRuleRepository rules, IDialogService dialogs, INoticeService notices)
     {
         _rules = rules;
         _dialogs = dialogs;
         _notices = notices;
-        RuleTitle = "";
-        Content = "";
         Blocks = [];
         Warnings = [];
         Problems = [];
-        _isConstructed = true;
+        RuleTitle = "";
+        Content = "";
     }
 
-    public override string Title => IsNew && RuleTitle.Trim().Length == 0 ? "New House Rule" : RuleTitle.Trim();
+    public override string Title => RuleTitle.Trim() is { Length: > 0 } title ? title : IsNew ? "New House Rule" : "House Rule";
 
     [ObservableProperty]
     public partial string RuleTitle { get; set; }
@@ -91,36 +88,11 @@ public sealed partial class HouseRuleEditorViewModel : PageViewModel, INavigatio
     /// <summary>Starts a new rule (saved last in the order).</summary>
     public void StartNew(Action<Guid>? onSaved = null) => Load(new HouseRule(), isNew: true, onSaved);
 
-    public async Task<bool> CanLeaveAsync()
-    {
-        if (!IsDirty)
-        {
-            return true;
-        }
+    public Task<bool> CanLeaveAsync() => UnsavedChanges.CanLeaveAsync(_dialogs, Title, IsDirty, Problems, SaveNow);
 
-        switch (await _dialogs.AskAboutUnsavedChangesAsync(Title))
-        {
-            case UnsavedChangesAnswer.Discard:
-                return true;
-            case UnsavedChangesAnswer.Save when Problems.Count > 0:
-                await _dialogs.ShowMessageAsync("Not saved", string.Join(Environment.NewLine, Problems));
-                return false;
-            case UnsavedChangesAnswer.Save:
-                SaveNow();
-                return true;
-            default:
-                return false;
-        }
-    }
+    partial void OnRuleTitleChanged(string value) => Refresh();
 
-    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-    {
-        base.OnPropertyChanged(e);
-        if (_isConstructed && e.PropertyName is nameof(RuleTitle) or nameof(Content))
-        {
-            Refresh();
-        }
-    }
+    partial void OnContentChanged(string value) => Refresh();
 
     private bool CanSave() => IsDirty && Problems.Count == 0;
 
@@ -171,6 +143,12 @@ public sealed partial class HouseRuleEditorViewModel : PageViewModel, INavigatio
 
     private void Refresh()
     {
+        // While the constructor gives the first values, one of the two is not set yet.
+        if (RuleTitle is null || Content is null)
+        {
+            return;
+        }
+
         Blocks = RuleText.Parse(Content);
         Warnings = RuleText.Warnings(Content);
         Problems = RuleTitle.Trim().Length == 0 ? [NoTitle] : [];

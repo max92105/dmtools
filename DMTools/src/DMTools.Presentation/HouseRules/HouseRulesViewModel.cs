@@ -50,8 +50,17 @@ public sealed partial class HouseRulesViewModel : PageViewModel
     [ObservableProperty]
     public partial IReadOnlyList<HouseRule> Rules { get; private set; }
 
+    public const string NoRuleYet = "No house rule yet: + New Rule writes one.";
+    public const string NoRuleMatches = "No rule matches the search.";
+
+    /// <summary>What the page says when no rule is shown; empty when one is.</summary>
+    public string EmptyMessage => SelectedRule is not null ? "" : _allRules.Count == 0 ? NoRuleYet : NoRuleMatches;
+
+    private bool IsSearching => SearchText.Trim().Length > 0;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(DeleteCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(CopyTextCommand))]
+    [NotifyPropertyChangedFor(nameof(EmptyMessage))]
     public partial HouseRule? SelectedRule { get; set; }
 
     /// <summary>The selected rule's text, as headings, paragraphs and tables.</summary>
@@ -97,10 +106,13 @@ public sealed partial class HouseRulesViewModel : PageViewModel
             return;
         }
 
+        int position = Rules.ToList().FindIndex(found => found.Id == rule.Id);
         _rules.Delete(rule.Id);
         _notices.Show(rule.Title + " deleted.");
-        SelectedRule = null;
-        OnShown();
+        _allRules = _rules.GetAll();
+        // The rule that took its place, so the user keeps their place in the list.
+        List<HouseRule> left = [.. _allRules.Where(Matches)];
+        Filter(left.Count == 0 ? null : left[Math.Min(position, left.Count - 1)].Id);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
@@ -108,9 +120,9 @@ public sealed partial class HouseRulesViewModel : PageViewModel
         _notices.Show(await _clipboard.CopyTextAsync(SelectedRule!.Content) ? "Text copied." : "The system gave no clipboard.");
 
     // Moving needs the whole list in sight: with a search, a rule would swap places with one that is hidden.
-    private bool CanMoveUp() => SearchText.Length == 0 && SelectedRule is { } rule && IndexOf(rule) > 0;
+    private bool CanMoveUp() => !IsSearching && SelectedRule is { } rule && IndexOf(rule) > 0;
 
-    private bool CanMoveDown() => SearchText.Length == 0 && SelectedRule is { } rule && IndexOf(rule) < _allRules.Count - 1;
+    private bool CanMoveDown() => !IsSearching && SelectedRule is { } rule && IndexOf(rule) is >= 0 and var index && index < _allRules.Count - 1;
 
     [RelayCommand(CanExecute = nameof(CanMoveUp))]
     private void MoveUp() => Move(-1);
@@ -131,16 +143,28 @@ public sealed partial class HouseRulesViewModel : PageViewModel
 
     private void SelectAfterSave(Guid ruleId) => _ruleToSelect = ruleId;
 
-    private int IndexOf(HouseRule rule) => _allRules.ToList().FindIndex(found => found.Id == rule.Id);
+    private int IndexOf(HouseRule rule)
+    {
+        for (int index = 0; index < _allRules.Count; index++)
+        {
+            if (_allRules[index].Id == rule.Id)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
 
     private bool Matches(HouseRule? rule) =>
-        rule is not null && (SearchText.Trim().Length == 0
+        rule is not null && (!IsSearching
             || rule.Title.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase)
             || rule.Content.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
 
     private void Filter(Guid? select)
     {
         Rules = [.. _allRules.Where(Matches)];
+        OnPropertyChanged(nameof(EmptyMessage));
         SelectedRule = Rules.FirstOrDefault(rule => rule.Id == select) ?? (Rules.Count > 0 ? Rules[0] : null);
         MoveUpCommand.NotifyCanExecuteChanged();
         MoveDownCommand.NotifyCanExecuteChanged();

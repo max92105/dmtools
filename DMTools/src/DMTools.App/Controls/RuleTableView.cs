@@ -1,26 +1,22 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Media;
 using DMTools.Core.HouseRules;
 
 namespace DMTools.App.Controls;
 
 /// <summary>
-/// A table of a house rule: the header row in amber capitals, rows of selectable text, short rows filled with empty
-/// cells. A cell wraps past <see cref="CellMaxWidth"/>, so a long table stays within the page.
+/// A table of a house rule, as DM Tools 1.x shows it: the header row, then rows of selectable text with every other
+/// one shaded; short rows are filled with empty cells; a long cell wraps (Theme/Styles.axaml, "rule" classes).
 /// </summary>
 internal sealed class RuleTableView : Border
 {
     public static readonly StyledProperty<RuleTable?> TableProperty = AvaloniaProperty.Register<RuleTableView, RuleTable?>(nameof(Table));
 
-    private const double CellMaxWidth = 300;
-
     public RuleTableView()
     {
+        Classes.Add("ruleTable");
         HorizontalAlignment = HorizontalAlignment.Left;
-        BorderThickness = new Thickness(1);
-        Margin = new Thickness(0, 6, 0, 10);
     }
 
     public RuleTable? Table
@@ -38,11 +34,11 @@ internal sealed class RuleTableView : Border
         }
     }
 
-    private Grid BuildGrid(RuleTable table)
+    private static Grid BuildGrid(RuleTable table)
     {
-        BorderBrush = Resource("AmberLineBrush");
+        int columnCount = table.ColumnCount;
         var grid = new Grid();
-        for (int column = 0; column < table.ColumnCount; column++)
+        for (int column = 0; column < columnCount; column++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         }
@@ -51,9 +47,9 @@ internal sealed class RuleTableView : Border
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             IReadOnlyList<string> cells = table.Rows[row].Cells;
-            for (int column = 0; column < table.ColumnCount; column++)
+            for (int column = 0; column < columnCount; column++)
             {
-                Control cell = Cell(column < cells.Count ? cells[column] : "", isHeader: row == 0, isLastColumn: column == table.ColumnCount - 1);
+                Border cell = Cell(column < cells.Count ? cells[column] : "", row, isLastColumn: column == columnCount - 1);
                 Grid.SetRow(cell, row);
                 Grid.SetColumn(cell, column);
                 grid.Children.Add(cell);
@@ -63,22 +59,22 @@ internal sealed class RuleTableView : Border
         return grid;
     }
 
-    private Border Cell(string text, bool isHeader, bool isLastColumn) => new()
+    private static Border Cell(string text, int row, bool isLastColumn)
     {
-        Background = isHeader ? Resource("PanelBrush") : null,
-        BorderBrush = Resource("AmberHoverBrush"),
-        BorderThickness = new Thickness(0, 0, isLastColumn ? 0 : 1, 1),
-        Padding = new Thickness(12, 5),
-        Child = new SelectableTextBlock
+        bool isHeader = row == 0;
+        var content = new SelectableTextBlock { Text = text };
+        content.Classes.Add(isHeader ? "ruleHeaderText" : "ruleCellText");
+        var cell = new Border { Child = content, BorderThickness = new Thickness(0, 0, isLastColumn ? 0 : 1, 1) };
+        cell.Classes.Add("ruleCell");
+        if (isHeader)
         {
-            Text = isHeader ? text.ToUpperInvariant() : text,
-            FontSize = isHeader ? 11 : 13,
-            FontWeight = isHeader ? FontWeight.Bold : FontWeight.Normal,
-            Foreground = Resource(isHeader ? "AmberSoftBrush" : "TextBrush"),
-            TextWrapping = TextWrapping.Wrap,
-            MaxWidth = CellMaxWidth,
-        },
-    };
+            cell.Classes.Add("ruleHeaderCell");
+        }
+        else if (row % 2 == 0)
+        {
+            cell.Classes.Add("ruleShadedCell");
+        }
 
-    private IBrush? Resource(string key) => this.TryFindResource(key, out object? value) ? value as IBrush : null;
+        return cell;
+    }
 }

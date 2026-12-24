@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using DMTools.Core;
 using DMTools.Infrastructure.Processes;
 using Velopack;
 
@@ -18,7 +19,7 @@ namespace DMTools
         {
             VelopackApp.Build().Run();
 
-            using (SingleInstanceLock oneAtATime = SingleInstanceLock.TryTake())
+            using (SingleInstanceLock oneAtATime = SingleInstanceLock.TryTake(UserFolders.ForCurrentUser().Root))
             {
                 if (oneAtATime == null)
                 {

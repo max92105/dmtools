@@ -24,7 +24,8 @@ internal sealed class SystemFacts(DatabaseLocation database, UserFolders folders
         ? new WebViewFacts(engine, "", null, null)
         : new WebViewFacts(
             null,
-            WebViewAvailability.MissingReason() ?? "",
+            (global::System.OperatingSystem.IsLinux() && LinuxPackageCommand.ForThisComputer() is null ? LinuxPackageCommand.General + " " : "")
+            + WebViewAvailability.EngineReasons(),
             LinuxPackageCommand.ForThisComputer(),
             global::System.OperatingSystem.IsWindows() ? WebView2Runtime : null);
 }

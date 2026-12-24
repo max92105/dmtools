@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using DMTools.App.Controls;
 using DMTools.App.Views;
@@ -45,6 +46,26 @@ public sealed class ConfigurationAndHouseRulesViewTests(HeadlessSession session)
         SelectableTextBlock cell = table.GetVisualDescendants().OfType<SelectableTextBlock>().Single(text => text.Text == longCell);
         Assert.True(cell.Bounds.Width <= 300, $"The cell is {cell.Bounds.Width} wide.");
         Assert.True(cell.Bounds.Height > 40, "The long cell wraps on several lines.");
+        window.Close();
+    });
+
+    [Fact]
+    public Task Enter_and_Delete_on_an_empty_rule_list_do_nothing() => session.RunAsync(() =>
+    {
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        window.Button("House Rules").Command!.Execute(null);
+        TestWindows.Settle();
+        ListBox list = window.GetVisualDescendants().OfType<ListBox>().Single();
+
+        foreach (Key key in new[] { Key.Enter, Key.Delete })
+        {
+            list.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
+            TestWindows.Settle();
+        }
+
+        Assert.IsType<HouseRulesViewModel>(((ShellViewModel)window.DataContext!).Navigation.CurrentPage);
+        Assert.Empty(window.OwnedWindows);
         window.Close();
     });
 }

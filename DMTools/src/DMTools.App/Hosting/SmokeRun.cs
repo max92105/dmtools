@@ -32,9 +32,9 @@ internal static class SmokeRun
     public static bool IsRequested(IEnumerable<string>? arguments) => arguments?.Contains(Option) == true;
 
     /// <summary>DM Tools could not start: the check fails at once instead of waiting on the error window.</summary>
-    public static void FailAtStart(IClassicDesktopStyleApplicationLifetime desktop, Exception exception)
+    public static void FailAtStart(IClassicDesktopStyleApplicationLifetime desktop, string reason)
     {
-        Console.WriteLine(Failed + exception.Message);
+        Console.WriteLine(Failed + reason);
         Dispatcher.UIThread.Post(() => desktop.Shutdown(1));
     }
 

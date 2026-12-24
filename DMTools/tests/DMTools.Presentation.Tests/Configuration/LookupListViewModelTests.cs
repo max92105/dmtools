@@ -25,13 +25,34 @@ public sealed class LookupListViewModelTests
         new FixedSystemFacts(), _types, _monsters, _dialogs, _notices, new RecordedOutside(), new RecordedOutside()).Types;
 
     [Fact]
-    public void A_new_name_is_added()
+    public void A_new_name_is_added_and_selected()
     {
         Types.Name = " Fiend ";
         Types.AddCommand.Execute(null);
 
         Assert.Equal(["Beast", "Dragon", "Fiend"], Types.Entries.Select(entry => entry.Name));
-        Assert.Equal("", Types.Name);
+        Assert.Equal("Fiend", Types.SelectedEntry!.Name);
+    }
+
+    [Fact]
+    public void Renaming_to_the_same_name_saves_nothing()
+    {
+        Types.SelectedEntry = Types.Entries.Single(entry => entry.Name == "Dragon");
+
+        Types.RenameCommand.Execute(null);
+
+        Assert.Empty(_notices.Shown);
+    }
+
+    [Fact]
+    public void Typing_clears_the_last_problem()
+    {
+        Types.Name = "dragon";
+        Types.AddCommand.Execute(null);
+
+        Types.Name = "Drake";
+
+        Assert.Equal("", Types.Problem);
     }
 
     [Theory]

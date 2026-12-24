@@ -88,27 +88,7 @@ public sealed partial class MonsterEditorViewModel : PageViewModel, INavigationG
         Load(copy, isUnsaved: true);
     }
 
-    public async Task<bool> CanLeaveAsync()
-    {
-        if (!IsDirty || _deleted)
-        {
-            return true;
-        }
-
-        switch (await _dialogs.AskAboutUnsavedChangesAsync(Title))
-        {
-            case UnsavedChangesAnswer.Discard:
-                return true;
-            case UnsavedChangesAnswer.Save when Problems.Count > 0:
-                await _dialogs.ShowMessageAsync("Not saved", string.Join(Environment.NewLine, Problems));
-                return false;
-            case UnsavedChangesAnswer.Save:
-                SaveNow();
-                return true;
-            default:
-                return false;
-        }
-    }
+    public Task<bool> CanLeaveAsync() => UnsavedChanges.CanLeaveAsync(_dialogs, Title, IsDirty && !_deleted, Problems, SaveNow);
 
     public void Dispose() => _previewRefresh.Dispose();
 

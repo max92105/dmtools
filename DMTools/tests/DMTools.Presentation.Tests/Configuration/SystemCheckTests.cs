@@ -30,6 +30,16 @@ public sealed class SystemCheckTests
     }
 
     [Fact]
+    public void On_a_Linux_without_a_known_command_the_advice_is_given_without_a_copy_button()
+    {
+        SystemCheckLine webView = Check(new WebViewFacts(null, "Install WebKitGTK 4.1 with your distribution's package manager.", null, null)).Lines[^1];
+
+        Assert.True(webView.IsWarning);
+        Assert.False(webView.HasAction);
+        Assert.Contains("package manager", webView.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task On_Windows_without_WebView2_the_download_page_opens()
     {
         var page = new Uri("https://developer.microsoft.com/microsoft-edge/webview2/");

@@ -80,8 +80,8 @@ needed to keep working.
 - **Compiled bindings** everywhere (`x:DataType`); a view has no logic beyond view-only behaviour.
 - View-model-first navigation through `INavigationService`; a view is found from its view model (`ViewLocator`, every
   page listed).
-- Platform interactions behind services: `IDialogService`, `IFilePickerService`, `INoticeService` (and
-  `ILauncherService` when a screen needs it); web pages are shown by the `HtmlPreview` control from an HTML string.
+- Platform interactions behind services: `IDialogService`, `IFilePickerService`, `INoticeService`,
+  `ILauncherService`, `IClipboardService`; web pages are shown by the `HtmlPreview` control from an HTML string.
   View models live in `DMTools.Presentation`, which has no Avalonia reference, so they are tested without UI.
 - One theme project folder: palette (resources), shared styles, a few shared controls. No per-view templates.
 
@@ -634,7 +634,8 @@ xUnit 4 instead. Avalonia does not support variable fonts (missing weights are s
 static Regular, Italic, Bold and Bold Italic files with its OFL licence. CommunityToolkit.Mvvm 8.4.2;
 Microsoft.Extensions.Hosting 10.0.16; the classic Fluent theme (`Avalonia.Themes.Fluent`, not Fluent2).
 
-**A preview that cannot harm the real data**: until the Avalonia app replaces the WPF app (phase 7), it is a preview
+**A preview that cannot harm the real data** (replaced in step 5.1, by the owner's decision: the new app works on the
+user's data, one DM Tools at a time): until the Avalonia app replaces the WPF app (phase 7), it is a preview
 and keeps its own folder, `%LocalAppData%\DMTools\Preview` (database, log, web view data; same layout on macOS and
 Linux). Its first launch copies the user's database (else the shipped one). The two apps therefore never open the same
 LiteDB file, never overwrite each other's saves, and never share a log or web view folder. One constant, removed in
@@ -782,7 +783,7 @@ and committed):
 
 **Delivery (2026-12-24)**: each step is a delivery of its own, as a phase was: design (with a devil's-advocate review
 when it holds new design), code, independent review, commits, report; the owner reviews and pushes before the next
-step. The new app stays a preview (its own data folder) until phase 7.
+step. Since step 5.1 the new app works on the user's data, one DM Tools at a time (owner's decision).
 
 #### Step 5.1 detailed design (2026-12-24, revised after the devil's-advocate review): main menu, Configuration, House Rules
 
@@ -847,6 +848,23 @@ of the shipped database parse; `LinuxPackageCommand` (ID only, ID_LIKE, quoted t
 the lock; view models (lists: add, rename, case-only rename, duplicate, delete with count; rules: search, order with and
 without search, new rule last, selection after save, guard; editor: warnings do not block, insert after a table;
 system check lines and report); headless: the three screens open, a rule with a long table wraps.
+
+**Delivered (2026-12-24)**, with these choices made on the way:
+- The lock is a file in the user's DM Tools folder (`DMTools.lock`, opened for one process only: a share mode on
+  Windows, flock on Linux and macOS), not a named mutex: a mutex without a prefix is scoped to the terminal session
+  on Linux and macOS, and belongs to a thread. It is released when the process ends, even by a crash.
+- The Windows app already installed (phase 3's release) does not take the lock: the new app also refuses to start while
+  a `DMTools` process runs. The other way round (the old installed app started while the new one runs) cannot be
+  stopped by the old code: **install a release built from step 5.1 or later before using the new app on real data**.
+- The Windows app fills an empty type or subtype list with the defaults each time it loads it (as in 1.x): emptying a
+  list in the new app is undone by the next start of the Windows app (until phase 7).
+- The web view's data folder of the new app is `WebView2/App` (the Windows app, with other options, uses `WebView2`).
+- Rule tables look as in 1.x (the header as typed, every other row shaded, a minimum column width), styled by theme
+  classes; a separator line is skipped only right under the header (a row of dashes lower down is a row).
+- The unsaved-changes question is written once (`UnsavedChanges.CanLeaveAsync`) for the two editors.
+- Independent review: no critical issue; its findings are fixed (the lock above; Enter, double click and Delete only
+  when the command may run; one empty-list message; the delete keeps the user's place; tests that the WPF data code
+  reads the house rules and the types the new code writes; and smaller ones).
 
 ### Phase 6: macOS and Linux packages
 
@@ -967,3 +985,4 @@ None at the moment. Answered on 2026-12-23:
 - 2026-12-24: step 5.1 design, revised after a devil's-advocate review; the owner decides that the new app works on
   the same data as the installed app (the preview's own copy ends; one DM Tools at a time) and that Markdown table
   separator lines are skipped.
+- 2026-12-24: step 5.1 delivered (see its "Delivered" notes).

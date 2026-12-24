@@ -54,6 +54,8 @@ public sealed partial class LookupListViewModel : ObservableObject
         Problem = "";
     }
 
+    partial void OnNameChanged(string value) => Problem = "";
+
     [RelayCommand]
     private void Add()
     {
@@ -65,7 +67,7 @@ public sealed partial class LookupListViewModel : ObservableObject
 
         var entry = new LookupEntry { Name = Name.Trim() };
         _store.Save(entry);
-        Reload(select: null);
+        Reload(select: entry.Id);
         _notices.Show($"{entry.Name} added.");
     }
 
@@ -82,10 +84,15 @@ public sealed partial class LookupListViewModel : ObservableObject
         }
 
         string oldName = selected.Name;
+        if (Name.Trim() == oldName)
+        {
+            return;
+        }
+
         var renamed = new LookupEntry { Id = selected.Id, Name = Name.Trim() };
         _store.Save(renamed);
         Reload(select: renamed.Id);
-        _notices.Show($"{oldName} renamed {renamed.Name}. Monsters of the type keep \"{oldName}\".");
+        _notices.Show($"{oldName} renamed {renamed.Name}. Monsters with this {Noun} keep \"{oldName}\".");
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]

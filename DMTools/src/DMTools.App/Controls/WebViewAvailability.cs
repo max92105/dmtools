@@ -24,9 +24,17 @@ internal static class WebViewAvailability
             return null;
         }
 
-        string reasons = string.Join(" ", candidates.Select(engine => engine.UnavailableReason).Where(reason => !string.IsNullOrEmpty(reason)));
-        string install = LinuxPackageCommand.ForThisComputer() is { } command ? "The preview needs WebKitGTK 4.1: " + command + "." : "The preview needs the system's web view.";
-        return install + " Configuration shows what is missing. " + reasons;
+        string install = !OperatingSystem.IsLinux() ? "The preview needs the system's web view."
+            : LinuxPackageCommand.ForThisComputer() is { } command ? "The preview needs WebKitGTK 4.1: " + command + "."
+            : "The preview needs WebKitGTK 4.1. " + LinuxPackageCommand.General;
+        return install + " Configuration shows what is missing. " + EngineReasons();
+    }
+
+    /// <summary>Why the engines of this system are not available, as they say it; empty when one is.</summary>
+    public static string EngineReasons()
+    {
+        DetailedWebViewAdapterInfo[] candidates = [.. EnginesOfThisSystem().Select(WebViewAdapterInfo.GetAdapterInfo)];
+        return string.Join(" ", candidates.Select(engine => engine.UnavailableReason).Where(reason => !string.IsNullOrEmpty(reason)));
     }
 
     private static WebViewAdapterType[] EnginesOfThisSystem() =>

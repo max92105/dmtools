@@ -1,58 +1,41 @@
 using DMTools.Infrastructure.Processes;
+using DMTools.TestKit;
 
 namespace DMTools.Infrastructure.Tests.Processes;
 
-public sealed class SingleInstanceLockTests
+public sealed class SingleInstanceLockTests : IDisposable
 {
-    private readonly string _name = "DMTools.Tests." + Guid.NewGuid().ToString("N");
+    private readonly TemporaryFolder _dataFolder = TemporaryFolder.Create();
 
     [Fact]
-    public void A_second_DM_Tools_cannot_take_the_lock_while_the_first_holds_it() => OnOwnThread(() =>
+    public void A_second_DM_Tools_cannot_take_the_lock_while_the_first_holds_it()
     {
-        using SingleInstanceLock? first = SingleInstanceLock.TryTake(_name);
+        using SingleInstanceLock? first = SingleInstanceLock.TryTake(_dataFolder.Path);
         Assert.NotNull(first);
 
-        Assert.Null(OnOtherThread(() => SingleInstanceLock.TryTake(_name)));
-    });
+        Assert.Null(SingleInstanceLock.TryTake(_dataFolder.Path));
+    }
 
     [Fact]
-    public void Once_released_the_lock_can_be_taken_again() => OnOwnThread(() =>
+    public async Task Once_released_the_lock_can_be_taken_again_from_any_thread()
     {
-        SingleInstanceLock.TryTake(_name)!.Dispose();
+        SingleInstanceLock.TryTake(_dataFolder.Path)!.Dispose();
 
-        using SingleInstanceLock? again = SingleInstanceLock.TryTake(_name);
+        SingleInstanceLock? again = await Task.Run(() => SingleInstanceLock.TryTake(_dataFolder.Path), TestContext.Current.CancellationToken);
         Assert.NotNull(again);
-    });
-
-    // A mutex belongs to the thread that took it: each "DM Tools" is a thread of its own here.
-    private static void OnOwnThread(Action test)
-    {
-        Exception? failure = null;
-        var thread = new Thread(() =>
-        {
-            try
-            {
-                test();
-            }
-            catch (Exception exception)
-            {
-                failure = exception;
-            }
-        });
-        thread.Start();
-        thread.Join();
-        if (failure is not null)
-        {
-            throw failure;
-        }
+        again.Dispose();
+        again.Dispose(); // releasing twice is harmless
     }
 
-    private static SingleInstanceLock? OnOtherThread(Func<SingleInstanceLock?> take)
+    [Fact]
+    public void The_lock_is_taken_where_no_folder_exists_yet()
     {
-        SingleInstanceLock? taken = null;
-        var thread = new Thread(() => taken = take());
-        thread.Start();
-        thread.Join();
-        return taken;
+        string newFolder = _dataFolder.Combine("new/DMTools");
+
+        using SingleInstanceLock? taken = SingleInstanceLock.TryTake(newFolder);
+
+        Assert.True(File.Exists(Path.Combine(newFolder, SingleInstanceLock.FileName)));
     }
+
+    public void Dispose() => _dataFolder.Dispose();
 }

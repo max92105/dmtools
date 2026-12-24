@@ -24,8 +24,7 @@ internal sealed class DesktopStartup : IDisposable
     private const string LogCategory = "DMTools.App";
 
     private const string AlreadyOpen =
-        "DM Tools is already open (the Windows app, or another window of this one): both work on your data, so only one "
-        + "runs at a time. Close it, then start DM Tools again.";
+        "Another DM Tools is already open: both work on your data, so only one runs at a time.\n\nClose it, then start DM Tools again.";
 
     private SingleInstanceLock? _oneAtATime;
     private IHost? _host;
@@ -39,9 +38,13 @@ internal sealed class DesktopStartup : IDisposable
         UserFolders? folders = null;
         try
         {
-            // Taken and released on the UI thread, which is the thread of Main (a mutex belongs to its thread).
-            _oneAtATime = SingleInstanceLock.TryTake() ?? throw new InvalidOperationException(AlreadyOpen);
             folders = UserFolders.ForCurrentUser();
+            _oneAtATime = SingleInstanceLock.IsOlderWindowsAppRunning() ? null : SingleInstanceLock.TryTake(folders.Root);
+            if (_oneAtATime is null)
+            {
+                return AlreadyOpenWindow(desktop, isSmokeRun);
+            }
+
             _host = AppHost.Build(folders);
             MainWindow window = Start(_host.Services, folders);
             if (isSmokeRun)
@@ -61,11 +64,21 @@ internal sealed class DesktopStartup : IDisposable
 
             if (isSmokeRun)
             {
-                SmokeRun.FailAtStart(desktop, exception);
+                SmokeRun.FailAtStart(desktop, exception.Message);
             }
 
             return DialogWindow.ForStartupError(exception.Message, folders?.Logs);
         }
+    }
+
+    private static DialogWindow AlreadyOpenWindow(IClassicDesktopStyleApplicationLifetime desktop, bool isSmokeRun)
+    {
+        if (isSmokeRun)
+        {
+            SmokeRun.FailAtStart(desktop, AlreadyOpen);
+        }
+
+        return DialogWindow.ForMessageAtStart(AlreadyOpen);
     }
 
     public void Dispose()

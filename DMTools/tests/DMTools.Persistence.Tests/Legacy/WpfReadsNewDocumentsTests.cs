@@ -1,7 +1,9 @@
 using Controllers.Controllers;
 using Controllers.Factories;
 using Data.Constants;
+using DMTools.Domain;
 using DMTools.Domain.Combat;
+using DMTools.Domain.HouseRules;
 using DMTools.Domain.Monsters;
 using DMTools.Persistence.Repositories;
 using DMTools.TestKit;
@@ -46,6 +48,33 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
         Assert.Equal("Greatclub", Assert.Single(model.Actions).Name);
         Assert.Equal("hide armor", Assert.Single(model.ArmorClassEntries).Label);
         Assert.Equal((short)40, Assert.Single(model.Speeds).Value);
+    }
+
+    [Fact]
+    public void House_rules_saved_and_ordered_by_the_new_code_read_in_the_WPF_house_rules_in_that_order()
+    {
+        var repository = new HouseRuleRepository(_connection);
+        var resting = new HouseRule { Title = "Test Resting", Content = "## Short rest\nOne hour." };
+        var healing = new HouseRule { Title = "Test Healing", Content = "Potion | Dice\nHealing | 2d4 + 2" };
+        repository.Save(resting);
+        repository.Save(healing);
+        repository.SaveOrder([healing, resting]);
+
+        List<Data.Objects.HouseRule> rules = HouseRulesDataController.LoadRules();
+
+        Assert.Equal(["Test Healing", "Test Resting"], rules.Where(rule => rule.Title is "Test Healing" or "Test Resting").Select(rule => rule.Title));
+        Assert.Equal("## Short rest\nOne hour.", rules.Single(rule => rule.Title == "Test Resting").Content);
+    }
+
+    [Fact]
+    public void Monster_types_added_by_the_new_code_read_in_the_WPF_configuration()
+    {
+        var types = new MonsterTypeRepository(_connection);
+        types.SaveType(new LookupEntry { Name = "Swarm" });
+        types.SaveSubtype(new LookupEntry { Name = "Hag" });
+
+        Assert.Contains(ConfigurationPageDataController.LoadMonsterTypes(), type => type.Name == "Swarm");
+        Assert.Contains(ConfigurationPageDataController.LoadMonsterSubtypes(), subtype => subtype.Name == "Hag");
     }
 
     [Fact]

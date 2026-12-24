@@ -17,6 +17,7 @@
   <SolidColorBrush x:Key="TextSoftBrush" Color="#CCE6D3B8" />
   <SolidColorBrush x:Key="TextFaintBrush" Color="#99E6D3B8" />
   <SolidColorBrush x:Key="InputBrush" Color="#22FFFFFF" />
+  <SolidColorBrush x:Key="RowShadeBrush" Color="#0CFFFFFF" />
   <SolidColorBrush x:Key="DangerBrush" Color="#DD7766" />
   <SolidColorBrush x:Key="DangerLineBrush" Color="#66CC4433" />
 

@@ -56,6 +56,14 @@ public sealed class RuleTextTests
     }
 
     [Fact]
+    public void A_row_of_dashes_lower_in_a_table_is_a_row()
+    {
+        var table = (RuleTable)Assert.Single(RuleText.Parse("Score | Bonus\n10 | 0\n- | -"));
+
+        Assert.Equal(["-", "-"], table.Rows[2].Cells);
+    }
+
+    [Fact]
     public void A_blank_line_ends_a_table() =>
         Assert.Equal(2, RuleText.Parse("a | b\nc | d\n\ne | f\ng | h").OfType<RuleTable>().Count());
 
@@ -72,12 +80,13 @@ public sealed class RuleTextTests
     }
 
     [Fact]
-    public void Every_house_rule_of_the_shipped_database_reads()
+    public void Every_house_rule_of_the_shipped_database_shows_and_its_tables_are_even()
     {
         using var database = new LiteDatabase($"Filename={ShippedDatabase.Path};ReadOnly=true");
-        foreach (BsonDocument rule in database.GetCollection("houseRules").FindAll())
-        {
-            _ = RuleText.Parse(rule["Content"].AsString ?? "");
-        }
+        string[] contents = [.. database.GetCollection("houseRules").FindAll().Select(rule => rule["Content"].AsString ?? "")];
+
+        Assert.NotEmpty(contents);
+        Assert.All(contents, content => Assert.NotEmpty(RuleText.Parse(content)));
+        Assert.All(contents, content => Assert.Empty(RuleText.Warnings(content)));
     }
 }

@@ -15,6 +15,9 @@ public static class LinuxPackageCommand
     // Systems whose base is read only: their usual package manager cannot install it.
     private static readonly string[] ReadOnlySystems = ["silverblue", "kinoite", "steamos"];
 
+    // Present on every rpm-ostree system (Silverblue, Bazzite, Bluefin...): dnf cannot install there.
+    private const string OstreeMarker = "/run/ostree-booted";
+
     private static readonly (string Distribution, string Command)[] Commands =
     [
         ("debian", "sudo apt install libwebkit2gtk-4.1-0"),
@@ -26,21 +29,28 @@ public static class LinuxPackageCommand
         ("suse", "sudo zypper install libwebkit2gtk-4_1-0"),
     ];
 
-    /// <summary>The command for this computer, or <see cref="General"/>; null when it is not Linux.</summary>
+    /// <summary>The command for this computer; null when it is not Linux, or when only <see cref="General"/> applies.</summary>
     public static string? ForThisComputer()
     {
-        if (!OperatingSystem.IsLinux())
+        if (!OperatingSystem.IsLinux() || File.Exists(OstreeMarker))
         {
             return null;
         }
 
-        string? osRelease = OsReleasePaths.Where(File.Exists).Select(File.ReadAllText).FirstOrDefault();
-        return osRelease is null ? General : ForWebKitGtk(osRelease);
+        try
+        {
+            string? osRelease = OsReleasePaths.Where(File.Exists).Select(File.ReadAllText).FirstOrDefault();
+            return osRelease is null ? null : ForWebKitGtk(osRelease);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <param name="osRelease">The content of <c>os-release</c>.</param>
-    /// <returns>The command, or <see cref="General"/>.</returns>
-    public static string ForWebKitGtk(string osRelease)
+    /// <returns>The command; null for a distribution not known or read only (then <see cref="General"/> applies).</returns>
+    public static string? ForWebKitGtk(string osRelease)
     {
         ArgumentNullException.ThrowIfNull(osRelease);
         Dictionary<string, string> fields = Fields(osRelease);
@@ -48,14 +58,14 @@ public static class LinuxPackageCommand
         string variant = fields.GetValueOrDefault("VARIANT_ID", "");
         if (ReadOnlySystems.Any(system => system.Equals(id, StringComparison.OrdinalIgnoreCase) || system.Equals(variant, StringComparison.OrdinalIgnoreCase)))
         {
-            return General;
+            return null;
         }
 
         IEnumerable<string> distributions = new[] { id }
             .Concat(fields.GetValueOrDefault("ID_LIKE", "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
         return distributions
             .Select(distribution => Commands.FirstOrDefault(known => distribution.StartsWith(known.Distribution, StringComparison.OrdinalIgnoreCase)).Command)
-            .FirstOrDefault(command => command is not null) ?? General;
+            .FirstOrDefault(command => command is not null);
     }
 
     // KEY=value lines; values may be quoted.

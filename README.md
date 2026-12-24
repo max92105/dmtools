@@ -28,6 +28,8 @@ dotnet run --project src/DMTools.App                   # Windows, macOS, Linux
 
 It works on the same data as the installed app (the user's DM Tools folder, `%LocalAppData%\DMTools` on Windows), so
 only one DM Tools runs at a time: the WPF app or the new one, whichever starts first; the other says so and stops.
+The lock is a file, `DMTools.lock`, in that folder. A WPF app installed before step 5.1 does not take it: install a newer
+release before using the new app on real data.
 
 Linux needs the X11 libraries and WebKitGTK 4.1 for the stat block preview (Ubuntu/Debian:
 `sudo apt install libx11-6 libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0`); without a GPU (a virtual screen),

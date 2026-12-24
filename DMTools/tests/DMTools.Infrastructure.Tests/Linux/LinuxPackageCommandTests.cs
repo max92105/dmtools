@@ -19,10 +19,15 @@ public sealed class LinuxPackageCommandTests
     [InlineData("ID=fedora\nVARIANT_ID=silverblue\n")]
     [InlineData("ID=steamos\nID_LIKE=arch\n")]
     [InlineData("")]
-    public void An_unknown_or_read_only_system_gets_the_general_advice(string osRelease) =>
-        Assert.Equal(LinuxPackageCommand.General, LinuxPackageCommand.ForWebKitGtk(osRelease));
+    public void An_unknown_or_read_only_system_has_no_command(string osRelease) =>
+        Assert.Null(LinuxPackageCommand.ForWebKitGtk(osRelease));
 
     [Fact]
-    public void Only_Linux_has_a_command() =>
-        Assert.Equal(OperatingSystem.IsLinux(), LinuxPackageCommand.ForThisComputer() is not null);
+    public void Only_Linux_can_have_a_command()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Null(LinuxPackageCommand.ForThisComputer());
+        }
+    }
 }

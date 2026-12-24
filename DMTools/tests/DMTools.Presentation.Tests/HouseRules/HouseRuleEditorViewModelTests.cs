@@ -53,6 +53,42 @@ public sealed class HouseRuleEditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task There_is_nothing_to_save_after_opening_or_after_a_save()
+    {
+        HouseRuleEditorViewModel editor = await OpenAsync();
+        Assert.False(editor.SaveCommand.CanExecute(null));
+
+        editor.Content = "Changed.";
+        editor.SaveCommand.Execute(null);
+
+        Assert.False(editor.SaveCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task A_new_rule_keeps_its_place_when_saved_again()
+    {
+        await _harness.List.NewRuleCommand.ExecuteAsync(null);
+        HouseRuleEditorViewModel editor = _harness.Editor;
+        editor.RuleTitle = "Resting";
+        editor.SaveCommand.Execute(null);
+
+        editor.Content = "Short and long rests.";
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal(["Characteristics", "Resting"], _harness.Rules.GetAll().Select(rule => rule.Title));
+    }
+
+    [Fact]
+    public async Task An_emptied_title_still_names_the_rule()
+    {
+        HouseRuleEditorViewModel editor = await OpenAsync();
+
+        editor.RuleTitle = "";
+
+        Assert.Equal("House Rule", editor.Title);
+    }
+
+    [Fact]
     public async Task Leaving_with_changes_asks_and_staying_keeps_them()
     {
         HouseRuleEditorViewModel editor = await OpenAsync();

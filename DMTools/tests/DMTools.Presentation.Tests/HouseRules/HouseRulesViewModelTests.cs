@@ -78,13 +78,34 @@ public sealed class HouseRulesViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Deleting_asks_first()
+    public async Task Deleting_asks_first_then_shows_the_rule_that_took_its_place()
     {
+        HouseRulesViewModel list = _harness.List;
+        list.SelectedRule = list.Rules.Single(rule => rule.Title == "Conditions");
         _harness.Dialogs.Confirmations.Enqueue(true);
 
-        await _harness.List.DeleteCommand.ExecuteAsync(null);
+        await list.DeleteCommand.ExecuteAsync(null);
 
-        Assert.Equal(["Conditions", "Healing"], _harness.Rules.GetAll().Select(rule => rule.Title));
+        Assert.Equal(["Characteristics", "Healing"], _harness.Rules.GetAll().Select(rule => rule.Title));
+        Assert.Equal("Healing", list.SelectedRule!.Title);
+    }
+
+    [Fact]
+    public void A_search_matching_nothing_says_so()
+    {
+        _harness.List.SearchText = "dragons";
+
+        Assert.Null(_harness.List.SelectedRule);
+        Assert.Equal(HouseRulesViewModel.NoRuleMatches, _harness.List.EmptyMessage);
+        Assert.False(_harness.List.EditCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void A_search_of_spaces_is_no_search_rules_still_move()
+    {
+        _harness.List.SearchText = "  ";
+
+        Assert.True(_harness.List.MoveDownCommand.CanExecute(null));
     }
 
     [Fact]

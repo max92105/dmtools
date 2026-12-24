@@ -14,7 +14,15 @@ internal sealed class ClipboardService(AppWindows windows) : IClipboardService
             return false;
         }
 
-        await clipboard.SetTextAsync(text);
-        return true;
+        try
+        {
+            await clipboard.SetTextAsync(text);
+            return true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Another app may hold the clipboard (Windows): the user is told it was not copied.
+            return false;
+        }
     }
 }

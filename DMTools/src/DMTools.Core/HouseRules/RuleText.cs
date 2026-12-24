@@ -41,8 +41,8 @@ public static class RuleText
     }
 
     /// <summary>
-    /// What may not show as meant, without stopping a save: a table row with fewer cells than the header ("line 12: 2
-    /// cells, the header has 3"), a table of a single line (a "|" in a sentence makes a table).
+    /// What may not show as meant, without stopping a save: a table row with another number of cells than the header
+    /// ("line 12: 2 cells, the header has 3"), a table of a single line (a "|" in a sentence makes a table).
     /// </summary>
     public static IReadOnlyList<string> Warnings(string text) =>
         [.. Parse(text).OfType<RuleTable>().SelectMany(WarningsOf)];
@@ -71,7 +71,8 @@ public static class RuleText
         int index = first;
         for (; index < lines.Length && IsTableLine(lines[index]); index++)
         {
-            if (!IsSeparatorLine(lines[index]))
+            // Right under the header only: a row of dashes lower down is a row of the table ("no value").
+            if (!(rows.Count == 1 && IsSeparatorLine(lines[index])))
             {
                 rows.Add(new RuleTableRow(index + 1, CellsOf(lines[index])));
             }
