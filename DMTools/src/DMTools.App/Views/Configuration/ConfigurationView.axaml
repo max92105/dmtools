@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:configuration="using:DMTools.Presentation.Configuration"
+             xmlns:domain="using:DMTools.Domain"
+             x:Class="DMTools.App.Views.Configuration.ConfigurationView"
+             x:DataType="configuration:ConfigurationViewModel">
+  <UserControl.Resources>
+    <!-- One list of names, for the types and for the subtypes. -->
+    <DataTemplate x:Key="LookupList" x:DataType="configuration:LookupListViewModel">
+      <Border Classes="card">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,10,0,0">
+            <TextBox Text="{Binding Name}" PlaceholderText="Name" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="amber" Content="Add" Command="{Binding AddCommand}" />
+              <Button Classes="ghost" Content="Rename" Command="{Binding RenameCommand}" />
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+            <TextBlock Classes="problem" Text="{Binding Problem}" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Background="Transparent" Height="300">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="domain:LookupEntry">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer Padding="24,16">
+    <StackPanel Spacing="16">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="label" Text="SYSTEM CHECK" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="ghost" Content="Copy report" Command="{Binding SystemCheck.CopyReportCommand}"
+                    ToolTip.Tip="Copy these lines, to send them when something does not work" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding SystemCheck.Lines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="configuration:SystemCheckLine">
+                <Grid ColumnDefinitions="24,180,*,Auto" Margin="0,4">
+                  <TextBlock Text="✓" Foreground="{StaticResource AmberBrush}" FontFamily="{StaticResource UiFont}" IsVisible="{Binding !IsWarning}" />
+                  <TextBlock Text="!" Foreground="{StaticResource DangerBrush}" FontWeight="Bold" IsVisible="{Binding IsWarning}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{StaticResource AmberBrush}" />
+                  <SelectableTextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                  <Button Grid.Column="3" Classes="ghost" Content="{Binding ActionText}" Command="{Binding Action}"
+                          IsVisible="{Binding HasAction}" VerticalAlignment="Top" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,16,*">
+        <StackPanel>
+          <TextBlock Classes="label" Text="MONSTER TYPES" />
+          <ContentControl Content="{Binding Types}" ContentTemplate="{StaticResource LookupList}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Classes="label" Text="MONSTER SUBTYPES" />
+          <ContentControl Content="{Binding Subtypes}" ContentTemplate="{StaticResource LookupList}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Classes="faint" TextWrapping="Wrap"
+                 Text="Monsters keep the type they have: renaming or deleting a type here does not change them. A monster archive import adds the types it needs." />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -15,7 +15,7 @@ internal static class AppHost
 {
     private const string ApplicationName = "DM Tools";
 
-    /// <param name="folders">Where the database, the log and the web view data live.</param>
+    /// <param name="folders">The user's DM Tools folder (the log), the same as the Windows app's.</param>
     public static IHost Build(UserFolders folders)
     {
         // Empty: a desktop app has no settings files to watch, and its current folder can be anything (the home
@@ -28,7 +28,7 @@ internal static class AppHost
         builder.Logging.AddDebug().AddLogFile(folders.Logs);
         builder.Services
             .AddSingleton(folders)
-            .AddPersistence(PreviewFolders.Database(folders))
+            .AddPersistence(DatabaseLocation.ForCurrentUser(AppContext.BaseDirectory))
             .AddMigrations()
             .AddInfrastructure()
             .AddPresentation()

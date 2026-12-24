@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rules="using:DMTools.Presentation.HouseRules"
+             xmlns:houseRules="using:DMTools.Domain.HouseRules"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.HouseRules.HouseRulesView"
+             x:DataType="rules:HouseRulesViewModel">
+  <Grid ColumnDefinitions="360,*" Margin="24,16">
+    <DockPanel Margin="0,0,16,0">
+      <TextBox DockPanel.Dock="Top" Text="{Binding SearchText}" PlaceholderText="Search titles and texts" Margin="0,0,0,8"
+               AutomationProperties.Name="Search" />
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+        <Button Classes="amber" Content="+ New Rule" Command="{Binding NewRuleCommand}" />
+        <Button Classes="ghost" Content="Edit" Command="{Binding EditCommand}" />
+        <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
+        <Button Classes="icon" Content="↑" Command="{Binding MoveUpCommand}" ToolTip.Tip="Move up (clear the search first)" AutomationProperties.Name="Move up" />
+        <Button Classes="icon" Content="↓" Command="{Binding MoveDownCommand}" ToolTip.Tip="Move down (clear the search first)" AutomationProperties.Name="Move down" />
+      </StackPanel>
+      <!-- Double click or Enter edits, Delete deletes (HouseRulesView.axaml.cs). -->
+      <ListBox x:Name="RuleList" ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="houseRules:HouseRule">
+            <TextBlock Text="{Binding Title}" FontSize="15" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <Border Grid.Column="1" Classes="card">
+      <Panel>
+        <TextBlock Classes="faint" Text="No house rule yet: + New Rule writes one." IsVisible="{Binding SelectedRule, Converter={x:Static ObjectConverters.IsNull}}" />
+        <DockPanel IsVisible="{Binding SelectedRule, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+            <TextBlock Classes="sectionTitle" FontSize="20" Text="{Binding SelectedRule.Title}" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Classes="ghost" Content="Copy text" Command="{Binding CopyTextCommand}" VerticalAlignment="Top" />
+          </Grid>
+          <ScrollViewer Margin="0,8,0,0">
+            <controls:RuleTextView Blocks="{Binding SelectedBlocks}" />
+          </ScrollViewer>
+        </DockPanel>
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -26,9 +26,8 @@ cd DMTools
 dotnet run --project src/DMTools.App                   # Windows, macOS, Linux
 ```
 
-Until it replaces the WPF app, it keeps its own folder, `DMTools/Preview` in the user's data folder
-(`%LocalAppData%\DMTools\Preview` on Windows): its first launch copies the user's database there, and nothing it saves
-ever reaches the WPF app's database. Deleting that folder starts the preview over from the user's database.
+It works on the same data as the installed app (the user's DM Tools folder, `%LocalAppData%\DMTools` on Windows), so
+only one DM Tools runs at a time: the WPF app or the new one, whichever starts first; the other says so and stops.
 
 Linux needs the X11 libraries and WebKitGTK 4.1 for the stat block preview (Ubuntu/Debian:
 `sudo apt install libx11-6 libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0`); without a GPU (a virtual screen),

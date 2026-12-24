@@ -6,6 +6,7 @@ using DMTools.App.Hosting;
 using DMTools.App.Views;
 using DMTools.Core.Persistence;
 using DMTools.Presentation;
+using DMTools.Presentation.Configuration;
 using DMTools.TestKit.Fakes;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,11 +15,14 @@ namespace DMTools.App.Tests;
 /// <summary>The app's main window on in-memory data, and helpers to find and press its controls.</summary>
 internal static class TestWindows
 {
-    public static ServiceProvider Services(InMemoryMonsterRepository? monsters = null) => new ServiceCollection()
+    public static ServiceProvider Services(InMemoryMonsterRepository? monsters = null, InMemoryHouseRuleRepository? rules = null) => new ServiceCollection()
         .AddSingleton<IMonsterRepository>(monsters ?? new InMemoryMonsterRepository())
         .AddSingleton<IMonsterTypeRepository>(new InMemoryMonsterTypeRepository())
+        .AddSingleton<IHouseRuleRepository>(rules ?? new InMemoryHouseRuleRepository())
         .AddPresentation()
         .AddAppServices()
+        // Last, so it replaces the app's: the facts of a computer chosen by the test.
+        .AddSingleton<ISystemFacts>(new TestSystemFacts())
         .BuildServiceProvider();
 
     public static MainWindow OpenMainWindow(IServiceProvider services)

@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rules="using:DMTools.Core.HouseRules"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Controls.RuleTextView"
+             x:Name="View">
+  <!-- A house rule's text with the app's own controls: no web view, so nothing to clip and the text can be selected. -->
+  <ItemsControl ItemsSource="{Binding #View.Blocks}">
+    <ItemsControl.DataTemplates>
+      <DataTemplate x:DataType="rules:RuleHeading">
+        <SelectableTextBlock Text="{Binding Text}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"
+                             TextWrapping="Wrap" Margin="0,16,0,6" />
+      </DataTemplate>
+      <DataTemplate x:DataType="rules:RuleParagraph">
+        <SelectableTextBlock Text="{Binding Text}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,4" LineHeight="21" />
+      </DataTemplate>
+      <DataTemplate x:DataType="rules:RuleTable">
+        <controls:RuleTableView Table="{Binding}" />
+      </DataTemplate>
+    </ItemsControl.DataTemplates>
+  </ItemsControl>
+</UserControl>

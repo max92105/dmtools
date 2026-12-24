@@ -1,8 +1,8 @@
 namespace DMTools.Domain.HouseRules;
 
 /// <summary>
-/// A house rule: a title and a text. In the text, a line starting with "## " is a sub-heading, and consecutive lines
-/// with " | " make a table whose first line is the header.
+/// A house rule: a title and a text. In the text, a line starting with "##" is a sub-heading and consecutive lines
+/// holding "|" make a table whose first line is the header (DMTools.Core RuleText).
 /// </summary>
 public sealed class HouseRule : IEntity, IOrdered
 {

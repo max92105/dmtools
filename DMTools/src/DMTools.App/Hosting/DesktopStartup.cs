@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using DMTools.App.Dialogs;
 using DMTools.App.Views;
 using DMTools.Core;
+using DMTools.Infrastructure.Processes;
 using DMTools.Persistence;
 using DMTools.Persistence.Initialization;
 using DMTools.Presentation.Dialogs;
@@ -15,12 +16,18 @@ namespace DMTools.App.Hosting;
 
 /// <summary>
 /// Starts DM Tools on a desktop: the services, the database (first launch, backup, migrations) before the main window,
-/// and the reporting of errors. Disposing it stops reporting, stops the services and flushes the log.
+/// and the reporting of errors, once it holds the lock of the one DM Tools running. Disposing it stops reporting, stops
+/// the services, flushes the log and releases the lock.
 /// </summary>
 internal sealed class DesktopStartup : IDisposable
 {
     private const string LogCategory = "DMTools.App";
 
+    private const string AlreadyOpen =
+        "DM Tools is already open (the Windows app, or another window of this one): both work on your data, so only one "
+        + "runs at a time. Close it, then start DM Tools again.";
+
+    private SingleInstanceLock? _oneAtATime;
     private IHost? _host;
     private ErrorReporting? _errorReporting;
 
@@ -32,7 +39,9 @@ internal sealed class DesktopStartup : IDisposable
         UserFolders? folders = null;
         try
         {
-            folders = PreviewFolders.ForCurrentUser();
+            // Taken and released on the UI thread, which is the thread of Main (a mutex belongs to its thread).
+            _oneAtATime = SingleInstanceLock.TryTake() ?? throw new InvalidOperationException(AlreadyOpen);
+            folders = UserFolders.ForCurrentUser();
             _host = AppHost.Build(folders);
             MainWindow window = Start(_host.Services, folders);
             if (isSmokeRun)
@@ -63,6 +72,7 @@ internal sealed class DesktopStartup : IDisposable
     {
         _errorReporting?.Dispose();
         _host?.Dispose();
+        _oneAtATime?.Dispose();
     }
 
     private MainWindow Start(IServiceProvider services, UserFolders folders)

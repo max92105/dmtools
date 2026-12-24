@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
-using DMTools.App.Hosting;
+using DMTools.Core;
 
 namespace DMTools.App.Controls;
 
@@ -38,7 +38,7 @@ internal sealed partial class HtmlPreview : UserControl
         }
 
         _webView = new NativeWebView { Background = Brushes.Transparent };
-        _webView.EnvironmentRequested += UseThePreviewsDataFolder;
+        _webView.EnvironmentRequested += UseTheUsersDataFolder;
         _webView.NavigationCompleted += (_, e) => OnFirstPageLoaded(e.IsSuccess);
         // The engine can be created again (moved to another window) or its process restarted: the page is shown again.
         _webView.AdapterCreated += (_, _) => ShowAgainIfShownBefore();
@@ -137,10 +137,10 @@ internal sealed partial class HtmlPreview : UserControl
         return start < 0 || end < start ? null : html[(start + BodyStart.Length)..end];
     }
 
-    // The web view keeps its data (cache, settings) in the preview's folder, never next to the program.
-    private static void UseThePreviewsDataFolder(object? sender, WebViewEnvironmentRequestedEventArgs e)
+    // The web view keeps its data (cache, settings) in the user's DM Tools folder, never next to the program.
+    private static void UseTheUsersDataFolder(object? sender, WebViewEnvironmentRequestedEventArgs e)
     {
-        string folder = PreviewFolders.ForCurrentUser().WebView;
+        string folder = UserFolders.ForCurrentUser().WebView;
         switch (e)
         {
             case WindowsWebView2EnvironmentRequestedEventArgs webView2:

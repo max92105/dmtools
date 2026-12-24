@@ -1,4 +1,5 @@
 using Avalonia.Platform;
+using DMTools.Infrastructure.Linux;
 
 namespace DMTools.App.Controls;
 
@@ -8,6 +9,12 @@ namespace DMTools.App.Controls;
 /// </summary>
 internal static class WebViewAvailability
 {
+    /// <summary>The engine the previews use, with its version ("WebView2 159.0.4402.78"); null when there is none.</summary>
+    public static string? InstalledEngine() =>
+        EnginesOfThisSystem().Select(WebViewAdapterInfo.GetAdapterInfo).FirstOrDefault(engine => engine.IsSupported && engine.IsInstalled) is { } installed
+            ? (installed.Type + " " + installed.Version).Trim()
+            : null;
+
     /// <summary>Why there is no engine; null when there is one.</summary>
     public static string? MissingReason()
     {
@@ -18,9 +25,8 @@ internal static class WebViewAvailability
         }
 
         string reasons = string.Join(" ", candidates.Select(engine => engine.UnavailableReason).Where(reason => !string.IsNullOrEmpty(reason)));
-        return OperatingSystem.IsLinux()
-            ? "The preview needs WebKitGTK 4.1 (on Ubuntu or Debian: sudo apt install libwebkit2gtk-4.1-0). " + reasons
-            : "The preview needs the system's web view. " + reasons;
+        string install = LinuxPackageCommand.ForThisComputer() is { } command ? "The preview needs WebKitGTK 4.1: " + command + "." : "The preview needs the system's web view.";
+        return install + " Configuration shows what is missing. " + reasons;
     }
 
     private static WebViewAdapterType[] EnginesOfThisSystem() =>

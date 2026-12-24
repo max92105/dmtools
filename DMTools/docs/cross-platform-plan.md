@@ -780,6 +780,74 @@ and committed):
 6. Initiative Manager (stat block preview, leave guard; from phase 2: `InitiativeTracker` in Core, tested from today's
    rules, with the Dexterity modifier rounded down)
 
+**Delivery (2026-12-24)**: each step is a delivery of its own, as a phase was: design (with a devil's-advocate review
+when it holds new design), code, independent review, commits, report; the owner reviews and pushes before the next
+step. The new app stays a preview (its own data folder) until phase 7.
+
+#### Step 5.1 detailed design (2026-12-24, revised after the devil's-advocate review): main menu, Configuration, House Rules
+
+**Decided with the owner (2026-12-24)**
+- **The new app works on the same data as the installed app**: the preview's own copy (phase 4) ends. Both apps open
+  the user's database (`%LocalAppData%\DMTools`), and **one DM Tools runs at a time**: each app takes a lock at start
+  (a named system mutex) and, when the other holds it, says "DM Tools is already open" and stops. So the new app's
+  whole-record saves never meet the WPF app's partial saves, and the two never open the file together. Logs and web
+  view data are shared too (never at the same time). The phase 4 `Preview` folder is no longer used (the owner may
+  delete it).
+- House rule tables: a Markdown separator line (only dashes, colons, bars and spaces: "|---|:--|") is skipped.
+
+**Today's screens** (read in the WPF code): Configuration edits the lists of monster types and subtypes: one name box
+with Add, Rename (the selected entry) and Delete; monsters keep their text (the type is free text). House Rules lists
+the rules (search in titles and texts), shows the selected one, and creates, edits (an editor window with a live
+preview), deletes and orders them; a new rule goes last (`max(SortOrder) + 1`); after a save the saved rule is
+selected.
+
+**Core**: `HouseRules/RuleText`: `Parse(text)`, exactly DM Tools 1.x's rules (a trimmed line starting with "##" is a
+heading, any number of "#", checked before tables; a line holding "|" is a table row, its outer bars removed, cells
+trimmed; consecutive rows make a table, a blank line ends it; every other line is its own paragraph), plus the
+separator lines skipped; each table row keeps its line number. `Warnings(text)` from the same parse, never blocking:
+"line 12: 2 cells, the header has 3", a table of one line (a "|" in a sentence makes a table, as in 1.x).
+
+**Infrastructure**: `Processes/SingleInstanceLock` (the named mutex, also taken by the WPF app); `Linux/LinuxPackageCommand`
+(`/etc/os-release`, else `/usr/lib/os-release`; `ID`, then each `ID_LIKE` token; immutable systems, Fedora
+Silverblue/Kinoite and SteamOS, and unknown distributions get "install WebKitGTK 4.1 with your package manager").
+
+**Presentation**:
+- `ConfigurationViewModel`:
+  - System check: lines built here from facts the app gives (`ISystemFacts`: version, operating system and
+    architecture, database path, log folder, the web view engine found or why none, the Linux install command), so the
+    wording, statuses and actions are tested: version and system; database (path); log folder (Open); web view
+    (engine and version, or what to install: on Linux the command with Copy, on Windows the WebView2 Runtime page).
+    "Copy report" copies every line as text, for a friend to send. The PDF engine line comes with step 5.2, when the
+    engine is chosen (Chromium or the web view's own printing).
+  - Monster types and subtypes (`LookupListViewModel`, one class for both), WPF's model: a name box with Add, Rename
+    (the selected entry), Delete; a name already in the list, ignoring case, is refused (except the entry itself: a
+    change of case is a rename); delete asks first and says how many monsters use the name ("they keep it as text").
+    No timer, nothing pending when the page is left.
+- `HouseRulesViewModel`: search in memory as you type; the selected rule shown; New, Edit (also Enter and double
+  click), Delete (asks; also the Delete key), Move up and down (disabled while searching, and at the ends; saved order).
+  Coming back from the editor, the saved rule is selected (the editor reports its id through a callback given when it
+  is opened; the search is cleared if it hides it).
+- `HouseRuleEditorViewModel` (a page): title and text, the live preview (redrawn as you type: native controls, short
+  text), the guide (the syntax in four lines), Insert heading and Insert table (at the end of the text, after a blank
+  line, so a table never joins the one before), problems that block (no title) and warnings that do not (uneven
+  tables), Save (Ctrl/Cmd+S) only when changed; a new rule is saved last in the order; the leave guard.
+- Services: `ILauncherService` (open a folder; open a web page) and `IClipboardService` (copy a text).
+
+**App**: the views; `RuleTextView` (the blocks with the app's controls, selectable text, tables limited in width so long
+cells wrap; colours from the theme) and a Copy text button; `SystemFacts`; `LauncherService` (`TopLevel.Launcher`;
+a failure becomes a notice; paths are also selectable text); `ClipboardService` (Avalonia 12's clipboard extensions;
+no clipboard is a notice). The preview's "no web view" message points to Configuration. The main menu enables
+Configuration and House Rules.
+
+**WPF app**: takes the lock in `Program.Main` (its only change).
+
+**Tests**: `RuleText` and its edge cases (headings without space or with several "#", "## A | B", outer and empty
+cells, a "|" in a sentence, a separator line, uneven rows with line numbers, two tables apart, "\r"); the house rules
+of the shipped database parse; `LinuxPackageCommand` (ID only, ID_LIKE, quoted tokens, Silverblue, SteamOS, unknown);
+the lock; view models (lists: add, rename, case-only rename, duplicate, delete with count; rules: search, order with and
+without search, new rule last, selection after save, guard; editor: warnings do not block, insert after a table;
+system check lines and report); headless: the three screens open, a rule with a long table wraps.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.
@@ -896,3 +964,6 @@ None at the moment. Answered on 2026-12-23:
   text kept through the editor, the web view's airspace, static Gelasio files, a CI smoke run on macOS and Linux, the
   gate split into a technical checklist and an effort measure; the action and trait libraries stay in phase 5.
 - 2026-12-24: phase 4 delivered; gate passed (see the "Delivered" notes and "Gate result" under phase 4).
+- 2026-12-24: step 5.1 design, revised after a devil's-advocate review; the owner decides that the new app works on
+  the same data as the installed app (the preview's own copy ends; one DM Tools at a time) and that Markdown table
+  separator lines are skipped.
