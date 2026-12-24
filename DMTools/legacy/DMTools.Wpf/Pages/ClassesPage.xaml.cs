@@ -281,16 +281,16 @@ namespace DMTools.Pages
         /// </summary>
         private void Paragraph(string text, bool italic = false)
         {
-            var blocks = DMTools.Helpers.Book.BookText.Parse(text);
+            var blocks = DMTools.Core.Books.BookText.Parse(text);
             Panel target = spBody;
             foreach (var block in blocks) AddBlock(target, block, italic);
         }
 
-        private void AddBlock(Panel target, DMTools.Helpers.Book.BookBlock block, bool italic)
+        private void AddBlock(Panel target, DMTools.Core.Books.BookBlock block, bool italic)
         {
             switch (block.Kind)
             {
-                case DMTools.Helpers.Book.BookBlockKind.Heading:
+                case DMTools.Core.Books.BookBlockKind.Heading:
                     target.Children.Add(new TextBlock
                     {
                         Text = block.Text, FontFamily = new FontFamily("Georgia"), FontSize = block.Level == 1 ? 14 : 12.5,
@@ -298,7 +298,7 @@ namespace DMTools.Pages
                     });
                     break;
 
-                case DMTools.Helpers.Book.BookBlockKind.Quote:
+                case DMTools.Core.Books.BookBlockKind.Quote:
                 {
                     var quote = RichBlock(string.Join("\n", block.Lines), true);
                     quote.Margin = new Thickness(18, 6, 18, 0);
@@ -313,13 +313,13 @@ namespace DMTools.Pages
                     break;
                 }
 
-                case DMTools.Helpers.Book.BookBlockKind.Note:
+                case DMTools.Core.Books.BookBlockKind.Note:
                 {
                     var inner = new StackPanel();
                     string title = block.IsSidebar ? block.Text : "Note";
                     if (!string.IsNullOrEmpty(title))
                         inner.Children.Add(new TextBlock { Text = title, FontFamily = new FontFamily("Georgia"), FontWeight = FontWeights.Bold, Foreground = AmberSoft, Margin = new Thickness(0, 0, 0, 3), TextWrapping = TextWrapping.Wrap });
-                    foreach (var b in DMTools.Helpers.Book.BookText.Parse(string.Join("\n", block.Lines))) AddBlock(inner, b, italic);
+                    foreach (var b in DMTools.Core.Books.BookText.Parse(string.Join("\n", block.Lines))) AddBlock(inner, b, italic);
                     target.Children.Add(new Border
                     {
                         Child = inner, Background = Brush("#14E69A28"), BorderBrush = Rule, BorderThickness = new Thickness(2, 0, 0, 0),
@@ -328,7 +328,7 @@ namespace DMTools.Pages
                     break;
                 }
 
-                case DMTools.Helpers.Book.BookBlockKind.Table:
+                case DMTools.Core.Books.BookBlockKind.Table:
                 {
                     var lines = new List<string>();
                     if (!string.IsNullOrEmpty(block.Text)) lines.Add(block.Text);
@@ -337,11 +337,11 @@ namespace DMTools.Pages
                     break;
                 }
 
-                case DMTools.Helpers.Book.BookBlockKind.Bullet:
-                case DMTools.Helpers.Book.BookBlockKind.Option:
+                case DMTools.Core.Books.BookBlockKind.Bullet:
+                case DMTools.Core.Books.BookBlockKind.Option:
                 {
                     var tb = RichBlock("• " + block.Text, italic);
-                    tb.Margin = new Thickness(block.Kind == DMTools.Helpers.Book.BookBlockKind.Option ? 28 : 12, 1, 0, 1);
+                    tb.Margin = new Thickness(block.Kind == DMTools.Core.Books.BookBlockKind.Option ? 28 : 12, 1, 0, 1);
                     target.Children.Add(tb);
                     break;
                 }
@@ -484,7 +484,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
-                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.ClassBookExporter.ExportPdf(cls, subclasses, title, footer, intro, path));
+                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.EdgePdfPrinter.Print(DMTools.Core.Books.ClassBook.Build(new DMTools.Core.Books.ClassChapter(LegacyCopies.Of(cls), LegacyCopies.Of(subclasses)), new DMTools.Core.Books.BookOptions(title, footer, intro)).ToHtml(), path));
                 NotificationHelper.NewNotification("Export to PDF", $"{cls.Name} and {subclasses.Count} {subTitle}{(subclasses.Count == 1 ? "" : "s")} exported",
                     Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);
@@ -509,7 +509,7 @@ namespace DMTools.Pages
             // What the list shows: the classes of the ticked sources, each with its subclasses of the ticked sources.
             var chapters = _classes
                 .Where(c => Visible(c.Source))
-                .Select(c => new DMTools.Helpers.Book.ClassBookExporter.Chapter { Class = c, Subclasses = SubclassesToPrint(c) })
+                .Select(c => new DMTools.Core.Books.ClassChapter(LegacyCopies.Of(c), LegacyCopies.Of(SubclassesToPrint(c))))
                 .ToList();
             if (chapters.Count == 0)
             {
@@ -538,7 +538,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName, title = options.BookTitle, footer = options.Footer, intro = options.Intro;
-                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.ClassBookExporter.ExportAllPdf(chapters, title, footer, intro, path));
+                await System.Threading.Tasks.Task.Run(() => DMTools.Helpers.Book.EdgePdfPrinter.Print(DMTools.Core.Books.ClassBook.BuildAll(chapters, new DMTools.Core.Books.BookOptions(title, footer, intro)).ToHtml(), path, timeoutMs: 15 * 60 * 1000));
                 NotificationHelper.NewNotification("Export to PDF", $"{chapters.Count} classes and {chapters.Sum(c => c.Subclasses.Count)} subclasses exported",
                     Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);

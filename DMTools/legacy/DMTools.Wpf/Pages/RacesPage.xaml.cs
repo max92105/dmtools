@@ -1,6 +1,7 @@
 using Controllers.Controllers;
 using Data.Objects;
 using DMTools.Helpers;
+using DMTools.Core.Books;
 using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
@@ -214,9 +215,9 @@ namespace DMTools.Pages
             "Ask your DM how many Race Points you have.";
 
         /// <summary>The common traits, then each race in the list's order, each with its traits in book order.</summary>
-        private List<RaceBookExporter.Section> Sections(Guid? onlyRace)
+        private List<RaceBookSection> Sections(Guid? onlyRace)
         {
-            var sections = new List<RaceBookExporter.Section>();
+            var sections = new List<RaceBookSection>();
             var groups = new List<Race> { null };
             groups.AddRange(_races);
             foreach (var race in groups)
@@ -224,7 +225,7 @@ namespace DMTools.Pages
                 Guid id = race?.Id ?? Guid.Empty;
                 if (onlyRace.HasValue && onlyRace.Value != id) continue;
                 var traits = _traits.Where(t => t.RaceId == id).OrderBy(t => t.SortOrder).ToList();
-                if (traits.Count > 0 || race != null) sections.Add(new RaceBookExporter.Section { Race = race, Traits = traits });
+                if (traits.Count > 0 || race != null) sections.Add(new RaceBookSection(LegacyCopies.Of(race), LegacyCopies.Of(traits)));
             }
             return sections;
         }
@@ -261,7 +262,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName;
-                await Task.Run(() => RaceBookExporter.ExportPdf(sections, title, options.Footer, options.Intro, path));
+                await Task.Run(() => EdgePdfPrinter.Print(RaceBook.Build(sections, new BookOptions(title, options.Footer, options.Intro)).ToHtml(), path));
                 int count = sections.Sum(s => s.Traits.Count);
                 NotificationHelper.NewNotification("Export to PDF", $"{count} traits exported", Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);

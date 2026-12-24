@@ -1,4 +1,6 @@
 using Data.Objects;
+using DMTools.Core.Books;
+using DMTools.Helpers;
 using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
@@ -69,15 +71,14 @@ namespace DMTools.Pages
             var trait = CurrentTrait() ?? new RaceTrait();
             if (string.IsNullOrWhiteSpace(trait.Name)) trait.Name = "Trait Name";
             var race = _races.FirstOrDefault(r => r.Id == SelectedRaceId);
-            string title = race == null ? RaceBookExporter.CommonTitle : race.Name + " Traits";
-            return string.Join("\n", RaceBookExporter.SectionBlocks(race, title, new[] { trait }));
+                        return string.Join("\n", RaceBook.SectionBlocks(new RaceBookSection(LegacyCopies.Of(race), new[] { LegacyCopies.Of(trait) })));
         }
 
         private void UpdateChecks()
         {
             var problems = new List<string>();
             if (!TryCost(out _)) problems.Add("The cost must be a whole number of Race Points, e.g. 3, or -2 for a drawback.");
-            problems.AddRange(RaceBookExporter.Check(new RaceTrait { Description = FeatTextCleaner.Description(txtDescription.Text) }));
+            problems.AddRange(RaceBook.Check(new Domain.Races.RaceTrait { Description = EntryTextCleaner.Description(txtDescription.Text) }));
             icChecks.ItemsSource = problems;
             tbChecksOk.Visibility = problems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -86,15 +87,15 @@ namespace DMTools.Pages
         private RaceTrait CurrentTrait()
         {
             TryCost(out int cost);
-            string description = FeatTextCleaner.Description(txtDescription.Text);
+            string description = EntryTextCleaner.Description(txtDescription.Text);
             return new RaceTrait
             {
                 Id = _original?.Id ?? Guid.NewGuid(),
                 RaceId = SelectedRaceId,
-                Name = FeatTextCleaner.Name(txtName.Text),
+                Name = EntryTextCleaner.Name(txtName.Text),
                 Cost = cost,
                 // One table cell: the lines become one paragraph.
-                Description = description == null ? null : RaceBookExporter.Effect(description),
+                Description = RaceBook.Effect(description),
                 SortOrder = _original?.SortOrder ?? 0,
             };
         }
@@ -123,7 +124,7 @@ namespace DMTools.Pages
             }
 
             // The joined lines are what prints, so that note isn't a reason to ask.
-            var problems = RaceBookExporter.Check(new RaceTrait { Description = FeatTextCleaner.Description(txtDescription.Text) })
+            var problems = RaceBook.Check(new Domain.Races.RaceTrait { Description = EntryTextCleaner.Description(txtDescription.Text) })
                 .Where(p => !p.StartsWith("The effect is on several lines")).ToList();
             if (problems.Count > 0 &&
                 MessageBox.Show("This trait may not print the way you mean:\n\n• " + string.Join("\n• ", problems) + "\n\nSave it anyway?",

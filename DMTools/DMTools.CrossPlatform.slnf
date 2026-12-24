@@ -10,6 +10,7 @@
       "src\\DMTools.Migrations.FiveETools\\DMTools.Migrations.FiveETools.csproj",
       "src\\DMTools.Migrations\\DMTools.Migrations.csproj",
       "src\\DMTools.Persistence\\DMTools.Persistence.csproj",
+      "tests\\DMTools.Core.Tests\\DMTools.Core.Tests.csproj",
       "tests\\DMTools.DatabaseBuilder.Tests\\DMTools.DatabaseBuilder.Tests.csproj",
       "tests\\DMTools.Domain.Tests\\DMTools.Domain.Tests.csproj",
       "tests\\DMTools.Migrations.Tests\\DMTools.Migrations.Tests.csproj",

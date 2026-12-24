@@ -403,6 +403,80 @@ result) and no longer runs the start-up fixes; its data code points at the same 
    to `net10.0` and run on the three systems.
 4. The WPF app uses these services (its export buttons and stat blocks call them).
 
+#### Phase 2 detailed design (2026-12-23, revised after the devil's-advocate review)
+
+**Corrections found by reading the code**
+- There is no encounter difficulty in today's app: the Encounter Builder filters monsters and adds them with
+  quantities. Nothing to move; encounter difficulty is a new feature (after the gate, Avalonia only).
+- The WPF screens keep their legacy reads: the phase 1 note "the new repositories take over its reads in phase 2" is
+  dropped. The screens bind legacy objects (with change notification) and write through the legacy controllers;
+  replacing only their reads would mix two models in each screen. The services take domain entities: the WPF app gives
+  them a one-way copy of what the screen shows (`LegacyCopies`, legacy → domain, in the WPF project), or reads through
+  the new repositories when the service needs a whole saved aggregate (stat block, monster archive).
+- Initiative and encounter logic move with their view models in phase 5, not now: no screen would use a Core copy
+  before then (the WPF screens hold legacy objects bound to the screen), and the code-behind's random rolls cannot be
+  replayed. Phase 5 writes their tests from today's rules (d20 + Dexterity modifier, tie breaker = number of equal
+  initiatives, order, rerolls, damage and healing) and fixes the Dexterity modifier rounding then.
+
+**DMTools.Core** (no UI, no direct access to files, processes or network):
+- `Books/`: `BookText` (parsing) and `BookHtml` (rendering), `BookDocument` with `BookTemplate` (book.css, book.js,
+  fonts and parchment as embedded resources: nothing to find next to the program, which also solves the macOS bundle
+  paths), `FeatBook`, `RaceBook`, `ClassBook` (today's exporters, which only build the document now), `StyleHints`,
+  `EntryTextCleaner` (today's FeatTextCleaner, also used by the race editors), `BookOptions`, `IPdfRenderer`,
+  `BookExporter` (builds, then prints; the all-classes book gets a longer time limit). The feat order no longer
+  depends on the computer's language.
+- `StatBlocks/StatBlockRenderer`: the HTML of a saved `MonsterStatBlock`, template embedded. Changes on purpose, each
+  reviewed in the approved files, which are compared one element per line so a change shows as the lines it changes:
+  saving throws and skills in book order (today: database order); the monster's own proficiency bonus when it has one
+  (today ignored, though the editor sets it; no shipped monster has one); challenge ratings written the same in every
+  language (no "0,25"); no "ft." after a passive Perception; `&`, `<` and `>` escaped (today a "<" breaks the page).
+  An embedded font waits for phase 5: the WPF stat block view (Internet Explorer engine) cannot load the book's fonts.
+- `Monsters/MonsterArchive`: `.dmtm` files in DM Tools 1.x's exact format, both ways: the same file names and order
+  (`Monsters.json` first, `Characteritics.json` spelled as 1.x does), 1.x's JSON written with Newtonsoft through
+  records in 1.x's shape (field names, computed fields written, every text non-null). Pinned by archives recorded with
+  1.x's code: today's, and the first version's, whose skills carry only an id. Import gives new ids, finds skills by
+  name or else by id, puts a monster type or subtype in the casing of the user's lists and adds a missing one (1.x did
+  both at every start), and fills armor class, speeds, senses and damage modifiers from the old text of monsters made
+  before they were structured (`OldMonsterStatistics` in Domain; the migration keeps its own frozen copy of the rule).
+- `Loot/`: `IDiceRoller` (the same calls as `System.Random`, so a seeded roller replays today's rolls) and
+  `RandomDiceRoller`, `DiceExpression` (today's LootRoller), `Coins`, `TreasureRoller` (today's TreasureGenerator)
+  over an `ILootCatalog` (items, spells, tables, table lines), `RolledLoot`. The Loot Generator builds its catalog from
+  its own lists, so a roll sees exactly what the screen shows. Characterisation: the legacy LootRoller first gets a
+  settable `Random`; a Windows-only test rolls the legacy and the Core code with the same seeds and compares; then the
+  legacy code is deleted and the Core tests keep fixed expectations.
+- `UserFolders`: the per-user data folder and its sub-folders (logs, web view data), used by `DatabaseLocation` too.
+- `MonsterRepository.Save` refuses numbers that do not fit the 16-bit fields of the WPF objects (armor class, hit
+  points, scores, bonuses, speeds, senses, dice) while the WPF app shares the database.
+
+**DMTools.Infrastructure** (new; depends on Core):
+- `Pdf/ChromiumLocator`: Edge, Chrome, Chromium or Brave (Windows: registry App Paths then program folders, Edge first
+  so the output stays the same; macOS: `/Applications` and `~/Applications`; Linux: the `PATH`, skipping snap packages,
+  which cannot read the temporary files). The candidates per system are a pure function, tested on every system.
+- `Pdf/ChromiumPdfRenderer` (`IPdfRenderer`): today's EdgePdfPrinter, asynchronous, cancellable, kills the browser's
+  whole process tree on time-out or cancel, same arguments.
+- `Logging/`: a rolling log file in the logs folder (Serilog file sink: one file per day, a week kept).
+- Moved to phase 4, where their screens are: the chrome-headless-shell downloader (macOS and Linux without a browser)
+  and the system check (it depends on the web view chosen in phase 4).
+
+**WPF app** (minimum changes):
+- Book exports, the editors' previews and checks: Core's book classes, `BookExporter` with `ChromiumPdfRenderer`.
+- Stat blocks (Monster Manager, monster editor, which saves before showing it, Initiative Manager panel):
+  `StatBlockRenderer` on the stat block read by id through `IMonsterRepository`.
+- Monster import and export: `MonsterArchive`; the dialogs stay in WPF. An import saves whole new monsters through
+  `IMonsterRepository`, which the WPF data code already reads (tested in phase 1).
+- Loot Generator: `DiceExpression`, `Coins`, `TreasureRoller` with its own catalog. Its result list stays WPF until
+  phase 5.
+- The log goes to the file. Removed from WPF: the book classes but the WebView2 preview, the PDF printer,
+  `StatBlockHelper` and its template, `MonsterFileHelper`, `LootRoller`, `TreasureGenerator`, the book assets.
+
+**Tests**: `DMTools.Core.Tests` (each service; the archive: round trip, both recorded 1.x archives, what it writes read
+back by a frozen copy of 1.x's reading code), `DMTools.Infrastructure.Tests` (candidates per system, a PDF printed per
+book export, skipped when no browser is found; log file). `DMTools.Regression.Tests` moves to `net10.0` on the three
+systems: the book HTML stays identical; the stat block files change as listed above.
+
+**Order of work** (one commit each, green at every step): books → stat blocks → monster archive → loot
+(characterisation, then the move) → Infrastructure and the WPF PDF/log switch → phase review.
+
 ### Phase 3: Windows installer and updates
 
 1. Velopack packaging of the WPF app (self-contained .NET 10, no runtime to install), packId `DMToolsApp`, WebView2

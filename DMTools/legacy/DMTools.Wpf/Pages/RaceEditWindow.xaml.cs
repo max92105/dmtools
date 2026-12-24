@@ -1,4 +1,6 @@
 using Data.Objects;
+using DMTools.Core.Books;
+using DMTools.Helpers;
 using DMTools.Helpers.Book;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,21 +38,21 @@ namespace DMTools.Pages
 
         private Race CurrentRace() => new Race
         {
-            Name = FeatTextCleaner.Name(txtName.Text),
-            Description = FeatTextCleaner.Description(txtDescription.Text),
+            Name = EntryTextCleaner.Name(txtName.Text),
+            Description = EntryTextCleaner.Description(txtDescription.Text),
         };
 
         private string PreviewHtml()
         {
             var race = CurrentRace();
             if (string.IsNullOrEmpty(race.Name)) race.Name = "Race";
-            return string.Join("\n", RaceBookExporter.SectionBlocks(race, race.Name + " Traits", _traits));
+            return string.Join("\n", RaceBook.SectionBlocks(new RaceBookSection(LegacyCopies.Of(race), LegacyCopies.Of(_traits))));
         }
 
         private void UpdateChecks()
         {
-            var problems = StyleHints.Check(txtDescription.Text);
-            if (FeatTextCleaner.Name(txtName.Text).Length == 0) problems.Insert(0, "The race needs a name.");
+            var problems = StyleHints.Check(txtDescription.Text).ToList();
+            if (EntryTextCleaner.Name(txtName.Text).Length == 0) problems.Insert(0, "The race needs a name.");
             icChecks.ItemsSource = problems;
             tbChecksOk.Visibility = problems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }

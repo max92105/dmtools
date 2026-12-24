@@ -1,6 +1,7 @@
 using Controllers.Controllers;
 using Data.Objects;
 using DMTools.Helpers;
+using DMTools.Core.Books;
 using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
@@ -243,7 +244,7 @@ namespace DMTools.Pages
             try
             {
                 string path = save.FileName;
-                await Task.Run(() => FeatBookExporter.ExportPdf(feats, options.BookTitle, options.Footer, options.Intro, path));
+                await Task.Run(() => EdgePdfPrinter.Print(FeatBook.Build(LegacyCopies.Of(feats), new BookOptions(options.BookTitle, options.Footer, options.Intro)).ToHtml(), path));
                 NotificationHelper.NewNotification("Export to PDF", $"{feats.Count} feats exported", Notifications.Wpf.NotificationType.Success);
                 DefaultApplication.Open(path);
             }

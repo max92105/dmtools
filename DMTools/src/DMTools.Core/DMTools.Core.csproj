@@ -2,11 +2,20 @@
 
   <!--
     What DM Tools does, without any user interface: the use cases, and the interfaces they need from the outside
-    world (Persistence/: the repositories), implemented by the Persistence and Infrastructure projects.
+    world (Persistence/: the repositories; Books/IPdfRenderer), implemented by the Persistence and Infrastructure
+    projects. Templates, fonts and images are built in (EmbeddedFiles), so nothing has to be found next to the program.
   -->
 
   <ItemGroup>
+    <EmbeddedResource Include="Books\Template\**\*" Exclude="Books\Template\**\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DMTools.Domain\DMTools.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DMTools.Core.Tests" />
   </ItemGroup>
 
 </Project>

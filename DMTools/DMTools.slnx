@@ -24,6 +24,7 @@
     <Project Path="legacy/DMTools.Wpf/DMTools.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DMTools.Core.Tests/DMTools.Core.Tests.csproj" />
     <Project Path="tests/DMTools.DatabaseBuilder.Tests/DMTools.DatabaseBuilder.Tests.csproj" />
     <Project Path="tests/DMTools.Domain.Tests/DMTools.Domain.Tests.csproj" />
     <Project Path="tests/DMTools.Migrations.Tests/DMTools.Migrations.Tests.csproj" />

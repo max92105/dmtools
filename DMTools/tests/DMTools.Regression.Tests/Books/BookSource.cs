@@ -1,10 +1,10 @@
-using DMTools.Helpers.Book;
+using DMTools.Core.Books;
 
-namespace DMTools.Regression.Tests.Legacy;
+namespace DMTools.Regression.Tests.Books;
 
 /// <summary>
 /// The content of a book document: its blocks, before book.js lays them out. The page around them (styles, fonts and
-/// scripts inlined from Html/Book) is left out: it is the same for every export.
+/// scripts inlined from Books/Template) is left out: it is the same for every export.
 /// </summary>
 internal static class BookSource
 {

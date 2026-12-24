@@ -1,4 +1,6 @@
 using Data.Objects;
+using DMTools.Core.Books;
+using DMTools.Helpers;
 using DMTools.Helpers.Book;
 using System;
 using System.Collections.Generic;
@@ -73,18 +75,18 @@ namespace DMTools.Pages
         {
             var feat = CurrentFeat();
             if (string.IsNullOrWhiteSpace(feat.Name)) feat.Name = "Feat Name";
-            return string.Join("\n", FeatBookExporter.EntryBlocks(feat));
+            return string.Join("\n", FeatBook.EntryBlocks(LegacyCopies.Of(feat)));
         }
 
         /// <summary>Shows what the ability score increase prints as, and the problems found in the feat.</summary>
         private void UpdateChecks()
         {
             var feat = CurrentFeat();
-            var problems = FeatBookExporter.Check(feat).Where(p => !p.StartsWith("The feat needs a name")).ToList();
+            var problems = FeatBook.Check(LegacyCopies.Of(feat)).Where(p => !p.StartsWith("The feat needs a name")).ToList();
             icChecks.ItemsSource = problems;
             tbChecksOk.Visibility = problems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            var increases = FeatBookExporter.DescribeIncrease(feat.AbilityIncrease, official: !IsHomebrew(feat));
+            var increases = FeatBook.DescribeIncrease(feat.AbilityIncrease, official: !IsHomebrew(feat));
             tbAbilityHint.Text = increases.Count == 0
                 ? "e.g. +1 Strength  ·  +1 to Strength or Dexterity  ·  +1 to any ability score  ·  +2 Wisdom (max 22)"
                 : "Prints as: " + string.Join(" ", increases);
@@ -96,11 +98,11 @@ namespace DMTools.Pages
             return new Feat
             {
                 Id = _original?.Id ?? Guid.Empty,
-                Name = FeatTextCleaner.Name(txtName.Text),
+                Name = EntryTextCleaner.Name(txtName.Text),
                 Source = string.IsNullOrWhiteSpace(cboSource.Text) ? Homebrew : cboSource.Text.Trim(),
-                Prerequisite = FeatTextCleaner.Prerequisite(txtPrerequisite.Text),
-                AbilityIncrease = FeatTextCleaner.AbilityIncrease(txtAbility.Text),
-                Description = FeatTextCleaner.Description(txtDescription.Text),
+                Prerequisite = EntryTextCleaner.Prerequisite(txtPrerequisite.Text),
+                AbilityIncrease = EntryTextCleaner.AbilityIncrease(txtAbility.Text),
+                Description = EntryTextCleaner.Description(txtDescription.Text),
             };
         }
 
@@ -177,7 +179,7 @@ namespace DMTools.Pages
                 return;
             }
 
-            var problems = FeatBookExporter.Check(feat);
+            var problems = FeatBook.Check(LegacyCopies.Of(feat));
             if (problems.Count > 0 &&
                 MessageBox.Show("This feat may not print the way you mean:\n\n• " + string.Join("\n• ", problems) + "\n\nSave it anyway?",
                     "Feat", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)

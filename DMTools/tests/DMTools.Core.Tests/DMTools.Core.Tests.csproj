@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Unit tests of the use cases: no database, no browser, no files outside a temporary folder. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DMTools.Core\DMTools.Core.csproj" />
+  </ItemGroup>
+
+</Project>

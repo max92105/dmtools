@@ -1,3 +1,4 @@
+using DMTools.Core.Books;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using Newtonsoft.Json;
