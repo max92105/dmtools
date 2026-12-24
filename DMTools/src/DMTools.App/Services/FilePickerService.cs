@@ -12,6 +12,8 @@ internal sealed class FilePickerService(AppWindows windows) : IFilePickerService
         IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
+            // Not the folder the program was started from, which a dialog shows by default on Linux.
+            SuggestedStartLocation = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents),
             SuggestedFileName = suggestedName,
             DefaultExtension = kind.Extension.TrimStart('.'),
             ShowOverwritePrompt = true,

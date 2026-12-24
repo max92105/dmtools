@@ -732,6 +732,39 @@ fontconfig libwebkit2gtk-4.1-0`; the app published `linux-x64` self-contained an
 tests → monster list → monster editor view model and rules → editor view, live preview, export → smoke run and CI →
 WSL run and phase review.
 
+**Delivered (2026-12-24)**, with these choices made on the way:
+- Projects `DMTools.Presentation`, `DMTools.App`, `DMTools.Presentation.Tests`, `DMTools.App.Tests`. The monster list and
+  editor work as designed: live preview, free text kept, whole saves, leave guard, copy, delete, export.
+- Facts found on the way:
+  - The Windows manifest (supported OS) is required: without it the web view's native window cannot be created.
+  - Avalonia's headless session must be one per test assembly: the default, one per test, never finishes disposing in
+    12.2.2.
+  - .NET gives an empty application data path when `~/.local/share` does not exist yet (a new Linux account): the folder
+    is now created (`UserFolders`). Found by the WSL run.
+  - The web view can print a page to PDF on the three systems (`NativeWebView.PrintToPdfStreamAsync`): phase 5 checks
+    whether it can replace the planned chrome-headless-shell download for the book exports.
+- Pages are created by `NavigationService` outside the container (which kept every disposable page until the app
+  closed); a page is asked about unsaved changes only when it is left for good, and closing the window asks every open
+  page.
+- Old text fields: only the text of a list left empty is cleared on save (an archive import would bring it back);
+  the text of a list with entries is kept (it may hold wording the list cannot).
+- Independent review: no critical issue; its findings are fixed (see the "review fixes" commit). Not done: the action
+  and trait libraries and "Generate" (phase 5, as designed).
+
+**Gate result (2026-12-24): go.**
+- Technical checklist:
+  - Windows 11 (this PC): app, editor, live preview in WebView2, edit and save, the unsaved-changes dialog over the
+    preview, the system's save dialog for an export (the archive imports back), dark title bar, `--smoke` exit 0.
+  - Linux (WSL2 + WSLg, Ubuntu 26.04, WebKitGTK 2.52.6): window, fonts, preview, edit and save, the GTK save dialog
+    for an export (the archive imports back), the unsaved-changes dialog, `--smoke` exit 0. WSLg draws its own title
+    bar; a real Linux desktop is tried in phase 6.
+  - Headless UI tests pass on Windows; on Linux and macOS they, and the CI smoke runs, run at the owner's next push.
+  - Not checked: Windows 10 (no machine); macOS beyond CI (the friend, phase 6).
+- Effort: the skeleton and the spike (the monster editor, the hardest screen) took one long session, with the review
+  and its fixes. The patterns the other screens reuse are written (navigation, dialogs, editable lists, list sections,
+  preview, free-text fields, whole saves): phase 5 is re-estimated at 15–25 sessions (was 25–35), to be checked after
+  its first two screens.
+
 ### Phase 5: port the screens
 
 Order (each step: view model with its unit tests, view with a headless UI test of the screen's main flow, reviewed
@@ -808,7 +841,7 @@ maintained, cross-platform library). If nobody has an old SQLite database any mo
 | 2 Core (use cases) + PDF | 3–5 |
 | 3 Windows installer | 2–3 |
 | 4 Avalonia foundations + spike + gate | 4–6 |
-| 5 Screens (MVVM) | 25–35 |
+| 5 Screens (MVVM) | 25–35 (re-estimated at 15–25 after the phase 4 spike) |
 | 6 macOS/Linux packages | 3–4 |
 | 7 Removal and finish | 1–2 |
 | **Total** | **about 45–65** (tests are included in each phase, not an extra phase) |
@@ -862,3 +895,4 @@ None at the moment. Answered on 2026-12-23:
   folder until phase 7, view models in a project without Avalonia, UI tests on `Avalonia.Headless` under xUnit 4, free
   text kept through the editor, the web view's airspace, static Gelasio files, a CI smoke run on macOS and Linux, the
   gate split into a technical checklist and an effort measure; the action and trait libraries stay in phase 5.
+- 2026-12-24: phase 4 delivered; gate passed (see the "Delivered" notes and "Gate result" under phase 4).
