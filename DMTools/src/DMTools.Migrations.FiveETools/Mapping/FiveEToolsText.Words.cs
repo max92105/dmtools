@@ -1,0 +1,42 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+
+namespace DMTools.Migrations.FiveETools.Mapping;
+
+/// <summary>Small helpers for words, as 5e.tools writes them.</summary>
+public static partial class FiveEToolsText
+{
+    /// <summary>1 → "1st", 2 → "2nd", 3 → "3rd", 4 → "4th".</summary>
+    public static string Ordinal(int number) => number switch
+    {
+        1 => "1st",
+        2 => "2nd",
+        3 => "3rd",
+        _ => number.ToString(CultureInfo.InvariantCulture) + "th",
+    };
+
+    /// <summary>"ADULT red DRAGON" → "Adult Red Dragon"; null, empty or blank text kept as it is.</summary>
+    [return: NotNullIfNotNull(nameof(text))]
+    public static string? TitleCase(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? text : CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.Trim().ToLowerInvariant());
+
+    /// <summary>The text trimmed, its first letter in capital.</summary>
+    public static string CapitalizeFirst(string? text)
+    {
+        string trimmed = (text ?? "").Trim();
+        return trimmed.Length == 0 ? trimmed : char.ToUpperInvariant(trimmed[0]) + trimmed[1..];
+    }
+
+    /// <summary>"a, b, and c" (5e.tools joinConjunct).</summary>
+    public static string JoinConjunct(IList<string> items, string conjunction = "and")
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items.Count switch
+        {
+            0 => "",
+            1 => items[0],
+            2 => items[0] + " " + conjunction + " " + items[1],
+            _ => string.Join(", ", items.Take(items.Count - 1)) + ", " + conjunction + " " + items[^1],
+        };
+    }
+}

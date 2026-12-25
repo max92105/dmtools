@@ -2,6 +2,7 @@
 #nullable disable
 #pragma warning disable
 
+using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.Domain;
 using DMTools.Domain.Classes;
 using DMTools.Domain.Feats;
@@ -18,7 +19,7 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using T = DMTools.Migrations.FiveETools.FiveEToolsText;
+using T = DMTools.Migrations.FiveETools.Mapping.FiveEToolsText;
 
 namespace DMTools.Migrations.FiveETools
 {

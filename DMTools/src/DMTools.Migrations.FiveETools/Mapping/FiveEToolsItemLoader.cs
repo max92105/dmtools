@@ -2,6 +2,7 @@
 #nullable disable
 #pragma warning disable
 
+using DMTools.Migrations.FiveETools.Mapping;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
