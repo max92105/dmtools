@@ -1,5 +1,6 @@
 using DMTools.Domain.Monsters;
 using DMTools.Persistence.Repositories;
+using DMTools.TestKit.Databases;
 
 namespace DMTools.Persistence.Tests.Legacy;
 
@@ -21,7 +22,45 @@ public sealed class DmTools1UserDatabaseTests(DmTools1UserDatabase userDatabase)
         Assert.Equal(14, statBlock.AbilityScores[1].Score);
         Assert.Equal(["Multiattack", "Scimitar"], statBlock.Actions.Select(action => action.Name));
         Assert.Equal("Nimble Escape", Assert.Single(statBlock.Traits).Name);
-        Assert.Equal(SpeedTypes.Walk, Assert.Single(statBlock.Speeds).SpeedType);
+        Assert.Equal([(SpeedTypes.Walk, 30), ("Climb", 20)], statBlock.Speeds.Select(speed => (speed.SpeedType, speed.Value)));
+    }
+
+    [Fact]
+    public void The_lists_of_the_monster_editor_windows_read_back()
+    {
+        MonsterStatBlock statBlock = new MonsterRepository(_database.Connection).FindStatBlock(userDatabase.GoblinId)!;
+
+        Assert.Equal(("Darkvision", 60), (Assert.Single(statBlock.Senses).SenseType, statBlock.Senses[0].Value));
+        Assert.Equal([17], statBlock.ArmorClasses.Where(entry => entry.Label == "shield").Select(entry => entry.Value));
+        Assert.Equal(
+            [("Fire", "Resistance", 0, 0), ("Piercing", "Vulnerability", 1, 4)],
+            statBlock.DamageModifiers.Select(modifier => (modifier.DamageType, modifier.ModifierType, modifier.DiceCount, modifier.DiceSize)));
+    }
+
+    [Fact]
+    public void Races_classes_and_house_rules_read_back()
+    {
+        var races = new RaceRepository(_database.Connection);
+        Domain.Races.Race race = races.GetRaces().Single(found => found.Name == "Homebrew Race");
+        Assert.Equal("Nimble", Assert.Single(races.GetTraits(), trait => trait.RaceId == race.Id).Name);
+
+        var classes = new CharacterClassRepository(_database.Connection);
+        Domain.Classes.CharacterClass characterClass = classes.GetClasses().Single(found => found.Name == "Homebrew Class");
+        Assert.Equal((8, "Ki", "Wander"), (characterClass.HitDie, Assert.Single(characterClass.Columns).Name, Assert.Single(characterClass.Features).Name));
+        Assert.Equal("Path of Roads", Assert.Single(classes.GetSubclasses(), subclass => subclass.ClassId == characterClass.Id).Name);
+
+        List<string> rules = [.. new HouseRuleRepository(_database.Connection).GetAll().Select(rule => rule.Title)];
+        Assert.True(rules.IndexOf("Critical Fumbles") < rules.IndexOf("Flanking"));
+    }
+
+    [Fact]
+    public void A_renamed_item_renames_its_loot_lines_and_a_deleted_item_is_gone()
+    {
+        var loot = new LootTableRepository(_database.Connection);
+        Domain.Loot.LootTable table = loot.GetTables().Single(found => found.Name == "Goblin pockets");
+
+        Assert.Equal("Lucky Copper Coin", Assert.Single(loot.GetEntries(table.Id)).Name);
+        Assert.Contains(new ItemRepository(_database.Connection).GetAll(), item => item.Name == "Lucky Copper Coin");
     }
 
     [Fact]
@@ -67,8 +106,8 @@ public sealed class DmTools1UserDatabaseTests(DmTools1UserDatabase userDatabase)
         Assert.Equal(3, Assert.Single(encounters.GetEntries(encounter.Id)).Quantity);
 
         Assert.Contains(new FeatRepository(_database.Connection).GetAll(), feat => feat.Name == DmTools1UserDatabase.HomebrewFeatName);
-        Assert.Contains(new MonsterTypeRepository(_database.Connection).GetTypes(), type => type.Name == DmTools1UserDatabase.CustomMonsterType);
-        Assert.Equal("Goblin pockets", new LootTableRepository(_database.Connection).GetTables()[0].Name);
+        Assert.Contains(new MonsterTypeRepository(_database.Connection).GetTypes(), type => type.Name == DmTools1UserDatabase.CustomMonsterType + " Construct");
+        Assert.Contains(new LootTableRepository(_database.Connection).GetTables(), table => table.Name == "Goblin pockets");
     }
 
     public void Dispose() => _database.Dispose();

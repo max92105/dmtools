@@ -26,6 +26,9 @@ internal sealed class TestDatabase : IDisposable
 
     public static TestDatabase CreateEmpty() => new(TemporaryFile.Create(".db"));
 
+    /// <summary>A copy of the database file, deleted with the test database.</summary>
+    public static TestDatabase CopyOf(string path) => new(TemporaryFile.CopyOf(path));
+
     public static MigrationRunner Runner(IEnumerable<Migration> migrations) =>
         new(migrations, TimeProvider.System, NullLogger<MigrationRunner>.Instance);
 

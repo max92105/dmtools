@@ -2,6 +2,7 @@ using DMTools.Domain.Feats;
 using DMTools.Persistence.Documents;
 using DMTools.Persistence.Tests.Legacy;
 using DMTools.TestKit;
+using DMTools.TestKit.Databases;
 using LiteDB;
 
 namespace DMTools.Persistence.Tests.Documents;

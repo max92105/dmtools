@@ -7,6 +7,9 @@ using Data.Objects;
 using DMTools.Core.Monsters;
 using DMTools.Persistence.Repositories;
 using DMTools.TestKit;
+using DMTools.TestKit.Databases;
+using DMTools.TestKit.Fakes;
+using DMTools.TestKit.Monsters;
 using Newtonsoft.Json;
 
 namespace DMTools.Persistence.Tests.Legacy;
@@ -38,6 +41,41 @@ public sealed class DmTools1ReadsArchivesTests(DmTools1UserDatabase userDatabase
             Assert.Contains((Data.Constants.SkillTypes.StealthId, (short)DmTools1UserDatabase.GoblinStealthBonus), SkillsOf(importedId, target.Path));
             Assert.Equal(6, new CharacteristicFactory().GetObjectsByMonsterId(importedId).Count);
             Assert.NotEmpty(new ActionFactory().GetObjectsMonsterId(importedId));
+        }
+        finally
+        {
+            DatabaseInfo.DatabasePath = previousPath;
+        }
+    }
+
+    /// <summary>The reference archive (approved in the regression tests): DM Tools 1.x imports every part of it.</summary>
+    [Fact]
+    public void DM_Tools_1_imports_every_part_of_the_reference_archive()
+    {
+        var monsters = new InMemoryMonsterRepository();
+        monsters.Save(ReferenceStatBlock.Create());
+        using var exported = new MemoryStream();
+        new MonsterArchive(monsters, new InMemoryMonsterTypeRepository()).Export([ReferenceStatBlock.MonsterId], exported);
+
+        using TemporaryFile target = userDatabase.CreateCopy();
+        Guid id = ImportLikeDmTools1(exported.ToArray(), target.Path);
+
+        string previousPath = DatabaseInfo.DatabasePath;
+        DatabaseInfo.DatabasePath = target.Path;
+        try
+        {
+            Monster monster = new MonsterFactory().GetObject(id);
+            Assert.Equal((ReferenceStatBlock.Name, "chromatic", (short)18, (short)178, 10m), (monster.Name, monster.Subtype, monster.ArmorClass, monster.HitPoints, monster.ChallengeRating));
+            List<Data.Objects.Action> actions = new ActionFactory().GetObjectsMonsterId(id);
+            Assert.Equal(7, actions.Count);
+            Assert.Equal((1, 1, 1, 1), (actions.Count(action => action.IsLegendary), actions.Count(action => action.IsLair), actions.Count(action => action.IsBonus), actions.Count(action => action.IsReaction)));
+            Assert.Contains(SkillsOf(id, target.Path), skill => skill.SkillTypeId == Data.Constants.SkillTypes.SleightOfHandId && skill.Save == 5);
+            Assert.Equal(3, SkillsOf(id, target.Path).Count);
+            Assert.Equal(6, new CharacteristicFactory().GetObjectsByMonsterId(id).Count);
+            Assert.Equal(2, new SpecialAbilityFactory().GetObjectsByMonsterId(id).Count);
+            Assert.Equal((2, 2, 2, 2), (new SpeedFactory().GetObjectsByMonsterId(id).Count, new SenseFactory().GetObjectsByMonsterId(id).Count,
+                new DamageModifierFactory().GetObjectsByMonsterId(id).Count, new ArmorClassEntryFactory().GetObjectsByMonsterId(id).Count));
+            Assert.Contains(new DamageModifierFactory().GetObjectsByMonsterId(id), modifier => modifier.DiceCount == 2 && modifier.DiceSize == 6);
         }
         finally
         {

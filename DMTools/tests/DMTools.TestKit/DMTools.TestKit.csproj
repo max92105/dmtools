@@ -8,6 +8,8 @@
   <ItemGroup>
     <!-- Every test project that references the kit gets a copy of the shipped database in its output folder. -->
     <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />
+    <!-- What DM Tools 1.x's data code wrote in a user database (DmTools1UserDatabase). -->
+    <Content Include="Databases\DmTools1UserDocuments.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

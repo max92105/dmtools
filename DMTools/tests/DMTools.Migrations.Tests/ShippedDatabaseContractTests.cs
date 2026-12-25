@@ -1,6 +1,7 @@
 using DMTools.Migrations.FiveETools;
 using DMTools.Migrations.Running;
 using DMTools.TestKit;
+using DMTools.TestKit.Databases;
 using LiteDB;
 
 namespace DMTools.Migrations.Tests;
@@ -60,6 +61,22 @@ public sealed class ShippedDatabaseContractTests
     }
 
     [Fact]
+    public void A_user_database_of_the_WPF_app_upgrades_without_losing_what_the_user_wrote()
+    {
+        using var userDatabase = new DmTools1UserDatabase();
+        using TemporaryFile copy = userDatabase.CreateCopy();
+        using TestDatabase database = TestDatabase.CopyOf(copy.Path);
+        Dictionary<string, string> before = WrittenByTheUser(database);
+        database.Forget(ShippedVersions);
+
+        database.MigrateAsDmTools();
+
+        Dictionary<string, string> after = WrittenByTheUser(database);
+        Assert.Equal(before.Keys.Order(), after.Keys.Order());
+        Assert.Empty(before.Where(document => after[document.Key] != document.Value).Select(document => document.Key + " | " + document.Value + " | " + after[document.Key]));
+    }
+
+    [Fact]
     public void DM_Tools_never_ships_the_build_only_migrations()
     {
         IReadOnlySet<long> buildOnly = MigrationCatalog.In(FiveEToolsMigrations.Assembly).Select(migration => migration.Version).ToHashSet();
@@ -70,6 +87,12 @@ public sealed class ShippedDatabaseContractTests
         Assert.NotEmpty(buildOnly);
         Assert.DoesNotContain(database.AppliedVersions(), buildOnly.Contains);
     }
+
+    /// <summary>The documents the user wrote in the WPF app, as JSON, by collection and id.</summary>
+    private static Dictionary<string, string> WrittenByTheUser(TestDatabase database) =>
+        database.Connection.Read(connection => DmTools1UserDatabase.WrittenIds()
+            .SelectMany(collection => collection.Value.Select(id => (Key: collection.Key + "/" + id.ToString(), Document: connection.GetCollection(collection.Key).FindById(id))))
+            .ToDictionary(document => document.Key, document => document.Document is null ? "(deleted)" : JsonSerializer.Serialize(document.Document)));
 
     /// <summary>Changes the description of the first matching document, as a user would in DM Tools; returns it.</summary>
     private static BsonDocument EditFirst(TestDatabase database, string collection, BsonExpression query)

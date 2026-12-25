@@ -1624,6 +1624,91 @@ packing and CI → the PDF engine download → guides → review fixes.
 Delete `legacy/DMTools.Wpf` and the obsolete adapters; final clean-up pass; README for developers (build, database,
 migrations, release).
 
+#### Phase 7 detailed design (2026-12-25, revised after the devil's-advocate review)
+
+**Decided with the owner (2026-12-25)**: the 5eTools importer (`DMTools.Migrations.FiveETools`, about 4,200 lines,
+the last code exempt from the standards) is brought to the standards in this phase.
+
+**Facts**: the WPF app is in `legacy/DMTools.Wpf`; its data code (`legacy/Controllers`, `legacy/Data`) is used only by
+the persistence tests: a DM Tools 1.x user database written by 1.x's own code (`DmTools1UserDatabase`), the WPF app
+reading what the new code writes (`WpfReadsNewDocumentsTests`), and 1.x reading the new archives
+(`DmTools1ReadsArchivesTests`). Phase 6 replaced the WPF app in the installer; installed WPF copies are updated to the
+new app; DM Tools 1.1 is only on the owner's PC, whose database was copied long ago.
+
+**Removed**:
+- `legacy/` entirely (the WPF app and its data code), its solution folder, `DMTools.CrossPlatform.slnf` (the whole
+  solution now builds on the three systems), the `IsLegacyCode` exemptions, the `legacy` exclusion of the format check.
+- The tests of the WPF app reading the new documents and of 1.x reading the new archives: nobody runs either any more.
+  The archives stay in 1.x's format (friends' old `.dmtm` files keep importing; recorded 1.x archives stay tested).
+- **The 1.x user database fixture becomes a file**: generated once by the 1.x data code before it is deleted, committed
+  under `tests/DMTools.TestKit/Databases/` (Git LFS, like the shipped database), copied by each test; its names and ids
+  stay constants. What it proves stays: a user database of 1.x reads, round-trips, and is upgraded without losing edits.
+
+**Obsolete adapters**:
+- The search for a running WPF app (`SingleInstanceLock.IsOlderWindowsAppRunning`): the lock file alone decides.
+- The first copy of DM Tools 1.1's database (`C:\Program Files\DMTools`, `DatabaseLocation.FirstCopySourcePath` and
+  `DatabaseCreation.CopiedFromEarlierDatabase`): never used by anyone but the owner, whose database exists.
+- The 16-bit guards that existed only for the WPF app: player characters and the fight (their repositories, the
+  `EnsureFits` overloads, the tests). The monster guard stays: monster archives are 1.x's format, 16-bit numbers. The
+  boxes and the initiative tracker keep their limits (they are sensible numbers, and nothing gains from more).
+- Comments that justify something by the WPF app sharing the database are rewritten or removed; "as 1.x" notes that
+  explain where a behaviour comes from stay.
+
+**The 5eTools importer to the standards**: analyzers, nullable, format and documentation on, as every project;
+methods made small, repeated patterns written once, names that say what they do; behaviour unchanged. **Proof**: the
+shipped database is rebuilt from nothing (`DMTools.DatabaseBuilder build`) before and after, and every collection's
+documents compared (the ids made by the import are new at each build: they are compared through the documents that
+reference them).
+
+**README for developers** (the repository's `README.md`): build and test, run the app, the database (the builder's
+commands, migrations, the shipped database in Git LFS), the installers and releases, the code standards and where the
+plan is; the structure table without `legacy`.
+
+**Order of work** (one commit each): the 1.x fixture as a file and the WPF removal → the obsolete adapters → the 5eTools
+importer → the README → review fixes.
+
+**Revised after the devil's-advocate review** (these replace what they contradict above; my choices, for the owner's
+review):
+- **The 1.x fixture is what the WPF app's data code writes** (friends' phase 3 installs), not 1.1: recorded once, before
+  that code is deleted, as the documents it added or changed and the ids it removed compared with the shipped database
+  (`tests/DMTools.TestKit/Databases/DmTools1UserDocuments.json`, LiteDB's JSON: each value keeps its type; about 29 KB,
+  no Git LFS), applied to a copy of the shipped database. The recording covers every way the WPF app wrote documents
+  (the monster editor and its windows, the skill window, a copy, characters, encounters, a fight, feats, races, classes,
+  house rules, types renamed, items renamed and deleted, loot tables); the database it rebuilds was compared by content
+  with one written by that code (identical). A real upgrade test is added: the shipped migrations forgotten, applied
+  again, every document the user wrote is unchanged (deletions included).
+- **The archive format stays 1.x's and is pinned**: friends who have not updated yet still import with 1.x. A reference
+  stat block with every kind of part (fixed ids) was exported and imported by 1.x's own code (every part read back);
+  its archive entries are approved files, and the writer must keep writing exactly them. `LegacyTypeNameBinder` and the
+  1.x fields the mapping ignores stay for good (a direct test of the binder is added).
+- **The 16-bit limits**: one named constant for the whole numbers DM Tools keeps (a Domain constant, used by the boxes,
+  the character dialog and the initiative tracker), with its real reason (every 1.x number fits, damage and healing cannot
+  overflow, a number opened is never changed); the guard that refuses numbers stays only for monsters, for the archive
+  format (renamed for it). The character and fight guards, their fakes' copies and tests go.
+- **The importer is proven unchanged step by step**: the shipped database itself is never rebuilt (every user database
+  is a copy of its ids); the proof builds into scratch files. Two builds of today's code under the same culture have
+  identical content (22 seconds each; the "before" kept outside the scratchpad). The comparer replaces each id by the
+  content of the document it names (a wrong reference changes the result), compares every collection as a multiset,
+  and also the indexes, the migration records (not their dates) and the import log (not its time); it is committed as a
+  database builder command (`compare`). Small characterisation tests on real 5e.tools entries are approved from today's
+  code first and stay in CI. The analyzer and nullable fixes come first (one commit, compared), then the structure, file
+  by file (each compared). Any difference is reverted, not accepted. The build-only migration versions and descriptions
+  are pinned by a test; Newtonsoft stays.
+- **Order of work, green at every commit**: (1a) the fixture recorded and the reference archive certified, with the
+  legacy code still there (the writer stays in history); (1b) `legacy/`, its exemptions, the format exclusion, the `.slnf`
+  and its CI uses, the WPF-only packages deleted; (2) the obsolete adapters, the limits and the dead code (the WPF
+  process search and `IsSameProgram`, the 1.1 copy and its parameter and docs, stale "Windows app" comments, a find-references
+  pass over `src`); (3) the importer, then the `IsLegacyCode` mechanism itself; (4) the README, `.gitignore`,
+  `.gitattributes`, the plan's stale sections and change log; (5) review fixes.
+- **The README covers** prerequisites (Git LFS, PowerShell 7 on macOS and Linux, the Linux libraries, a Chromium browser
+  for the PDF tests), build, test and the approved files, running the app, the database (the builder's commands, never
+  `build` over the shipped database, new 5e.tools data as a new build-only migration), the installers and releases (and
+  the macOS minutes), the logs, and what must never change (packId, channels, bundle id, program name, data folder, lock
+  file, migration versions, the archive format and its 16-bit numbers, the binder).
+- **Owner's data and local folders**: nothing deletes user data; the owner is told about `%LocalAppData%\DMTools\Preview`
+  and DM Tools 1.1's database (no longer read).
+
+
 ## 8. Prerequisites on the friends' machines
 
 The goal: nothing to install by hand where the system allows it; otherwise the app says exactly what to do.

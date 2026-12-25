@@ -1,0 +1,791 @@
+{
+    "actions": 
+    [
+        {
+            "_id": {"$guid": "77a7245e-c88d-4ced-ae74-c52f6cef5833"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "Name": "Multiattack",
+            "Description": "The goblin makes two attacks.",
+            "AttackBonus": 0,
+            "DamageBonus": 0,
+            "IsLegendary": false,
+            "IsBonus": false,
+            "IsReaction": false,
+            "IsLair": false,
+            "OverrideAttackBonus": false,
+            "SortOrder": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "a860c74e-d572-4b48-99c5-32a0fb496bf8"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "Name": "Scimitar",
+            "AttackBonus": 4,
+            "DamageDice": "1d6",
+            "DamageBonus": 2,
+            "IsLegendary": false,
+            "IsBonus": false,
+            "IsReaction": false,
+            "IsLair": false,
+            "DamageType": "slashing",
+            "OverrideAttackBonus": false,
+            "SortOrder": 1,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "d004328b-3841-4273-9a98-ee6597846abe"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Name": "Scimitar",
+            "AttackBonus": 4,
+            "DamageDice": "1d6",
+            "DamageBonus": 2,
+            "IsLegendary": false,
+            "IsBonus": false,
+            "IsReaction": false,
+            "IsLair": false,
+            "DamageType": "slashing",
+            "OverrideAttackBonus": false,
+            "SortOrder": 1,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "ed40463f-62b5-4fd4-8cd1-6844a883987c"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Name": "Multiattack",
+            "Description": "The goblin makes two attacks.",
+            "AttackBonus": 0,
+            "DamageBonus": 0,
+            "IsLegendary": false,
+            "IsBonus": false,
+            "IsReaction": false,
+            "IsLair": false,
+            "OverrideAttackBonus": false,
+            "SortOrder": 0,
+            "InternalState": "New"
+        }
+    ],
+    "activeInitiative": 
+    [
+        {
+            "_id": {"$guid": "10c117e3-4eb2-4e12-a821-d06540e78982"},
+            "WaveColor": "#E69A28",
+            "IsBlinded": false,
+            "IsCharmed": false,
+            "IsDeafened": false,
+            "IsFrightened": false,
+            "IsGrappled": false,
+            "IsIncapacitated": false,
+            "IsInvisible": false,
+            "IsParalyzed": false,
+            "IsPetrified": false,
+            "IsPoisoned": true,
+            "IsProne": false,
+            "IsRestrained": false,
+            "IsStunned": false,
+            "IsUnconscious": false,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "PlayerCharacterId": {"$guid": "00000000-0000-0000-0000-000000000000"},
+            "ItsTurn": true,
+            "Name": "1 - Legacy Goblin",
+            "DexterityModifier": 0,
+            "ArmorClass": 0,
+            "HitPoints": 5,
+            "MaxHitPoints": 7,
+            "HpPercent": 0.714285714,
+            "Initiative": 15,
+            "TieBreaker": 0,
+            "Wave": 1,
+            "ExhaustionLevel": 0,
+            "ApplyValue": "0",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "b41ed5f3-8062-4065-9bba-3453fa07e9ba"},
+            "WaveColor": "#E69A28",
+            "IsBlinded": false,
+            "IsCharmed": false,
+            "IsDeafened": false,
+            "IsFrightened": false,
+            "IsGrappled": false,
+            "IsIncapacitated": false,
+            "IsInvisible": false,
+            "IsParalyzed": false,
+            "IsPetrified": false,
+            "IsPoisoned": false,
+            "IsProne": false,
+            "IsRestrained": false,
+            "IsStunned": false,
+            "IsUnconscious": false,
+            "MonsterId": {"$guid": "00000000-0000-0000-0000-000000000000"},
+            "PlayerCharacterId": {"$guid": "00000000-0000-0000-0000-000000000000"},
+            "ItsTurn": false,
+            "Name": "Aria",
+            "DexterityModifier": 0,
+            "ArmorClass": 0,
+            "HitPoints": 0,
+            "MaxHitPoints": 0,
+            "HpPercent": 1.0,
+            "Initiative": 12,
+            "TieBreaker": 0,
+            "Wave": 0,
+            "ExhaustionLevel": 0,
+            "ApplyValue": "0",
+            "InternalState": "New"
+        }
+    ],
+    "armorClassEntries": 
+    [
+        {
+            "_id": {"$guid": "0cb853ca-50f0-4a2b-ba3c-d5b5a07c41f4"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Label": "shield",
+            "Value": 17,
+            "SortOrder": 1,
+            "Display": "shield: 17",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "f2f2c570-3467-4144-81cd-2425b7c4b377"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Label": "Default",
+            "Value": 10,
+            "SortOrder": 0,
+            "Display": "10",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "fd71cf30-f3b4-4382-8ba5-a1a58d501517"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "Label": "Default",
+            "Value": 10,
+            "SortOrder": 0,
+            "Display": "10",
+            "InternalState": "New"
+        }
+    ],
+    "characteristics": 
+    [
+        {
+            "_id": {"$guid": "01663d1d-20c7-4408-9c1d-fdcc58986578"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "399c5b0e-8ca9-40f7-8725-d32d91e05e27"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "10db57a0-9685-4c48-a061-6dc5eef2c1cb"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "101e14dc-3839-43a0-8a1f-93c37ac68991"},
+            "Score": 8,
+            "Modifier": -1,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "28725c3f-c09b-4027-b935-55b12b2dd532"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "2a992f03-0789-4000-a2d7-880e46f81c8a"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "44d95deb-0fc6-4422-9abb-e5d3887eae61"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "2776a74b-7b1f-4e3d-8ba4-d9355b1ccab5"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "4a81b7d6-726f-440d-b6cd-d5280d45c840"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "d0143a99-0c0a-42bd-b03c-3b1ee942f2c1"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "5265d914-07c2-43de-ab7a-1fc0abbfd28a"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "2776a74b-7b1f-4e3d-8ba4-d9355b1ccab5"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "8b539f98-0541-47aa-8bca-d5d792c5d0d9"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "399c5b0e-8ca9-40f7-8725-d32d91e05e27"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "973a679f-604d-40eb-941b-216cac911ec8"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "CharacteristicTypeId": {"$guid": "8cd29246-1cf6-4a2f-99b9-f12d65194367"},
+            "Score": 14,
+            "Modifier": 2,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "a75a8aec-3d2a-4414-bfea-d82541a9daa5"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "d0143a99-0c0a-42bd-b03c-3b1ee942f2c1"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "cbc83b80-3796-4178-98f3-947c67056568"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "2a992f03-0789-4000-a2d7-880e46f81c8a"},
+            "Score": 10,
+            "Modifier": 0,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "e2aba576-61bd-4ff5-8c7a-2d03b95f266f"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "101e14dc-3839-43a0-8a1f-93c37ac68991"},
+            "Score": 8,
+            "Modifier": -1,
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "fb466909-e5a7-48ba-b3ac-48622328024c"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "CharacteristicTypeId": {"$guid": "8cd29246-1cf6-4a2f-99b9-f12d65194367"},
+            "Score": 14,
+            "Modifier": 2,
+            "Save": 0,
+            "InternalState": "New"
+        }
+    ],
+    "classes": 
+    [
+        {
+            "_id": {"$guid": "3437a23e-2c5e-437b-8ea0-c1b276d897e0"},
+            "Name": "Homebrew Class",
+            "Source": "Homebrew",
+            "HitDie": 8,
+            "SubclassTitle": "Path",
+            "SavingThrows": "Dexterity, Wisdom",
+            "Description": "A wanderer.",
+            "Columns": 
+            [
+                {
+                    "Name": "Ki",
+                    "Values": 
+                    [
+                        "—",
+                        "2",
+                        "3"
+                    ]
+                }
+            ],
+            "Features": 
+            [
+                {
+                    "Level": 1,
+                    "Name": "Wander",
+                    "Description": "You wander.",
+                    "GainsSubclassFeature": false
+                }
+            ]
+        }
+    ],
+    "damageModifiers": 
+    [
+        {
+            "_id": {"$guid": "0c6470ae-b7d4-43b2-8927-b5df630235c4"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "DamageType": "Fire",
+            "ModifierType": "Resistance",
+            "DiceCount": 0,
+            "DiceSize": 0,
+            "SortOrder": 0,
+            "DiceNotation": "0d0",
+            "Display": "Fire Resistance (0d0)",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "a1c92077-80e9-4297-a141-88d70f4d34da"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "DamageType": "Piercing",
+            "ModifierType": "Vulnerability",
+            "DiceCount": 1,
+            "DiceSize": 4,
+            "SortOrder": 1,
+            "DiceNotation": "1d4",
+            "Display": "Piercing Vulnerability (1d4)",
+            "InternalState": "New"
+        }
+    ],
+    "encounterEntries": 
+    [
+        {
+            "_id": {"$guid": "fa28cfd0-dd9d-45a6-95cc-987e34c3ca87"},
+            "EncounterId": {"$guid": "11a73f07-d81c-4569-a9b5-ad6e6f0d0ccd"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "MonsterName": "Legacy Goblin",
+            "Quantity": 3,
+            "InternalState": "New"
+        }
+    ],
+    "encounters": 
+    [
+        {
+            "_id": {"$guid": "11a73f07-d81c-4569-a9b5-ad6e6f0d0ccd"},
+            "Name": "Ambush",
+            "InternalState": "New"
+        }
+    ],
+    "feats": 
+    [
+        {
+            "_id": {"$guid": "7a1d8c4c-b09f-4580-8b89-caa5385a59f6"},
+            "Name": "Homebrew Feat",
+            "Source": "Homebrew",
+            "Description": "Something new."
+        }
+    ],
+    "houseRules": 
+    [
+        {
+            "_id": {"$guid": "b3ed13bc-5182-4f4f-b3c0-77278e40f207"},
+            "Title": "Critical Fumbles",
+            "Content": "A natural 1 drops the weapon.",
+            "SortOrder": 0
+        },
+        {
+            "_id": {"$guid": "f69b03f6-3adc-469b-a70b-cf7b53a891e4"},
+            "Title": "Flanking",
+            "Content": "## Optional\nAdvantage when flanking.",
+            "SortOrder": 1
+        }
+    ],
+    "items": 
+    [
+        {
+            "_id": {"$guid": "2238321b-4a4a-4736-83f1-53a409593428"},
+            "Name": "Lucky Copper Coin",
+            "Category": "Wondrous Item",
+            "Rarity": "Common",
+            "IsMagic": false,
+            "RequiresAttunement": false
+        }
+    ],
+    "lootTableEntries": 
+    [
+        {
+            "_id": {"$guid": "cb6664df-d8ff-4fa3-a729-68f608d32ba5"},
+            "LootTableId": {"$guid": "a7f7248e-9990-41ee-988a-1f42127c0c47"},
+            "ItemId": {"$guid": "2238321b-4a4a-4736-83f1-53a409593428"},
+            "Name": "Lucky Copper Coin",
+            "Weight": 1,
+            "Quantity": "1",
+            "SortOrder": 0
+        }
+    ],
+    "lootTables": 
+    [
+        {
+            "_id": {"$guid": "a7f7248e-9990-41ee-988a-1f42127c0c47"},
+            "Name": "Goblin pockets"
+        }
+    ],
+    "monster_types": 
+    [
+        {
+            "_id": {"$guid": "c8dfe825-0851-4a64-b9a2-8868bda10d6e"},
+            "Name": "Clockwork Construct",
+            "InternalState": "Modified"
+        }
+    ],
+    "monsters": 
+    [
+        {
+            "_id": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Name": "Legacy Goblin",
+            "Size": "Medium",
+            "Type": "Humanoid",
+            "Alignment": "Neutral",
+            "ArmorClass": 10,
+            "HitPoints": 7,
+            "Languages": "Common, Goblin",
+            "ChallengeRating": {"$numberDecimal": "0.25"},
+            "ProficiencyBonus": 0,
+            "LegendaryActionCount": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "Name": "Legacy Goblin Boss",
+            "Size": "Medium",
+            "Type": "Humanoid",
+            "Alignment": "Neutral",
+            "ArmorClass": 10,
+            "HitPoints": 7,
+            "Languages": "Common, Goblin",
+            "ChallengeRating": {"$numberDecimal": "0.25"},
+            "ProficiencyBonus": 0,
+            "LegendaryActionCount": 0,
+            "InternalState": "New"
+        }
+    ],
+    "playerCharacters": 
+    [
+        {
+            "_id": {"$guid": "ed5da8cc-ca7e-4716-ac09-3faa4ab805d9"},
+            "Name": "Aria",
+            "ArmorClass": 10,
+            "InitiativeBonus": 0,
+            "Level": 5,
+            "MaxHp": 10,
+            "PassivePerception": 10,
+            "InternalState": "New"
+        }
+    ],
+    "raceTraits": 
+    [
+        {
+            "_id": {"$guid": "fdb52d7d-b030-4fe4-95e4-f9b879ca787a"},
+            "RaceId": {"$guid": "42f8efdf-c746-4ed4-8647-3eba5d1ea19f"},
+            "Name": "Nimble",
+            "Cost": 0,
+            "Description": "You move through larger creatures.",
+            "SortOrder": 0
+        }
+    ],
+    "races": 
+    [
+        {
+            "_id": {"$guid": "42f8efdf-c746-4ed4-8647-3eba5d1ea19f"},
+            "Name": "Homebrew Race",
+            "Description": "Small folk.",
+            "SortOrder": 99
+        }
+    ],
+    "senses": 
+    [
+        {
+            "_id": {"$guid": "690f7289-0d7b-4d8e-af6f-237c5239ae18"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SenseType": "Darkvision",
+            "Value": 60,
+            "SortOrder": 0,
+            "Display": "Darkvision 60 ft.",
+            "InternalState": "New"
+        }
+    ],
+    "skills": 
+    [
+        {
+            "_id": {"$guid": "0abc681b-402a-4826-bbe3-256f202d7eb1"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Persuasion",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "47d5d78b-ff2a-48c2-ba55-53ed459f1c1e"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "1418aa07-a3f4-40e9-856a-6ecbdb33927e"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Performance",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "887ee217-163d-4938-a1d8-f6e767d609c5"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "24712c67-9032-4150-8c41-81798de0bd38"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "AnimalHandling",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "886c05c7-3d9c-45b0-87ca-216b71d909bc"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "33124a75-c9c6-4882-8fe9-25502298d7be"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Stealth",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "c3b1adb9-73db-40a5-9b7e-6b3bb93b46d6"},
+            "Save": 6,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "3476a98f-4618-457c-9965-33c73112159e"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Insight",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "7bb93d48-b4ec-4af5-b75d-433bffc170ae"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "37d3d5de-f3a9-4eab-ade3-9ce1479dca24"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Religion",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "f9de3362-b90e-411e-8c4e-0b789ba879b8"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "3d8b95dc-a332-4cd3-bdae-3eb3be73a7e2"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Intimidation",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "cf572e73-3539-453a-9993-7c99f117ae0a"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "61d7c0b6-01a7-441c-9227-dcc57a4810e2"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Survival",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "18b8f0cf-00ee-47ac-b207-b99fbed6dc31"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "64a3e4be-1ad8-4e36-ac1a-e93308b30b22"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Deception",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "69ce9255-0b61-4628-9054-e5179740b346"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "81d032d3-3957-4fde-b7a2-d9fb796ca778"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Investigation",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "29ce9bab-55f7-434b-8566-8a1dfd6e534f"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "92d0465e-77ee-4f9c-b674-d9029da6536a"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "History",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "8187ded7-d483-4be3-9325-377e0c642cbd"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "a360e83a-8f97-4b64-9908-f6d80d8b6b2e"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Medicine",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "713e2b39-358b-4984-b668-fa1359ff9baf"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "c2b0ab0b-b86a-4c07-8888-35a4c8243fcb"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Athletics",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "cf72463a-79f8-450d-8813-4a16c8b9c958"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "d5c2450b-69ca-4643-ae7f-005d04f2e208"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Nature",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "f2a4a614-9d7f-4f97-8fa2-7a7fbaa136b5"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "d8648be2-e3c1-48ed-ac27-04b27deb8c1b"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Acrobatics",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "9573927d-9c94-421d-8b18-b2debeef8745"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "db07481d-8c59-47c4-a2fa-07d9c4ebe5db"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "SleightOfHand",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "2fa5771b-7a73-46db-91b1-9a9f1fb362c4"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "eb3dbda6-5b42-4055-a665-9e2dd48c8d6d"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Arcana",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "8ae70126-bc8d-47d7-b3a6-86e29790b1fd"},
+            "Save": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "f2e71bc3-26b9-4ae1-8e6d-e44be4088274"},
+            "_type": "Data.VirtualObject.DisplaySkill, Data",
+            "Name": "Perception",
+            "AbilityKey": "???",
+            "DefaultModifier": "+0",
+            "AbilityModifierValue": 0,
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SkillTypeId": {"$guid": "567426db-519a-410b-86c1-7a46293fed4c"},
+            "Save": 0,
+            "InternalState": "New"
+        }
+    ],
+    "specialAbilities": 
+    [
+        {
+            "_id": {"$guid": "5a18cb54-5163-424b-bc9d-1115200a6159"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "Name": "Nimble Escape",
+            "Description": "Disengage or Hide as a bonus action.",
+            "AttackBonus": 0,
+            "SortOrder": 0,
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "9d944a51-60f4-450a-bc3e-79f340e06540"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "Name": "Nimble Escape",
+            "Description": "Disengage or Hide as a bonus action.",
+            "AttackBonus": 0,
+            "SortOrder": 0,
+            "InternalState": "New"
+        }
+    ],
+    "speeds": 
+    [
+        {
+            "_id": {"$guid": "0d08a0bc-e020-427f-bafa-d4d40ee79cee"},
+            "MonsterId": {"$guid": "db7d5fdb-a771-406d-b25e-b04816c59712"},
+            "SpeedType": "Walk",
+            "Value": 30,
+            "SortOrder": 0,
+            "Display": "Walk 30 ft.",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "6ec95ec6-3597-485f-9613-aac92eb440ea"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SpeedType": "Climb",
+            "Value": 20,
+            "SortOrder": 1,
+            "Display": "Climb 20 ft.",
+            "InternalState": "New"
+        },
+        {
+            "_id": {"$guid": "85c65aa7-500f-4b36-948c-19b89f18333a"},
+            "MonsterId": {"$guid": "bf537d6a-7536-4a62-9775-4cc00dae88e2"},
+            "SpeedType": "Walk",
+            "Value": 30,
+            "SortOrder": 0,
+            "Display": "Walk 30 ft.",
+            "InternalState": "New"
+        }
+    ],
+    "subclasses": 
+    [
+        {
+            "_id": {"$guid": "6b9fb4d3-b569-45f8-9299-03006a76ed0e"},
+            "ClassId": {"$guid": "3437a23e-2c5e-437b-8ea0-c1b276d897e0"},
+            "Name": "Path of Roads",
+            "ShortName": "Roads",
+            "Source": "Homebrew",
+            "Columns": [],
+            "Features": 
+            [
+                {
+                    "Level": 3,
+                    "Name": "Road Sense",
+                    "Description": "You never get lost.",
+                    "GainsSubclassFeature": false
+                }
+            ]
+        }
+    ],
+    "$removed": 
+    {
+        "items": 
+        [
+            {"$guid": "43c31456-ab1b-443a-858a-7cc1df2e113c"}
+        ]
+    }
+}
