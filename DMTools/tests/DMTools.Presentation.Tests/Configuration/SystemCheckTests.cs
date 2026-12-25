@@ -1,3 +1,4 @@
+using DMTools.Core.Books;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Tests.Fakes;
 
@@ -85,12 +86,15 @@ public sealed class SystemCheckTests
     }
 
     [Fact]
-    public void Without_a_browser_the_PDF_line_says_what_to_install()
+    public async Task Without_a_browser_the_PDF_line_says_what_to_install_and_opens_Chrome_s_page()
     {
         SystemCheckLine pdf = new SystemCheck(new FixedSystemFacts(pdfBrowser: null), _outside, _outside, _notices).Lines[^1];
 
         Assert.True(pdf.IsWarning);
         Assert.Equal(SystemCheck.NoPdfBrowser, pdf.Detail);
+        Assert.Equal("Get Chrome", pdf.ActionText);
+        await pdf.Action!.ExecuteAsync(null);
+        Assert.Equal([PdfEngineNotFoundException.BrowserDownloadPage.ToString()], _outside.Opened);
     }
 
     private static bool IsWebView(SystemCheckLine line) => line.Name == "Web view (previews)";

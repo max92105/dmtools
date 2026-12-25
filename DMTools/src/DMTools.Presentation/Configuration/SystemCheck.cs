@@ -64,9 +64,10 @@ public sealed partial class SystemCheck
             : new SystemCheckLine(Name, CheckStatus.Warning, missing);
     }
 
-    private static SystemCheckLine PdfLine(string? browser) =>
+    private SystemCheckLine PdfLine(string? browser) =>
         browser is null
-            ? new SystemCheckLine(PdfName, CheckStatus.Warning, NoPdfBrowser)
+            ? new SystemCheckLine(PdfName, CheckStatus.Warning, NoPdfBrowser, "Get Chrome",
+                new AsyncRelayCommand(() => OpenPageAsync(PdfEngineNotFoundException.BrowserDownloadPage)))
             : new SystemCheckLine(PdfName, CheckStatus.Fine, browser);
 
     private AsyncRelayCommand OpenFolder(string folder) => new(async () =>

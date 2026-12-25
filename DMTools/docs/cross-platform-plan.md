@@ -28,7 +28,7 @@ each decision we take together; section 12 is the change log.
 | D4 | **MVVM** for the new UI (CommunityToolkit.Mvvm), dependency injection (Microsoft.Extensions.Hosting), services behind interfaces. This is the current Microsoft/Avalonia standard; it costs more than porting code-behind but makes the code testable on the three systems (section 4) | Agreed |
 | D5 | Installers and updates: **Velopack** on the three systems, packId `DMToolsApp` (never `DMTools`: Velopack deletes `%LocalAppData%\{packId}` on uninstall, and `%LocalAppData%\DMTools` holds the database) | Agreed |
 | D6 | Unknown friend machines: support the **most common installations** (D7) and **check/install prerequisites automatically where the system allows it**, with a short install guide per system (section 8) | Agreed |
-| D7 | Targets: Windows 10/11 x64; macOS 12+ on Apple Silicon (arm64) and Intel (x64); Linux x64 (Ubuntu/Debian, Fedora, Arch, openSUSE families). Linux arm64: build only if asked | Agreed |
+| D7 | Targets: Windows 10/11 x64; macOS 15+ on Apple Silicon (arm64) and Intel (x64) (2026-12-25: .NET 10 supports macOS 15 and later since September 2026; this said 12+); Linux x64 (Ubuntu/Debian, Fedora, Arch, openSUSE families). Linux arm64: build only if asked | Agreed |
 | D8 | The old **SQLite import** (section 9) is kept, ported to Microsoft.Data.Sqlite, as a command of the database builder (only the owner has an old SQLite database; it was never distributed) | Agreed |
 | D9 | The repo is restructured into `DMTools.*` projects (section 5); namespaces follow folders. Safe for the database: the shipped database stores no .NET type name (`_type`); user databases can (the WPF skill editor writes `Data.VirtualObject.DisplaySkill, Data`), so the persistence mapping resolves those names (phase 1) | Agreed |
 | D10 | **Tests are part of the structure from phase 0**: a regression baseline of today's behaviour first, then one test project per production project, an app test project, and CI on the three systems (section 5) | Agreed |
@@ -1489,6 +1489,111 @@ review):
 3. Prerequisite handling as in section 8; install guides for macOS and Linux written from a real test.
 4. Release workflow publishes the three systems.
 
+#### Phase 6 detailed design (2026-12-25, revised after the devil's-advocate review)
+
+**Decided with the owner (2026-12-25)**
+- **Windows switches to the new app now**: the Windows installer packages the Avalonia app; all three systems ship the
+  same app from the next release. Phase 7 then only deletes the WPF code.
+- **macOS is tested by a friend**: nobody here has a Mac; the macOS guide is written from Velopack's and Apple's
+  documented dialogs, marked "to confirm", and finished from the friend's try of the first draft release.
+
+**Facts checked** (Velopack 1.2.161 documentation and `vpk` help): macOS gives a `.pkg` (the user picks `/Applications`
+or `~/Applications`; it starts the app after) and a portable `.zip`; the bundle needs an `.icns` icon; macOS packages
+can only be made on a Mac. Linux gives one `.AppImage` (a PNG icon; any system can make it, `vpk [linux] pack`). Every
+system and processor needs its own channel (the default is the system's name, so two macOS builds would overwrite each
+other's release list). The documentation does not say what `vpk` does without an Apple identity; Apple Silicon refuses
+to run code without any signature. On this PC: WSL2 Ubuntu with WSLg and WebKitGTK (no .NET, no libfuse2), no DM Tools
+installed (`%LocalAppData%\DMToolsApp` absent).
+
+**The app** (`src/DMTools.App`):
+- `Program.Main` calls `VelopackApp.Build().Run()` first (its install, update and uninstall hooks exit before Avalonia
+  starts); no hooks of our own: the data stays outside the install folder on every system.
+- Its program is named `DMTools` (`DMTools.exe` on Windows, as the WPF app's): the Windows update replaces the WPF copy
+  under the same name, so the shortcuts stay right. `App.axaml` names the app "DM Tools" (the macOS menu bar).
+- The project's comment about a separate preview data folder is out of date (step 5.1 chose the user's folder): fixed.
+
+**One pack script** (`build/Pack.ps1 -Runtime win-x64|osx-arm64|osx-x64|linux-x64 [-Version x.y.z]`, PowerShell 7 on
+the three systems; it replaces `Pack-Windows.ps1`): the same version rules and `vpk` pin as phase 3; publishes the
+Avalonia app self-contained for the runtime; checks the published database is not a Git LFS pointer; packs into
+`artifacts/installer/<runtime>`:
+- `win-x64`: as phase 3 (packId `DMToolsApp`, channel `win`, `--framework webview2`, `DMTools.exe`, the `.ico`).
+- `osx-arm64`, `osx-x64` (on a Mac only): channels `osx-arm64` / `osx-x64`; the `.icns` made from the PNG with `sips`
+  and `iconutil`; bundle id `app.dmtools.DMToolsApp` (frozen once released); every program file **ad-hoc signed**
+  (`codesign --sign -`) before packing, so Apple Silicon runs it after "Open Anyway"; the `.pkg` only (no portable zip).
+- `linux-x64`: channel `linux-x64`; the PNG icon; category `Game` (a tabletop tool); the `.AppImage`.
+- Frozen from now on, like the Windows ones: these channels, the bundle id, the packId.
+- Icons: `build/icons/DMTools.png` (512 px) made once from the only icon there is (32 px, upscaled: the owner is asked
+  for a larger image).
+
+**CI**:
+- `build.yml`: on `main` and pull requests, each system packs (Windows `win-x64`; macOS `osx-arm64` and `osx-x64`;
+  Linux `linux-x64`), so a broken package shows before a release; not uploaded.
+- `release.yml`: on a `v*` tag, three jobs build, test and pack on their system and upload their files as artifacts;
+  a last job creates the draft release with every file and the guides (one place makes the release).
+
+**Prerequisites (section 8)**:
+- WebKitGTK on Linux: the phase 4 check and command stay (the preview says what to install).
+- **PDF without a browser** (macOS and Linux, section 8, agreed): when no Chromium browser is found, the export asks
+  "No browser that can print PDF was found (Chrome, Edge, Chromium or Brave). Download Google's printing engine
+  (chrome-headless-shell, about 100 MB, once)?"; it is downloaded from Chrome for Testing (the stable version, for the
+  system and processor) into the user's folder (`PdfEngine`), unpacked, made executable, and found by the locator after
+  the installed browsers. The Configuration's system check shows it. Not on Windows (Edge is always there).
+- macOS first opening: Privacy & Security → "Open Anyway" for the `.pkg`; the app installed by it is not quarantined.
+- Linux: `chmod +x` (or the file's properties); without FUSE 2 the AppImage runs with `--appimage-extract-and-run`
+  (the guide gives both, and the command to install `libfuse2`).
+
+**Guides**: `build/INSTALL-macOS.md`, `INSTALL-Linux.md` and their French versions (as the Windows ones): install, first
+opening, the web view and PDF engine, update (a newer `.pkg` / AppImage), uninstall (the data is kept: where it is), the
+log. The Windows guides stay, checked against the new app.
+
+**Verified on this PC**: the Windows switch (a WPF installer `1.2.0-test.1` built before the script changes, installed;
+the Avalonia `1.2.0-test.2` installed over it: same shortcuts, the app opens the user's database, looking only;
+uninstall keeps the data); the Linux AppImage packed here and run in WSL (looking only, in WSL's own home); the PDF
+engine download tested with a fake server. macOS: built by CI only; the friend's try finishes the guide.
+
+**Tests**: the pack script's version and runtime rules (a dry run), the Chrome for Testing reading (which file for which
+system), the download (a fake server: progress, a refused or broken download, unpacking, the executable bit), the
+locator finding the downloaded engine, the export's question (yes, no), the system check.
+
+**Order of work** (one commit each): the app and the pack script (Windows switched, verified) → Linux and macOS
+packing and CI → the PDF engine download → guides → review fixes.
+**Revised after the devil's-advocate review** (these replace what they contradict above):
+- **PDF without a browser** (owner's decision, 2026-12-25): no download. The export and the System check say that no
+  browser that prints PDF was found and offer a button that opens Chrome's download page (section 8 changed). The
+  download may come later if friends need it.
+- **One DM Tools at a time**: the check for a running WPF app (which takes no lock) now looks only on Windows, and only
+  at a `DMTools` program run from another file than this one: two launches of the new app, or Velopack's own run of it,
+  no longer look like the old app; the lock file decides between them.
+- **The rename leaves nothing behind**: `RootNamespace` stays `DMTools.App`; the book font's address names the new
+  assembly (a test checks the font is Gelasio); the CI smoke run, `app.manifest` and the stale comments follow; the app
+  is no longer called a "preview" (the main menu's version, the log's start line).
+- **An older app never opens a newer database**: the initializer refuses a database that has migrations it does not
+  know (a newer DM Tools updated it), with a message naming what to install, the database left as it is. On Linux and
+  macOS nothing stops a friend from running an old copy.
+- **macOS**: the bundle id is `io.github.max92105.dmtools` (frozen once released); the app gets its own macOS menu
+  ("About DM Tools", Quit) instead of Avalonia's. CI expands the `.pkg`, prints the generated `Info.plist`, checks the
+  main program's signature, and runs the app from the bundle (`--smoke`) on the Apple Silicon runner; the guide gives a
+  last-resort Terminal line (`xattr`) for "damaged". The minimum macOS is 15, the oldest .NET 10 supports (its support list,
+  September 2026; D7 said 12).
+- **Friendly file names**: the release job renames the files friends pick (`DM-Tools-Windows-Setup.exe`,
+  `DM-Tools-Mac-Apple-chip.pkg`, `DM-Tools-Mac-Intel.pkg`, `DM-Tools-Linux.AppImage`); Velopack's package and release
+  lists keep their names (later automatic updates read them). The guide says how to find a Mac's chip.
+- **CI cost** (a private repository: macOS minutes count ten times): one macOS job packs both processors in turn; in
+  `build.yml` packaging runs on `main` only when packaging files change (`build/`, the app project, the props files,
+  the workflows) or by hand; the release checks the expected file list before creating the draft.
+- **Linux guide**: one place for the AppImage (`~/Applications`, the old file replaced), how to make it executable in
+  the file manager, the FUSE 2 package by family (`libfuse2t64` on Ubuntu 24.04 and later, `libfuse2` on Debian and older
+  Ubuntu, `fuse-libs` on Fedora, `fuse2` on Arch, `libfuse2` on openSUSE) or `--appimage-extract-and-run`, and blank
+  previews with some graphics drivers (`WEBKIT_DISABLE_DMABUF_RENDERER=1`).
+- **Guides**: "Quit DM Tools before installing a new version" first; the data folder reached from Configuration →
+  System check rather than typed paths; what to delete for a full removal; for the Mac friend, a numbered checklist
+  (chip, Open Anyway, preview, PDF with and without Chrome, menu, update, uninstall, the System check report and log).
+- **Verified on this PC** (added): two launches of the new app at once; the book font. The Linux AppImage packed by CI is
+  run once the owner has pushed.
+- Left for later: a larger icon (the owner is asked; the placeholder is accepted knowingly until then).
+
+
+
 ### Phase 7: remove the WPF app and finish
 
 Delete `legacy/DMTools.Wpf` and the obsolete adapters; final clean-up pass; README for developers (build, database,
@@ -1502,7 +1607,7 @@ The goal: nothing to install by hand where the system allows it; otherwise the a
 |---|---|---|---|
 | .NET runtime | Included (self-contained) | Included | Included |
 | Web view (previews, stat blocks) | WebView2: installed by the installer if missing (Windows 11 has it) | WKWebView: part of macOS | **WebKitGTK 4.1 + libsoup3**: an AppImage cannot install system packages. The app detects it at start and shows the exact command for the distribution (from `/etc/os-release`: `apt`, `dnf`, `pacman`, `zypper`) with a Copy button; without it, everything works except previews and stat blocks |
-| PDF engine | Edge (always present) | Edge/Chrome/Chromium/Brave if installed; else one-time download of chrome-headless-shell (~100 MB) on first export, with consent | Same as macOS; on Linux arm64 a system Chromium is required |
+| PDF engine | Edge (always present) | Edge/Chrome/Chromium/Brave if installed; else the export says so, with a button to Chrome's download page (2026-12-25: the download of chrome-headless-shell planned here was dropped) | Same as macOS |
 | Opening the app the first time | Not signed: SmartScreen's "More info" → "Run anyway"; Smart App Control (some new Windows 11 PCs) blocks it unless turned off | Not notarised (no Apple Developer account): opened once, then System Settings → Privacy & Security → **Open Anyway** (macOS Sequoia removed right-click → Open) | AppImage: mark as executable (some distributions need `libfuse2`; the guide says how) |
 
 Install guides: `build/INSTALL-Windows.md`, `INSTALL-macOS.md`, `INSTALL-Linux.md`, short (the dialog texts quoted;

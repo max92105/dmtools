@@ -29,7 +29,7 @@
   <SolidColorBrush x:Key="RarityLegendaryBrush" Color="#F0A030" />
   <SolidColorBrush x:Key="RarityArtifactBrush" Color="#E0604C" />
 
-  <FontFamily x:Key="BookFont">avares://DMTools.App/Assets/Fonts#Gelasio</FontFamily>
+  <FontFamily x:Key="BookFont">avares://DMTools/Assets/Fonts#Gelasio</FontFamily>
   <!-- Symbols (arrows, crosses) the book font does not draw, and the few texts that were Segoe UI. -->
   <FontFamily x:Key="UiFont">fonts:Inter#Inter</FontFamily>
 </ResourceDictionary>

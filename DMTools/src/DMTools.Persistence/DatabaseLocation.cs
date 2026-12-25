@@ -6,8 +6,7 @@ namespace DMTools.Persistence;
 /// <param name="DatabasePath">The database DM Tools works on: the user's own, unless a tool or a test says otherwise.</param>
 /// <param name="ShippedDatabasePath">The database installed with DM Tools: the first database of a new user.</param>
 /// <param name="FirstCopySourcePath">
-/// A database copied, if present, when the user has none yet, before the shipped one: DM Tools 1.1's (Windows only), or
-/// the user's own for the preview of the new app.
+/// A database copied, if present, when the user has none yet, before the shipped one: DM Tools 1.1's (Windows only).
 /// </param>
 public sealed record DatabaseLocation(string DatabasePath, string ShippedDatabasePath, string? FirstCopySourcePath = null)
 {

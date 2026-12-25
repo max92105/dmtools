@@ -2,7 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:DMTools.App"
              x:Class="DMTools.App.App"
+             Name="DM Tools"
              RequestedThemeVariant="Dark">
+  <!-- The macOS app menu (the other systems have none): "About DM Tools" instead of Avalonia's own items. -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="About DM Tools" Click="OnAboutClicked" />
+    </NativeMenu>
+  </NativeMenu.Menu>
+
   <Application.DataTemplates>
     <app:ViewLocator />
   </Application.DataTemplates>

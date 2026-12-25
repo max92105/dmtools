@@ -2,7 +2,7 @@
 <!-- Windows: the app declares it supports Windows 10 and 11. Without it, Windows runs it in a compatibility mode in
      which the web view's native window cannot be created inside Avalonia's window. -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.0.0.0" name="DMTools.App" />
+  <assemblyIdentity version="1.0.0.0" name="DMTools" />
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <!-- Windows 10 and Windows 11 -->

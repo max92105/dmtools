@@ -12,7 +12,7 @@ public sealed class SingleInstanceLock : IDisposable
 {
     public const string FileName = "DMTools.lock";
 
-    /// <summary>The process name of the Windows app (DMTools.exe), released before it took the lock.</summary>
+    /// <summary>The process name of the WPF app (DMTools.exe), which takes no lock; this app's program has the same name.</summary>
     private const string WindowsAppProcessName = "DMTools";
 
     private readonly FileStream _lockFile;
@@ -38,16 +38,22 @@ public sealed class SingleInstanceLock : IDisposable
     }
 
     /// <summary>
-    /// Whether a Windows app released before the lock existed (phase 3's installer) is running: it does not take the lock,
-    /// so the new app looks for its process too.
+    /// Whether the WPF app (which takes no lock) is running: a <c>DMTools</c> program run from another file than this one.
+    /// Only on Windows, where it exists; another copy of this app, or Velopack running it to install or update, is the same
+    /// file and is left to the lock.
     /// </summary>
     public static bool IsOlderWindowsAppRunning()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
         using Process current = Process.GetCurrentProcess();
         Process[] windowsApps = Process.GetProcessesByName(WindowsAppProcessName);
         try
         {
-            return windowsApps.Any(process => process.Id != current.Id);
+            return windowsApps.Any(process => process.Id != current.Id && !IsSameProgram(process, Environment.ProcessPath));
         }
         finally
         {
@@ -55,6 +61,21 @@ public sealed class SingleInstanceLock : IDisposable
             {
                 process.Dispose();
             }
+        }
+    }
+
+    /// <summary>Whether the process runs this program's file; a process that cannot be read counts as another program.</summary>
+    public static bool IsSameProgram(Process process, string? programPath)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        try
+        {
+            return programPath is not null
+                && string.Equals(process.MainModule?.FileName, programPath, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            return false;
         }
     }
 

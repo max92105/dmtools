@@ -19,8 +19,8 @@ public sealed class MainMenuViewModel(INavigationService navigation) : PageViewM
 {
     public override string Title => "Main Menu";
 
-    /// <summary>"v1.2.0 preview": the version, which a friend gives when something fails.</summary>
-    public string Version { get; } = "v" + AppVersion.Of(typeof(MainMenuViewModel).Assembly) + " preview";
+    /// <summary>"v1.2.0": the version, which a friend gives when something fails.</summary>
+    public string Version { get; } = "v" + AppVersion.Of(typeof(MainMenuViewModel).Assembly);
 
     public IReadOnlyList<MainMenuEntry> Entries { get; } =
     [

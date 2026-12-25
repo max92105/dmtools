@@ -18,7 +18,7 @@ public sealed class DatabaseInitializerTests : IDisposable
         DatabaseInitializationResult result = Initialize(location);
 
         Assert.Equal(DatabaseCreation.CopiedFromShippedDatabase, result.Creation);
-        Assert.Equal(new FileInfo(location.ShippedDatabasePath).Length, new FileInfo(location.DatabasePath).Length);
+        Assert.Equal("shipped", OriginOf(location.DatabasePath));
     }
 
     [Fact]
@@ -48,6 +48,36 @@ public sealed class DatabaseInitializerTests : IDisposable
         DatabaseInitializationResult result = Initialize(Location(withShippedDatabase: false));
 
         Assert.Equal(DatabaseCreation.StartedEmpty, result.Creation);
+    }
+
+    [Fact]
+    public void A_database_a_newer_DM_Tools_updated_is_refused_and_left_as_it_is()
+    {
+        DatabaseLocation location = Location(withShippedDatabase: true);
+        _migrator.NewestVersion = 20;
+        Initialize(location);
+        DateTime written = File.GetLastWriteTimeUtc(location.DatabasePath);
+        _migrator.NewestVersion = 10;
+        _migrator.Pending = 1;
+
+        NewerDatabaseException refused = Assert.Throws<NewerDatabaseException>(() => Initialize(location));
+
+        Assert.Contains(location.DatabasePath, refused.Message, StringComparison.Ordinal);
+        Assert.False(new DatabaseConnection(location.DatabasePath).Read(FakeMigrator.WasApplied));
+        Assert.Equal(written, File.GetLastWriteTimeUtc(location.DatabasePath));
+    }
+
+    [Fact]
+    public void The_app_marks_the_database_and_the_same_or_a_newer_app_opens_it()
+    {
+        DatabaseLocation location = Location(withShippedDatabase: true);
+        Initialize(location);
+        Assert.Equal(10, new DatabaseConnection(location.DatabasePath).Read(database => database.GetCollection("_dmtools").FindById("newestMigration")["Version"].AsInt64));
+
+        _migrator.NewestVersion = 30;
+        Initialize(location);
+
+        Assert.Equal(30, new DatabaseConnection(location.DatabasePath).Read(database => database.GetCollection("_dmtools").FindById("newestMigration")["Version"].AsInt64));
     }
 
     [Fact]
@@ -144,6 +174,8 @@ public sealed class DatabaseInitializerTests : IDisposable
         public bool FailsAfterMarking { get; set; }
 
         public static bool WasApplied(ILiteDatabase database) => database.CollectionExists(MarkCollection);
+
+        public long NewestVersion { get; set; } = 10;
 
         public int CountPending(ILiteDatabase database) => WasApplied(database) ? 0 : Pending;
 

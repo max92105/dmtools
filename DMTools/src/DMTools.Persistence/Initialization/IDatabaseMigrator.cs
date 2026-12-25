@@ -5,6 +5,9 @@ namespace DMTools.Persistence.Initialization;
 /// <summary>Applies the migrations a database doesn't have yet (implemented by DMTools.Migrations).</summary>
 public interface IDatabaseMigrator
 {
+    /// <summary>The version of the newest migration this DM Tools has (0 for none).</summary>
+    long NewestVersion { get; }
+
     /// <summary>How many migrations <paramref name="database"/> doesn't have yet.</summary>
     int CountPending(ILiteDatabase database);
 

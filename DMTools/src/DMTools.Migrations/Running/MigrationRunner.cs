@@ -38,6 +38,8 @@ public sealed partial class MigrationRunner : IDatabaseMigrator
 
     public int CountPending(ILiteDatabase database) => Pending(database).Count;
 
+    public long NewestVersion => _migrations.Count == 0 ? 0 : _migrations[^1].Version;
+
     public int ApplyPending(ILiteDatabase database, CancellationToken cancellationToken)
     {
         IReadOnlyList<Migration> pending = Pending(database);

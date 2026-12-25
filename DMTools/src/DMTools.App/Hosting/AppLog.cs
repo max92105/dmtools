@@ -5,7 +5,7 @@ namespace DMTools.App.Hosting;
 /// <summary>What the app writes in its log.</summary>
 internal static partial class AppLog
 {
-    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "DM Tools {Version} (preview) started, database {DatabasePath}")]
+    [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "DM Tools {Version} started, database {DatabasePath}")]
     public static partial void Started(ILogger logger, string version, string databasePath);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Error, Message = "DM Tools could not start")]

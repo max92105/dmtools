@@ -1,7 +1,8 @@
-# Builds the Windows installer of a release and puts it in a draft GitHub release, when a version tag is pushed:
+# Builds the installers of a release on the three systems and puts them in a draft GitHub release, when a version tag is
+# pushed:
 #   git tag v1.2.0 && git push origin v1.2.0
 # The tag's numbers must be VersionPrefix in DMTools/Directory.Build.props. The owner checks the draft, publishes it,
-# and shares the Setup.exe (plan B: the app does not look for updates yet, see docs/cross-platform-plan.md, D11).
+# and shares the installers (plan B: the app does not look for updates yet, see docs/cross-platform-plan.md, D11).
 name: Release
 
 on:
@@ -12,40 +13,100 @@ permissions:
   contents: write
 
 jobs:
-  windows-installer:
+  windows:
     name: Windows installer
     runs-on: windows-latest
     defaults:
       run:
         working-directory: DMTools
         shell: pwsh
-    env:
-      TAG: ${{ github.ref_name }}
-
     steps:
       - uses: actions/checkout@v4
-
-      # The shipped database is stored with Git LFS.
       - uses: ./.github/actions/pull-lfs-files
-
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: DMTools/global.json
-
       - name: Build and test
         run: dotnet test --solution DMTools.slnx -c Release
-
       - name: Build the installer
-        run: ./build/Pack-Windows.ps1 -Version ($env:TAG.TrimStart('v'))
+        run: ./build/Pack.ps1 -Runtime win-x64 -Version ('${{ github.ref_name }}'.TrimStart('v'))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-win-x64
+          path: DMTools/artifacts/installer/win-x64/
 
-      # Every file vpk made (the Setup.exe, and the package and release list that automatic updates will read later)
-      # and the install guides. A version with a label (1.2.0-beta.1) is marked as a pre-release.
+  macos:
+    name: macOS packages
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/pull-lfs-files
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+      - name: Build and test
+        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release
+      # Both processors on the Apple Silicon runner, one after the other; the Apple Silicon one is started from its bundle.
+      - name: Build and check the packages
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./build/Pack.ps1 -Runtime osx-arm64 -Version $version
+          ./build/Test-MacPackage.ps1 -Runtime osx-arm64 -Run
+          ./build/Pack.ps1 -Runtime osx-x64 -Version $version
+          ./build/Test-MacPackage.ps1 -Runtime osx-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-osx-arm64
+          path: DMTools/artifacts/installer/osx-arm64/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-osx-x64
+          path: DMTools/artifacts/installer/osx-x64/
+
+  linux:
+    name: Linux AppImage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/pull-lfs-files
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+      - name: Build and test
+        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release
+      - name: Build the AppImage
+        run: ./build/Pack.ps1 -Runtime linux-x64 -Version ('${{ github.ref_name }}'.TrimStart('v'))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-x64
+          path: DMTools/artifacts/installer/linux-x64/
+
+  release:
+    name: Draft release
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      # Each runtime's files in their own folder (artifacts/packages/<runtime>): their release lists must not mix.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: DMTools/artifacts/packages
+      - name: Name the runtime folders
+        run: Get-ChildItem artifacts/packages -Directory | ForEach-Object { Rename-Item $_.FullName ($_.Name -replace '^package-', '') }
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          $version = $env:TAG.TrimStart('v')
-          $files = @((Get-ChildItem artifacts/installer -File).FullName) + @('build/INSTALL-Windows.md', 'build/INSTALL-Windows.fr.md')
-          $prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
-          gh release create $env:TAG --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @files
-          if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }
+        run: ./build/New-DraftRelease.ps1 -Tag '${{ github.ref_name }}' -Packages artifacts/packages

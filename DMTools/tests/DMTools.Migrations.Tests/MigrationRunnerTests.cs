@@ -22,6 +22,15 @@ public sealed class MigrationRunnerTests : IDisposable
     }
 
     [Fact]
+    public void The_newest_version_is_the_highest_migration_shipped()
+    {
+        var order = new List<long>();
+
+        Assert.Equal(5, TestDatabase.Runner([new RecordingMigration(1, order), new RecordingMigration(5, order), new RecordingMigration(4, order)]).NewestVersion);
+        Assert.Equal(0, TestDatabase.Runner([]).NewestVersion);
+    }
+
+    [Fact]
     public void An_applied_migration_is_not_applied_again()
     {
         var order = new List<long>();

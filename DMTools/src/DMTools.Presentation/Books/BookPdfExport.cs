@@ -116,7 +116,11 @@ public sealed partial class BookPdfExport : ObservableObject
         {
             _notices.Show("Export stopped.");
         }
-        catch (Exception exception) when (exception is PdfEngineNotFoundException or TimeoutException or InvalidOperationException
+        catch (PdfEngineNotFoundException exception)
+        {
+            await OfferBrowserAsync(exception.Message);
+        }
+        catch (Exception exception) when (exception is TimeoutException or InvalidOperationException
             or IOException or UnauthorizedAccessException or Win32Exception)
         {
             await _dialogs.ShowMessageAsync(DialogTitle, "The PDF could not be created. " + exception.Message);
@@ -127,6 +131,16 @@ public sealed partial class BookPdfExport : ObservableObject
             IsRunning = false;
             Progress = "";
             DeleteQuietly(temporaryPdf);
+        }
+    }
+
+    /// <summary>No browser that prints: says so, and opens Chrome's download page if the user wants.</summary>
+    private async Task OfferBrowserAsync(string message)
+    {
+        if (await _dialogs.ConfirmAsync(DialogTitle, "The PDF could not be created. " + message, "Get Chrome")
+            && !await _launcher.OpenWebPageAsync(PdfEngineNotFoundException.BrowserDownloadPage))
+        {
+            _notices.Show("The system could not open " + PdfEngineNotFoundException.BrowserDownloadPage);
         }
     }
 

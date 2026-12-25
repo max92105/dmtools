@@ -37,4 +37,7 @@ public static class CollectionNames
 
     /// <summary>The migrations applied to the database (kept by DMTools.Migrations).</summary>
     public const string AppliedMigrations = "_migrations";
+
+    /// <summary>What the app keeps about itself in the user's database (the newest migration of the app that opened it).</summary>
+    public const string AppMarks = "_dmtools";
 }

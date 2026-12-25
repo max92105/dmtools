@@ -3,7 +3,7 @@
         xmlns:shell="using:DMTools.Presentation.Shell"
         x:Class="DMTools.App.Views.MainWindow"
         x:DataType="shell:ShellViewModel"
-        Title="DM Tools (preview)"
+        Title="DM Tools"
         Width="1280" Height="820" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/DMTools.ico">

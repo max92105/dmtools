@@ -92,18 +92,33 @@ public sealed class BookPdfExportTests : IDisposable
     }
 
     [Fact]
-    public async Task A_failed_print_says_why_and_leaves_the_chosen_file_untouched()
+    public async Task Without_a_browser_the_export_says_why_offers_Chrome_and_leaves_the_chosen_file_untouched()
     {
         await File.WriteAllTextAsync(Pdf, "old", TestContext.Current.CancellationToken);
         _renderer.Failure = new PdfEngineNotFoundException();
         _dialogs.FormAnswers.Enqueue(Accept);
         _files.Paths.Enqueue(Pdf);
+        _dialogs.Confirmations.Enqueue(true);
 
         await _export.ExportAsync(Request());
 
         Assert.Equal("old", await File.ReadAllTextAsync(Pdf, TestContext.Current.CancellationToken));
         Assert.Contains(_dialogs.Asked, message => message.Contains("No browser that can create the PDF", StringComparison.Ordinal));
+        Assert.Equal([PdfEngineNotFoundException.BrowserDownloadPage.ToString()], _outside.Opened);
         Assert.False(_export.IsRunning);
+    }
+
+    [Fact]
+    public async Task Another_failed_print_says_why()
+    {
+        _renderer.Failure = new TimeoutException("The browser took too long.");
+        _dialogs.FormAnswers.Enqueue(Accept);
+        _files.Paths.Enqueue(Pdf);
+
+        await _export.ExportAsync(Request());
+
+        Assert.Contains("The PDF could not be created. The browser took too long.", _dialogs.Asked);
+        Assert.Empty(_outside.Opened);
     }
 
     [Fact]

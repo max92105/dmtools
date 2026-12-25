@@ -1,0 +1,37 @@
+# Builds and checks the macOS packages (build/Pack.ps1, build/Test-MacPackage.ps1) when the packaging changes on main,
+# or by hand (Actions → Package macOS → Run workflow). Not on every push: the repository is private, and a macOS
+# runner's minutes count ten times. Not uploaded: releases come from release.yml, which checks them the same way.
+name: Package macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'DMTools/build/**'
+      - 'DMTools/src/DMTools.App/**'
+      - 'DMTools/Directory.*.props'
+      - 'DMTools/dotnet-tools.json'
+      - '.github/**'
+
+jobs:
+  macos:
+    name: macOS packages
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: DMTools
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/pull-lfs-files
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: DMTools/global.json
+      - name: Build and check the packages
+        run: |
+          ./build/Pack.ps1 -Runtime osx-arm64
+          ./build/Test-MacPackage.ps1 -Runtime osx-arm64 -Run
+          ./build/Pack.ps1 -Runtime osx-x64
+          ./build/Test-MacPackage.ps1 -Runtime osx-x64
