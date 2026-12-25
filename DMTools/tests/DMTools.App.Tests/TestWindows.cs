@@ -17,11 +17,13 @@ namespace DMTools.App.Tests;
 internal static class TestWindows
 {
     public static ServiceProvider Services(
-        InMemoryMonsterRepository? monsters = null, InMemoryHouseRuleRepository? rules = null, InMemoryFeatRepository? feats = null) => new ServiceCollection()
+        InMemoryMonsterRepository? monsters = null, InMemoryHouseRuleRepository? rules = null, InMemoryFeatRepository? feats = null, InMemoryRaceRepository? races = null) =>
+        new ServiceCollection()
         .AddSingleton<IMonsterRepository>(monsters ?? new InMemoryMonsterRepository())
         .AddSingleton<IMonsterTypeRepository>(new InMemoryMonsterTypeRepository())
         .AddSingleton<IHouseRuleRepository>(rules ?? new InMemoryHouseRuleRepository())
         .AddSingleton<IFeatRepository>(feats ?? new InMemoryFeatRepository())
+        .AddSingleton<IRaceRepository>(races ?? new InMemoryRaceRepository())
         .AddSingleton(new BookExporter(new RecordedPdfRenderer()))
         .AddPresentation()
         .AddAppServices()

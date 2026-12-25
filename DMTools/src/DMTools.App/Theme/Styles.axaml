@@ -137,6 +137,15 @@
     <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
   </Style>
 
+  <!-- A trait's cost in Race Points: a drawback (negative) in the danger colour. -->
+  <Style Selector="TextBlock.cost">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+  </Style>
+  <Style Selector="TextBlock.cost.drawback">
+    <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+  </Style>
+
   <!-- House rule tables (RuleTableView), as DM Tools 1.x draws them. -->
   <Style Selector="Border.ruleTable">
     <Setter Property="BorderBrush" Value="{StaticResource AmberLineBrush}" />

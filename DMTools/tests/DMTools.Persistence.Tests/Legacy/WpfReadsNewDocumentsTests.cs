@@ -6,6 +6,7 @@ using DMTools.Domain.Combat;
 using DMTools.Domain.Feats;
 using DMTools.Domain.HouseRules;
 using DMTools.Domain.Monsters;
+using DMTools.Domain.Races;
 using DMTools.Persistence.Repositories;
 using DMTools.TestKit;
 
@@ -101,6 +102,22 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
         Assert.Equal(("Test Brewer", "Homebrew", "+1 Wisdom"), (read.Name, read.Source, read.AbilityIncrease));
         Assert.Equal(Description, read.Description);
         Assert.True(string.IsNullOrEmpty(read.Prerequisite));
+    }
+
+    [Fact]
+    public void A_race_and_its_traits_saved_by_the_new_code_read_in_the_WPF_races_in_their_order()
+    {
+        var repository = new RaceRepository(_connection);
+        var race = new Race { Name = "Test Gnome", Description = "Small and clever.", SortOrder = 99 };
+        repository.SaveRace(race);
+        repository.SaveTrait(new RaceTrait { RaceId = race.Id, Name = "Test Cunning", Cost = 2, SortOrder = 1, Description = "Advantage." });
+        repository.SaveTrait(new RaceTrait { RaceId = race.Id, Name = "Test Small", Cost = -1, SortOrder = 0, Description = "You are Small." });
+
+        Data.Objects.Race read = RacesDataController.LoadRaces().Single(found => found.Id == race.Id);
+        List<Data.Objects.RaceTrait> traits = [.. RacesDataController.LoadTraits().Where(trait => trait.RaceId == race.Id)];
+
+        Assert.Equal(("Test Gnome", "Small and clever.", 99), (read.Name, read.Description, read.SortOrder));
+        Assert.Equal([("Test Small", -1), ("Test Cunning", 2)], traits.Select(trait => (trait.Name, trait.Cost)));
     }
 
     public void Dispose() => _file.Dispose();

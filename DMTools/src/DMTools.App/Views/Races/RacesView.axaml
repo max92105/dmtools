@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:races="using:DMTools.Presentation.Races"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Races.RacesView"
+             x:DataType="races:RacesViewModel">
+  <DockPanel Margin="24,16">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,12">
+      <controls:ExportProgressView DataContext="{Binding Export}" Margin="0,0,12,0" />
+      <Button Grid.Column="1" Classes="amber" Content="+ New Race" Command="{Binding NewRaceCommand}" Margin="0,0,8,0" />
+      <Button Grid.Column="2" Classes="amber" Content="+ New Trait" Command="{Binding NewTraitCommand}" Margin="0,0,8,0"
+              ToolTip.Tip="A new trait of the race selected (or a common trait)" />
+      <Button Grid.Column="3" Classes="ghost" Content="Export PDF…" Command="{Binding ExportPdfCommand}"
+              ToolTip.Tip="Export the Race Points traits as a PDF in the style of the Player's Handbook" />
+    </Grid>
+
+    <Grid ColumnDefinitions="260,*">
+      <!-- The races. Double click or Enter edits a race, Delete deletes it (RacesView.axaml.cs). -->
+      <DockPanel Margin="0,0,16,0">
+        <TextBlock DockPanel.Dock="Top" Classes="label" Text="RACES" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+          <Button Classes="ghost" Content="Edit race" Command="{Binding EditRaceCommand}" />
+          <Button Classes="danger" Content="Delete race" Command="{Binding DeleteRaceCommand}" />
+        </StackPanel>
+        <ListBox x:Name="RaceList" ItemsSource="{Binding RaceEntries}" SelectedItem="{Binding SelectedRace}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="races:RaceListEntry">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Name}" FontSize="15" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Classes="faint" Text="{Binding TraitCount}" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The traits. Double click or Enter edits a trait, Delete deletes it. -->
+      <Border Grid.Column="1" Classes="card">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,160" Margin="0,0,0,12">
+            <TextBox Text="{Binding SearchText}" PlaceholderText="Search the traits of every race" AutomationProperties.Name="Search"
+                     ToolTip.Tip="Search the traits of every race (name or text)" />
+            <TextBlock Grid.Column="1" Classes="label" Text="SORT" VerticalAlignment="Center" Margin="16,0,8,0" />
+            <ComboBox Grid.Column="2" ItemsSource="{x:Static races:TraitOrder.All}" SelectedItem="{Binding Order}" HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Sort" />
+          </Grid>
+          <SelectableTextBlock DockPanel.Dock="Top" Classes="sectionTitle" FontSize="20" Text="{Binding Heading}" TextWrapping="Wrap" />
+          <SelectableTextBlock DockPanel.Dock="Top" Text="{Binding RaceDescription}" TextWrapping="Wrap" FontStyle="Italic" Margin="0,6,0,0"
+                               Foreground="{StaticResource TextSoftBrush}"
+                               IsVisible="{Binding RaceDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock DockPanel.Dock="Top" Classes="faint" Text="{Binding EmptyMessage}" Margin="0,12,0,0"
+                     IsVisible="{Binding EmptyMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <ListBox x:Name="TraitList" ItemsSource="{Binding Traits}" SelectedItem="{Binding SelectedTrait}" Background="Transparent" Margin="0,10,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="races:TraitRow">
+                <Grid ColumnDefinitions="*,70,Auto">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                      <TextBlock Classes="faint" Text="{Binding RaceName}" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding ShowsRace}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="13" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <TextBlock Classes="cost" Classes.drawback="{Binding IsDrawback}" Text="{Binding Cost}" HorizontalAlignment="Center" />
+                    <TextBlock Classes="label" Text="RP" HorizontalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                    <Button Classes="icon" Content="✎" ToolTip.Tip="Edit" AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}"
+                            Command="{Binding $parent[ListBox].((races:RacesViewModel)DataContext).EditTraitCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="icon" Content="✕" ToolTip.Tip="Delete" AutomationProperties.Name="{Binding Name, StringFormat='Delete {0}'}"
+                            Command="{Binding $parent[ListBox].((races:RacesViewModel)DataContext).DeleteTraitCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

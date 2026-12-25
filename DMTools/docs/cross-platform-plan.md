@@ -923,8 +923,8 @@ class preview). Each enables its own button of the main menu and is reviewed and
 - **Every editor of exportable text gets the same aids** (owner's rule: guide, formatting buttons, live preview, cleanup,
   warnings together), the class editor included, which had none: the description buttons (`TextEdits`) on its long
   texts, a live preview, the style checks (`StyleHints`), the guide.
-- **Cleanup touches only what the user changed**: on save, a field is tidied (`EntryTextCleaner` for feats and traits,
-  trimmed for races and classes) only when its text differs from the one loaded. Migrations keep a record the user
+- **Cleanup touches only what the user changed**: on save, a field is tidied (`EntryTextCleaner` for feats, races and traits, as in 1.x;
+  trimmed for classes) only when its text differs from the one loaded. Migrations keep a record the user
   changed (`StoredText.AreSame`): tidying an untouched imported text would mark it changed and stop later corrections.
   "Unsaved changes" compares the raw text with the loaded text, never the tidied text.
 - **Values filled in on save, as 1.x**: an empty source is "Homebrew" (feats, classes, subclasses); a subclass's empty

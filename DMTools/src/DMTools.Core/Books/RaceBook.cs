@@ -11,6 +11,9 @@ namespace DMTools.Core.Books;
 /// </summary>
 public static class RaceBook
 {
+    /// <summary>The check of an effect on several lines (an editor shows it without asking: it joins the lines itself).</summary>
+    public const string SeveralLines = "The effect is on several lines: a table cell holds one paragraph, so the lines are joined.";
+
     /// <summary>A true minus sign, as the book prints the cost of a drawback.</summary>
     private const char MinusSign = '\u2212';
 
@@ -93,7 +96,7 @@ public static class RaceBook
         {
             if (trait.Description.Contains('\n', StringComparison.Ordinal))
             {
-                problems.Add("The effect is on several lines: a table cell holds one paragraph, so the lines are joined.");
+                problems.Add(SeveralLines);
             }
 
             if (BookText.Lines(trait.Description).Any(BookText.IsBulletLine))
