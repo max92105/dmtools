@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:feats="using:DMTools.Presentation.Feats"
+             xmlns:domain="using:DMTools.Domain.Feats"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Feats.FeatListView"
+             x:DataType="feats:FeatListViewModel">
+  <DockPanel Margin="24,16">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+      <controls:ExportProgressView DataContext="{Binding Export}" Margin="0,0,12,0" />
+      <Button Grid.Column="1" Classes="amber" Content="+ New Feat" Command="{Binding NewFeatCommand}" Margin="0,0,8,0"
+              ToolTip.Tip="Create your own feat (source: Homebrew)" />
+      <Button Grid.Column="2" Classes="ghost" Content="Export PDF…" Command="{Binding ExportPdfCommand}"
+              ToolTip.Tip="Export the feats of the list (as filtered) to a PDF in the style of the Player's Handbook" />
+    </Grid>
+
+    <Grid ColumnDefinitions="230,320,*">
+      <!-- Filters. -->
+      <StackPanel Margin="0,0,16,0">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SEARCH" />
+          <TextBox Text="{Binding SearchText}" PlaceholderText="Name, prerequisite or text" AutomationProperties.Name="Search"
+                   ToolTip.Tip="Name or prerequisite; from 3 letters, the descriptions too" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SOURCE" />
+          <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Source" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="PREREQUISITE" />
+          <ComboBox ItemsSource="{x:Static feats:PresenceFilter.All}" SelectedItem="{Binding Prerequisite}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Prerequisite" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="ABILITY SCORE INCREASE" />
+          <ComboBox ItemsSource="{x:Static feats:PresenceFilter.All}" SelectedItem="{Binding AbilityIncrease}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Ability score increase" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SHOW" />
+          <controls:SourceFilterView DataContext="{Binding SourceFilter}" />
+        </StackPanel>
+        <Button Classes="ghost" Content="Clear Filters" Command="{Binding ClearFiltersCommand}" />
+      </StackPanel>
+
+      <!-- The feats. Double click or Enter edits, Delete deletes (FeatListView.axaml.cs). -->
+      <DockPanel Grid.Column="1" Margin="0,0,16,0">
+        <TextBlock DockPanel.Dock="Top" Classes="faint" Text="{Binding CountText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <ListBox x:Name="FeatList" ItemsSource="{Binding Feats}" SelectedItem="{Binding SelectedFeat}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:Feat">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Name}" FontSize="15" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Classes="faint" Text="{Binding Source}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The selected feat. -->
+      <Border Grid.Column="2" Classes="card">
+        <Panel>
+          <TextBlock Classes="faint" Text="Select a feat to see its details." IsVisible="{Binding SelectedFeat, Converter={x:Static ObjectConverters.IsNull}}" />
+          <DockPanel IsVisible="{Binding SelectedFeat, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+              <Button Classes="ghost" Content="Edit" Command="{Binding EditCommand}" />
+              <Button Classes="ghost" Content="Copy as homebrew" Command="{Binding CopyAsHomebrewCommand}"
+                      ToolTip.Tip="Start a new homebrew feat from this one" />
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+            <ScrollViewer>
+              <StackPanel Spacing="10">
+                <StackPanel>
+                  <SelectableTextBlock Text="{Binding SelectedFeat.Name}" FontSize="20" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                  <TextBlock Classes="faint" Text="{Binding SelectedFeat.Source}" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding SelectedFeat.Prerequisite, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="PREREQUISITE" />
+                  <SelectableTextBlock Text="{Binding SelectedFeat.Prerequisite}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding SelectedFeat.AbilityIncrease, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="label" Text="ABILITY SCORE INCREASE" />
+                  <SelectableTextBlock Text="{Binding SelectedFeat.AbilityIncrease}" TextWrapping="Wrap" />
+                </StackPanel>
+                <SelectableTextBlock Text="{Binding SelectedDescription}" TextWrapping="Wrap" FontSize="14" LineHeight="21" />
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Panel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

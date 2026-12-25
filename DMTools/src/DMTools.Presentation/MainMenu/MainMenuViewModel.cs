@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using DMTools.Core;
 using DMTools.Presentation.Configuration;
+using DMTools.Presentation.Feats;
 using DMTools.Presentation.HouseRules;
 using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Navigation;
@@ -24,7 +25,7 @@ public sealed class MainMenuViewModel(INavigationService navigation) : PageViewM
         new("Loot Generator"),
         new("Races"),
         new("Classes"),
-        new("Feats"),
+        new("Feats", new AsyncRelayCommand(() => navigation.NavigateToAsync<FeatListViewModel>())),
         new("House Rules", new AsyncRelayCommand(() => navigation.NavigateToAsync<HouseRulesViewModel>())),
         new("Configuration", new AsyncRelayCommand(() => navigation.NavigateToAsync<ConfigurationViewModel>())),
     ];

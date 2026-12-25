@@ -3,6 +3,7 @@ using Controllers.Factories;
 using Data.Constants;
 using DMTools.Domain;
 using DMTools.Domain.Combat;
+using DMTools.Domain.Feats;
 using DMTools.Domain.HouseRules;
 using DMTools.Domain.Monsters;
 using DMTools.Persistence.Repositories;
@@ -86,6 +87,20 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
 
         Assert.True(entry.ItsTurn);
         Assert.True(entry.IsProne);
+    }
+
+    [Fact]
+    public void A_feat_saved_by_the_new_code_reads_in_the_WPF_feats()
+    {
+        const string Description = "• You brew potions.\n• You know herbs.";
+        var feat = new Feat { Name = "Test Brewer", Source = "Homebrew", Prerequisite = "", AbilityIncrease = "+1 Wisdom", Description = Description };
+        new FeatRepository(_connection).Save(feat);
+
+        Data.Objects.Feat read = FeatsDataController.LoadFeats().Single(found => found.Id == feat.Id);
+
+        Assert.Equal(("Test Brewer", "Homebrew", "+1 Wisdom"), (read.Name, read.Source, read.AbilityIncrease));
+        Assert.Equal(Description, read.Description);
+        Assert.True(string.IsNullOrEmpty(read.Prerequisite));
     }
 
     public void Dispose() => _file.Dispose();

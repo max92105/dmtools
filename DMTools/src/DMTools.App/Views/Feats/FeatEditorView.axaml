@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:feats="using:DMTools.Presentation.Feats"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Feats.FeatEditorView"
+             x:DataType="feats:FeatEditorViewModel">
+  <Grid ColumnDefinitions="*,460" RowDefinitions="Auto,Auto,*" Margin="24,12,16,16">
+    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" HotKey="{OnPlatform Ctrl+S, macOS=Cmd+S}"
+              ToolTip.Tip="Save (Ctrl+S, or Cmd+S on a Mac)" />
+      <TextBlock Classes="faint" VerticalAlignment="Center" Text="Unsaved changes" IsVisible="{Binding IsDirty}" />
+    </StackPanel>
+
+    <!-- What stops a save. -->
+    <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding Checks.Blocking}" Margin="0,0,0,8">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Classes="problem" Text="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- The feat. -->
+    <DockPanel Grid.Row="2" Margin="0,0,16,0">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="NAME" />
+          <TextBox x:Name="NameBox" Text="{Binding FeatName}" AutomationProperties.Name="Name" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+          <TextBlock Classes="label" Text="SOURCE" />
+          <ComboBox IsEditable="True" Text="{Binding Source}" ItemsSource="{Binding SourceChoices}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Source" ToolTip.Tip="Book code (PHB, XGE...) or anything you like, e.g. Homebrew" />
+        </StackPanel>
+      </Grid>
+      <StackPanel DockPanel.Dock="Top" Classes="field" Margin="0,0,0,10">
+        <TextBlock Classes="label" Text="PREREQUISITE  (optional)" />
+        <TextBox Text="{Binding Prerequisite}" AutomationProperties.Name="Prerequisite"
+                 ToolTip.Tip="Without the word Prerequisite. e.g. Level 4 · Dexterity 13 or higher · Elf · The ability to cast at least one spell" />
+        <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                   Text="e.g. Level 4  ·  Dexterity 13 or higher  ·  The ability to cast at least one spell  ·  Level 6, Toxicologist feat" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Top" Classes="field" Margin="0,0,0,10">
+        <TextBlock Classes="label" Text="ABILITY SCORE INCREASE  (optional)" />
+        <TextBox Text="{Binding AbilityIncrease}" AutomationProperties.Name="Ability score increase"
+                 ToolTip.Tip="+1 Strength · +1 to Strength or Dexterity · +1 to any ability score · +2 Wisdom (max 22) · two increases: +1 Strength; +1 Constitution" />
+        <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap" Text="{Binding AbilityHint}" />
+      </StackPanel>
+
+      <!-- The description's buttons do not take the focus: the box keeps its selection, which they work on. -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+        <TextBlock Classes="label" Text="DESCRIPTION" VerticalAlignment="Bottom" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Classes="ghost" Content="• Bullet" Command="{Binding ToggleBulletsCommand}" Focusable="False"
+                  ToolTip.Tip="Turn the selected lines into options (• ), or back into plain lines" />
+          <Button Classes="ghost" Content="Options" Command="{Binding InsertOptionsCommand}" Focusable="False"
+                  ToolTip.Tip="Insert a list of options: a line ending with ':' then one '• ' line per option" />
+          <Button Classes="ghost" Content="Table" Command="{Binding InsertTableCommand}" Focusable="False"
+                  ToolTip.Tip="Insert a table: a title line, then rows with cells separated by  |" />
+          <Button Classes="ghost" Content="Note" Command="{Binding AddNoteCommand}" Focusable="False"
+                  ToolTip.Tip="Add a Note sidebar (the green box) at the end" />
+          <Button Classes="ghost" Content="? Guide" Command="{Binding ToggleGuideCommand}"
+                  ToolTip.Tip="Show or hide how to write a feat so it prints properly" />
+        </StackPanel>
+      </Grid>
+      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0" Padding="12,8" IsVisible="{Binding IsGuideVisible}">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="label" Text="HOW TO WRITE A FEAT" />
+          <ItemsControl ItemsSource="{x:Static feats:FeatEditorViewModel.Guide}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <!-- Tab leaves the box (no AcceptsTab): the keyboard is never trapped in it. -->
+      <TextBox Classes="multiline" Text="{Binding Description}" VerticalContentAlignment="Top"
+               SelectionStart="{Binding DescriptionSelectionStart, Mode=TwoWay}"
+               SelectionEnd="{Binding DescriptionSelectionEnd, Mode=TwoWay}"
+               AutomationProperties.Name="Description" />
+    </DockPanel>
+
+    <!-- The feat as the PDF prints it, and what may not print as meant. -->
+    <DockPanel Grid.Row="2" Grid.Column="1">
+      <TextBlock DockPanel.Dock="Top" Classes="label" Text="PRINT PREVIEW" />
+      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0" Padding="12,8">
+        <StackPanel Spacing="4">
+          <TextBlock Text="✓ Ready to print" Foreground="{StaticResource AmberBrush}" IsVisible="{Binding Checks.IsReadyToPrint}" />
+          <ItemsControl ItemsSource="{Binding Checks.Listed}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="faint" FontSize="12" Text="Spacing, bullets and punctuation of what you change are tidied when you save." TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Border BorderBrush="{StaticResource AmberLineBrush}" BorderThickness="1">
+        <controls:HtmlPreview Html="{Binding Preview.Html}" />
+      </Border>
+    </DockPanel>
+  </Grid>
+</UserControl>

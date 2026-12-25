@@ -2,9 +2,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using DMTools.App.Views;
 using DMTools.App.Views.Configuration;
+using DMTools.App.Views.Feats;
 using DMTools.App.Views.HouseRules;
 using DMTools.App.Views.Monsters;
 using DMTools.Presentation.Configuration;
+using DMTools.Presentation.Feats;
 using DMTools.Presentation.HouseRules;
 using DMTools.Presentation.MainMenu;
 using DMTools.Presentation.Monsters;
@@ -27,6 +29,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(ConfigurationViewModel)] = () => new ConfigurationView(),
         [typeof(HouseRulesViewModel)] = () => new HouseRulesView(),
         [typeof(HouseRuleEditorViewModel)] = () => new HouseRuleEditorView(),
+        [typeof(FeatListViewModel)] = () => new FeatListView(),
+        [typeof(FeatEditorViewModel)] = () => new FeatEditorView(),
     };
 
     /// <summary>The view models that have a view.</summary>
