@@ -1,161 +1,98 @@
-// Not yet brought to the standards (phase 7, file by file): this line goes when it is.
-#nullable disable
-#pragma warning disable
-
-using DMTools.Migrations.FiveETools.Mapping;
-using DMTools.Domain;
-using DMTools.Domain.Classes;
-using DMTools.Domain.Feats;
-using DMTools.Domain.HouseRules;
 using DMTools.Domain.Loot;
-using DMTools.Domain.Monsters;
-using DMTools.Domain.Races;
-using DMTools.Domain.Rules;
-using DMTools.Domain.Spells;
-using DMTools.Migrations;
+using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.Persistence.Documents;
-using Microsoft.Extensions.Logging;
-using DMTools.Migrations.FiveETools;
 using LiteDB;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using T = DMTools.Migrations.FiveETools.Mapping.FiveEToolsText;
+using Microsoft.Extensions.Logging;
 
-namespace DMTools.Migrations.FiveETools.Migrations
+namespace DMTools.Migrations.FiveETools.Migrations;
+
+/// <summary>
+/// Imports the 5e.tools item data ("5etools - Items" folder): every item the site lists (see
+/// <see cref="FiveEToolsItemLoader"/>), plus the Dungeon Master's Guide loot tables (Magic Item Tables A-I,
+/// gemstones, art objects). Each part is skipped when the database already has it.
+/// </summary>
+public sealed partial class ImportItemsAndLootTables : Migration
 {
-    /// <summary>
-    /// Imports the 5e.tools item data ("5etools - Items" folder): every item the site lists (see
-    /// <see cref="FiveEToolsItemLoader"/>), plus the Dungeon Master's Guide loot tables (Magic Item Tables A-I,
-    /// gemstones, art objects).
-    /// </summary>
-    public class ImportItemsAndLootTables : Migration
+    public override long Version => 1794787300;
+
+    public override string Description => "Import the 5e.tools items and the DMG loot tables";
+
+    public override void Up(ILiteDatabase database, ILogger logger)
     {
-        public override long Version => 1794787300;
-        public override string Description => "Import the 5e.tools items and the DMG loot tables";
+        ArgumentNullException.ThrowIfNull(database);
+        string folder = FiveEToolsItemLoader.FindDataFolder();
+        LogFolder(logger, folder);
 
-        public override void Up(ILiteDatabase db, ILogger logger)
+        List<Item> items = ImportItems(database, folder, logger);
+        if (database.LootTables().Count(table => table.Source == LootTable.DungeonMastersGuideSource) > 0)
         {
-            string folder = FiveEToolsItemLoader.FindDataFolder();
-            Console.WriteLine("  Data folder: " + folder);
-
-            var itemsCol = db.GetCollection<Item>("items");
-            var tablesCol = db.GetCollection<LootTable>("lootTables");
-            var entriesCol = db.GetCollection<LootTableEntry>("lootTableEntries");
-
-            // ── Items ──
-            var items = new List<Item>();
-            if (itemsCol.Count() == 0)
-            {
-                var warnings = new List<string>();
-                foreach (var entry in FiveEToolsItemLoader.Load(folder, warnings))
-                {
-                    try { items.Add(FiveEToolsItemMapper.Map(entry)); }
-                    catch (Exception ex) { Console.WriteLine($"  {entry["name"]} ({entry["source"]}) not imported: {ex.Message}"); }
-                }
-                foreach (string w in warnings) Console.WriteLine("  " + w);
-
-                itemsCol.InsertBulk(items);
-                itemsCol.EnsureIndex(i => i.Name);
-                Console.WriteLine($"  Imported {items.Count} items ({items.Count(i => i.IsMagic)} magic).");
-            }
-            else
-            {
-                items = itemsCol.FindAll().ToList();
-                Console.WriteLine("  Items already present — skipping item import.");
-            }
-
-            // ── DMG loot tables ──
-            if (tablesCol.Count(t => t.Source == "DMG") > 0)
-            {
-                Console.WriteLine("  DMG loot tables already present — skipping.");
-                return;
-            }
-
-            string lootPath = Path.Combine(folder, "loot.json");
-            if (!File.Exists(lootPath)) return;
-            var loot = JObject.Parse(File.ReadAllText(lootPath));
-
-            // Name → item (prefer the DMG version when a name exists in several books)
-            var byName = items.GroupBy(i => i.Name.ToLowerInvariant())
-                              .ToDictionary(g => g.Key, g => g.OrderBy(i => i.Source == "DMG" ? 0 : 1).First());
-
-            var tables = new List<LootTable>();
-            var entries = new List<LootTableEntry>();
-
-            foreach (var t in ((loot["magicitems"] as JArray) ?? new JArray()).OfType<JObject>())
-            {
-                var table = NewTable(tables, "DMG " + (string)t["name"], $"Dungeon Master's Guide p. {t["page"]} — roll d100.");
-                int order = 0;
-                foreach (var row in ((t["table"] as JArray) ?? new JArray()).OfType<JObject>())
-                {
-                    int min = (int?)row["min"] ?? 1, max = (int?)row["max"] ?? min;
-                    string name;
-                    if (row["item"] != null) name = T.StripTags((string)row["item"]);
-                    else if (row["choose"]?["fromGeneric"] is JArray gen) name = string.Join(" or ", gen.Select(x => T.StripTags((string)x)));
-                    else if (row["choose"]?["fromGroup"] is JArray grp) name = string.Join(" or ", grp.Select(x => T.StripTags((string)x)));
-                    else continue;
-
-                    byName.TryGetValue(name.ToLowerInvariant(), out Item linked);
-                    entries.Add(new LootTableEntry
-                    {
-                        Id = Guid.NewGuid(), LootTableId = table.Id,
-                        ItemId = linked?.Id ?? Guid.Empty,
-                        Name = linked?.Name ?? name,
-                        Weight = Math.Max(1, max - min + 1),
-                        Quantity = "1",
-                        SortOrder = order++
-                    });
-                }
-            }
-
-            AddListTables(loot["gemstones"], "Gemstones", tables, entries, byName);
-            AddListTables(loot["artobjects"], "Art Objects", tables, entries, byName);
-
-            tablesCol.InsertBulk(tables);
-            entriesCol.InsertBulk(entries);
-            entriesCol.EnsureIndex(e => e.LootTableId);
-            Console.WriteLine($"  Created {tables.Count} DMG loot tables ({entries.Count} entries, {entries.Count(e => e.ItemId != Guid.Empty)} linked to items).");
+            LogLootTablesPresent(logger);
+            return;
         }
 
-
-        // ── Helpers ──────────────────────────────────────────────────────────
-
-        private static LootTable NewTable(List<LootTable> tables, string name, string description)
+        string loot = Path.Combine(folder, "loot.json");
+        if (File.Exists(loot))
         {
-            var table = new LootTable { Id = Guid.NewGuid(), Name = name, Description = description, Source = "DMG" };
-            tables.Add(table);
-            return table;
-        }
-
-        /// <summary>Gemstone / art object tables: a plain list, every line equally likely.</summary>
-        private static void AddListTables(JToken source, string label, List<LootTable> tables, List<LootTableEntry> entries,
-            Dictionary<string, Item> byName)
-        {
-            foreach (var t in ((source as JArray) ?? new JArray()).OfType<JObject>())
-            {
-                var table = NewTable(tables, $"DMG {label} ({t["type"]} gp)", $"Dungeon Master's Guide p. {t["page"]} — each worth {t["type"]} gp.");
-                int order = 0;
-                foreach (var line in ((t["table"] as JArray) ?? new JArray()))
-                {
-                    string text = line.Type == JTokenType.String ? T.StripTags((string)line) : T.RenderInline(line);
-                    // "Azurite (opaque mottled deep blue)" → item "Azurite"
-                    byName.TryGetValue(text.ToLowerInvariant(), out Item linked);
-                    if (linked == null) byName.TryGetValue(text.Split(new[] { " (" }, StringSplitOptions.None)[0].ToLowerInvariant(), out linked);
-
-                    entries.Add(new LootTableEntry
-                    {
-                        Id = Guid.NewGuid(), LootTableId = table.Id,
-                        ItemId = linked?.Id ?? Guid.Empty,
-                        Name = text,
-                        Weight = 1,
-                        Quantity = "1",
-                        SortOrder = order++
-                    });
-                }
-            }
+            ImportLootTables(database, loot, items, logger);
         }
     }
+
+    /// <summary>The items of the data folder, imported when the database has none; otherwise the database's items.</summary>
+    private static List<Item> ImportItems(ILiteDatabase database, string folder, ILogger logger)
+    {
+        ILiteCollection<Item> collection = database.Items();
+        if (collection.Count() > 0)
+        {
+            LogItemsPresent(logger);
+            return [.. collection.FindAll()];
+        }
+
+        var warnings = new List<string>();
+        List<Item> items = SkipBadEntry.MapAll(
+            FiveEToolsItemLoader.Load(folder, warnings),
+            FiveEToolsItemMapper.Map,
+            (entry, reason) => LogItemNotImported(logger, (string?)entry["name"], (string?)entry["source"], reason));
+        warnings.ForEach(warning => LogLoaderWarning(logger, warning));
+
+        collection.InsertBulk(items);
+        collection.EnsureIndex(item => item.Name);
+        int magic = items.Count(item => item.IsMagic);
+        LogItemsImported(logger, items.Count, magic);
+        return items;
+    }
+
+    private static void ImportLootTables(ILiteDatabase database, string loot, List<Item> items, ILogger logger)
+    {
+        var builder = new FiveEToolsLootTableBuilder(items);
+        builder.AddMagicItemTables(FiveEToolsFiles.Entries(loot, "magicitems"));
+        builder.AddListTables(FiveEToolsFiles.Entries(loot, "gemstones"), "Gemstones");
+        builder.AddListTables(FiveEToolsFiles.Entries(loot, "artobjects"), "Art Objects");
+
+        database.LootTables().InsertBulk(builder.Tables);
+        database.LootTableEntries().InsertBulk(builder.Entries);
+        database.LootTableEntries().EnsureIndex(entry => entry.LootTableId);
+        int linked = builder.Entries.Count(entry => entry.HasItem());
+        LogLootTablesCreated(logger, builder.Tables.Count, builder.Entries.Count, linked);
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Data folder: {Folder}")]
+    private static partial void LogFolder(ILogger logger, string folder);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Items already present: item import skipped")]
+    private static partial void LogItemsPresent(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) not imported: {Reason}")]
+    private static partial void LogItemNotImported(ILogger logger, string? name, string? source, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Warning}")]
+    private static partial void LogLoaderWarning(ILogger logger, string warning);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Imported {Count} items ({Magic} magic)")]
+    private static partial void LogItemsImported(ILogger logger, int count, int magic);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "DMG loot tables already present: skipped")]
+    private static partial void LogLootTablesPresent(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Created {Tables} DMG loot tables ({Entries} entries, {Linked} linked to items)")]
+    private static partial void LogLootTablesCreated(ILogger logger, int tables, int entries, int linked);
 }
