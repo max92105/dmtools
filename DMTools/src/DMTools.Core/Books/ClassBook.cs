@@ -15,6 +15,7 @@ public static partial class ClassBook
     private const string DefaultSubclassTitle = "Subclass";
     private const int FeatureHeadingTag = 3;
     private const int SubclassFeatureHeadingTag = 4;
+    private const string ClassFeaturesHeading = "<h2 class=\"keep-next\">Class Features</h2>";
 
     public static BookDocument Build(ClassChapter chapter, BookOptions options)
     {
@@ -55,6 +56,40 @@ public static partial class ClassBook
             !IsOptional(feature) && (!feature.GainsSubclassFeature || ReferenceEquals(feature, subclassChoice))));
     }
 
+    /// <summary>The class's lore, then the first blocks under "Class Features" (hit points, proficiencies, equipment): the class editor's preview.</summary>
+    public static IReadOnlyList<string> ClassPreviewBlocks(CharacterClass characterClass)
+    {
+        ArgumentNullException.ThrowIfNull(characterClass);
+        return
+        [
+            .. BookText.Parse(characterClass.Description).Select(block => BookHtml.Block(block, FeatureHeadingTag)),
+            ClassFeaturesHeading,
+            .. ClassBookBasics.Blocks(characterClass),
+        ];
+    }
+
+    /// <summary>A subclass's title, description and own table, as the book prints them: the subclass editor's preview.</summary>
+    /// <param name="characterClass">The class it belongs to (its table says "Fighter Level").</param>
+    /// <param name="subclass">The subclass.</param>
+    public static IReadOnlyList<string> SubclassPreviewBlocks(CharacterClass characterClass, Subclass subclass)
+    {
+        ArgumentNullException.ThrowIfNull(characterClass);
+        ArgumentNullException.ThrowIfNull(subclass);
+        return SubclassHeadBlocks(characterClass, subclass);
+    }
+
+    /// <summary>The class table as the book prints it.</summary>
+    public static string ClassTableBlock(CharacterClass characterClass) => ClassBookTables.ClassTable(characterClass);
+
+    /// <summary>One feature as the book prints it, under "Class Features" or under its subclass.</summary>
+    public static IReadOnlyList<string> FeaturePreviewBlocks(ClassFeature feature, bool isSubclassFeature)
+    {
+        ArgumentNullException.ThrowIfNull(feature);
+        return isSubclassFeature
+            ? FeatureBlocks(feature.Name, feature.Description, SubclassFeatureHeadingTag)
+            : IsOptional(feature) ? OptionalFeatureBlocks(feature) : FeatureBlocks(feature.Name, feature.Description, FeatureHeadingTag);
+    }
+
     /// <summary>A feature that enhances or replaces another, if the DM allows it: its first line says "4th-level ... feature".</summary>
     internal static bool IsOptional(ClassFeature feature) => OptionalFeatureLine().IsMatch(FirstLine(feature.Description).Trim());
 
@@ -86,12 +121,12 @@ public static partial class ClassBook
     private static void AddClassFeatures(BookDocument document, CharacterClass characterClass)
     {
         string name = characterClass.Name.ToLowerInvariant();
-        document.Add("<h2 class=\"keep-next\">Class Features</h2>");
+        document.Add(ClassFeaturesHeading);
         document.Add("<p>" + BookHtml.Encode($"As {EnglishText.Article(name)} {name}, you gain the following class features.") + "</p>");
         document.AddRange(ClassBookBasics.Blocks(characterClass));
         foreach (ClassFeature feature in CoreFeatures(characterClass.Features))
         {
-            AddFeature(document, feature.Name, feature.Description, FeatureHeadingTag);
+            document.AddRange(FeatureBlocks(feature.Name, feature.Description, FeatureHeadingTag));
         }
     }
 
@@ -107,13 +142,18 @@ public static partial class ClassBook
         document.Add("<p>" + BookHtml.Encode("These features are optional: you gain them only if your DM allows it. Each one says the level at which you gain it and the feature it enhances or replaces.") + "</p>");
         foreach (ClassFeature feature in optional)
         {
-            // Its first line ("4th-level fighter feature, which replaces...") prints in italics under the name.
-            string[] lines = feature.Description.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-            string firstLine = lines[0].Trim();
-            bool hasSubtitle = OptionalFeatureLine().IsMatch(firstLine);
-            string description = string.Join("\n", hasSubtitle ? lines.Skip(1) : lines);
-            AddFeature(document, feature.Name, description, FeatureHeadingTag, hasSubtitle ? firstLine.Trim('*') : "");
+            document.AddRange(OptionalFeatureBlocks(feature));
         }
+    }
+
+    /// <summary>An optional feature: its first line ("4th-level fighter feature, which replaces...") prints in italics under the name.</summary>
+    private static List<string> OptionalFeatureBlocks(ClassFeature feature)
+    {
+        string[] lines = feature.Description.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        string firstLine = lines[0].Trim();
+        bool hasSubtitle = OptionalFeatureLine().IsMatch(firstLine);
+        string description = string.Join("\n", hasSubtitle ? lines.Skip(1) : lines);
+        return FeatureBlocks(feature.Name, description, FeatureHeadingTag, hasSubtitle ? firstLine.Trim('*') : "");
     }
 
     private static void AddSubclasses(BookDocument document, ClassChapter chapter)
@@ -133,29 +173,37 @@ public static partial class ClassBook
 
     private static void AddSubclass(BookDocument document, CharacterClass characterClass, Subclass subclass)
     {
-        document.Add("<h3 class=\"keep-next\">" + BookHtml.Rich(subclass.Name.Trim()) + "</h3>");
-        document.AddRange(BookText.Parse(subclass.Description).Select(block => BookHtml.Block(block, SubclassFeatureHeadingTag)));
-        if (subclass.Columns.Count > 0)
-        {
-            document.Add(ClassBookTables.SubclassTable(characterClass, subclass));
-        }
-
+        document.AddRange(SubclassHeadBlocks(characterClass, subclass));
         foreach (ClassFeature feature in OncePerName(subclass.Features))
         {
-            AddFeature(document, feature.Name, feature.Description, SubclassFeatureHeadingTag);
+            document.AddRange(FeatureBlocks(feature.Name, feature.Description, SubclassFeatureHeadingTag));
         }
     }
 
-    /// <summary>The feature's heading (kept with what follows it), an optional italic line under it, then its text.</summary>
-    private static void AddFeature(BookDocument document, string name, string description, int headingTag, string subtitle = "")
+    /// <summary>A subclass's title, description and own table (when it has columns with values).</summary>
+    private static List<string> SubclassHeadBlocks(CharacterClass characterClass, Subclass subclass)
     {
-        document.Add($"<h{headingTag} class=\"keep-next\">{BookHtml.Rich(name.Trim())}</h{headingTag}>");
-        if (subtitle.Length > 0)
+        List<string> blocks = ["<h3 class=\"keep-next\">" + BookHtml.Rich(subclass.Name.Trim()) + "</h3>"];
+        blocks.AddRange(BookText.Parse(subclass.Description).Select(block => BookHtml.Block(block, SubclassFeatureHeadingTag)));
+        if (subclass.Columns.Count > 0)
         {
-            document.Add("<p class=\"subtitle keep-next\">" + BookHtml.Rich(subtitle) + "</p>");
+            blocks.Add(ClassBookTables.SubclassTable(characterClass, subclass));
         }
 
-        document.AddRange(BookText.Parse(description).Select(block => BookHtml.Block(block, headingTag + 1)));
+        return blocks;
+    }
+
+    /// <summary>The feature's heading (kept with what follows it), an optional italic line under it, then its text.</summary>
+    private static List<string> FeatureBlocks(string name, string description, int headingTag, string subtitle = "")
+    {
+        List<string> blocks = [$"<h{headingTag} class=\"keep-next\">{BookHtml.Rich(name.Trim())}</h{headingTag}>"];
+        if (subtitle.Length > 0)
+        {
+            blocks.Add("<p class=\"subtitle keep-next\">" + BookHtml.Rich(subtitle) + "</p>");
+        }
+
+        blocks.AddRange(BookText.Parse(description).Select(block => BookHtml.Block(block, headingTag + 1)));
+        return blocks;
     }
 
     /// <summary>One feature per name (without what is between parentheses at the end): the first one, in level order.</summary>

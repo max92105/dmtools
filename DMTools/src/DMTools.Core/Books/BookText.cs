@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace DMTools.Core.Books;
 
 /// <summary>
@@ -25,6 +27,34 @@ public static class BookText
 
     /// <summary>True for a "• " / "- " / "* " line.</summary>
     public static bool IsBulletLine(string line) => BookPatterns.Bullet().IsMatch(line);
+
+    /// <summary>
+    /// The text in runs, plain or in italics: the *words between asterisks* (spell names) without their asterisks, as
+    /// the book prints them.
+    /// </summary>
+    public static IReadOnlyList<TextRun> Runs(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        List<TextRun> runs = [];
+        int position = 0;
+        foreach (Match match in BookPatterns.Emphasis().Matches(text))
+        {
+            if (match.Index > position)
+            {
+                runs.Add(new TextRun(text[position..match.Index], IsItalic: false));
+            }
+
+            runs.Add(new TextRun(match.Groups[1].Value, IsItalic: true));
+            position = match.Index + match.Length;
+        }
+
+        if (position < text.Length)
+        {
+            runs.Add(new TextRun(text[position..], IsItalic: false));
+        }
+
+        return runs;
+    }
 
     /// <summary>True for a row of a table: "a | b | c".</summary>
     public static bool IsTableRow(string line) => line.Contains(" | ", StringComparison.Ordinal);
