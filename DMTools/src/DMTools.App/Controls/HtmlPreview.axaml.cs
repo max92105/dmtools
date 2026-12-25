@@ -9,11 +9,14 @@ namespace DMTools.App.Controls;
 
 /// <summary>
 /// Shows an HTML page in the system's web view, or a short message when there is none. After the first page, a new
-/// <see cref="Html"/> replaces the page's body by script: no flicker, and the scroll position stays.
+/// <see cref="Html"/> replaces the page's body by script: no flicker, and the scroll position stays, unless the
+/// <see cref="PageKey"/> changed (another monster's stat block opens at its top).
 /// </summary>
 internal sealed partial class HtmlPreview : UserControl
 {
     public static readonly StyledProperty<string?> HtmlProperty = AvaloniaProperty.Register<HtmlPreview, string?>(nameof(Html));
+
+    public static readonly StyledProperty<string?> PageKeyProperty = AvaloniaProperty.Register<HtmlPreview, string?>(nameof(PageKey));
 
     private const string BodyStart = "<body";
     private const string BodyEnd = "</body>";
@@ -23,6 +26,7 @@ internal sealed partial class HtmlPreview : UserControl
     private readonly TaskCompletionSource<string> _firstPage = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _isFirstPageLoaded;
     private string? _waitingHtml;
+    private string? _shownKey;
 
     public HtmlPreview()
     {
@@ -53,6 +57,13 @@ internal sealed partial class HtmlPreview : UserControl
         set => SetValue(HtmlProperty, value);
     }
 
+    /// <summary>What the page is (a monster's id): a new one is shown from its top; null keeps the scroll always.</summary>
+    public string? PageKey
+    {
+        get => GetValue(PageKeyProperty);
+        set => SetValue(PageKeyProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -73,11 +84,14 @@ internal sealed partial class HtmlPreview : UserControl
         if (_isFirstPageLoaded && BodyOf(html) is { } body)
         {
             // A failed update leaves the last page; the next edit tries again.
-            _ = _webView!.InvokeScript("document.body.innerHTML = " + JsonSerializer.Serialize(body) + ";")
+            string toTop = PageKey != _shownKey ? " window.scrollTo(0, 0);" : "";
+            _shownKey = PageKey;
+            _ = _webView!.InvokeScript("document.body.innerHTML = " + JsonSerializer.Serialize(body) + ";" + toTop)
                 .ContinueWith(update => update.Exception, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
         }
         else if (_waitingHtml is null)
         {
+            _shownKey = PageKey;
             _waitingHtml = html;
             _webView!.NavigateToString(html, null!);
         }

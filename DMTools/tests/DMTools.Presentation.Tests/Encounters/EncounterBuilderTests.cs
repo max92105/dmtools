@@ -51,12 +51,12 @@ public sealed class EncounterBuilderTests : IDisposable
     public async Task The_monster_filters_keep_the_monsters_within_them()
     {
         EncounterBuilderViewModel builder = await OpenAsync();
-        Assert.Equal(["Goblin", "Ogre"], builder.Monsters.Select(monster => monster.Name));
+        Assert.Equal(["Goblin", "Ogre"], builder.Picker.Monsters.Select(monster => monster.Name));
 
-        builder.Filters.CrFrom = "1/2";
+        builder.Picker.Filters.CrFrom = "1/2";
         _time.Advance(MonsterFilters.TypingPause);
 
-        Assert.Equal(["Ogre"], builder.Monsters.Select(monster => monster.Name));
+        Assert.Equal(["Ogre"], builder.Picker.Monsters.Select(monster => monster.Name));
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public sealed class EncounterBuilderTests : IDisposable
     public void Dispose() => _services.Dispose();
 
     private static void Choose(EncounterBuilderViewModel builder, string name) =>
-        builder.SelectedMonster = builder.Monsters.Single(monster => monster.Name == name);
+        builder.Picker.Selected = builder.Picker.Monsters.Single(monster => monster.Name == name);
 
     private static void AddOne(EncounterBuilderViewModel builder, string name)
     {

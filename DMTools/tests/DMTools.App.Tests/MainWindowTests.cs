@@ -21,14 +21,14 @@ public sealed class MainWindowTests(HeadlessSession session)
     });
 
     [Fact]
-    public Task Only_the_screens_already_ported_can_be_opened() => session.RunAsync(() =>
+    public Task Every_screen_of_the_menu_can_be_opened() => session.RunAsync(() =>
     {
         using ServiceProvider services = TestWindows.Services();
         MainWindow window = TestWindows.OpenMainWindow(services);
 
         Button[] enabled = [.. window.Buttons().Where(button => button.Classes.Contains("menu") && button.IsEffectivelyEnabled)];
 
-        Assert.Equal(["Monster Manager", "PC Manager", "Encounter Builder", "Loot Generator", "Races", "Classes", "Feats", "House Rules", "Configuration"], enabled.Select(button => (string)button.Content!));
+        Assert.Equal(["Monster Manager", "Initiative Manager", "PC Manager", "Encounter Builder", "Loot Generator", "Races", "Classes", "Feats", "House Rules", "Configuration"], enabled.Select(button => (string)button.Content!));
         window.Close();
     });
 

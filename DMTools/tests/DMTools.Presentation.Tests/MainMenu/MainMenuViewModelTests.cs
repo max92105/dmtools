@@ -14,17 +14,6 @@ public sealed class MainMenuViewModelTests
         Assert.Equal(10, new MainMenuViewModel(new NavigationService(new ServiceCollection().BuildServiceProvider())).Entries.Count);
 
     [Fact]
-    public void A_screen_not_ported_yet_is_disabled_and_says_why()
-    {
-        var menu = new MainMenuViewModel(new NavigationService(new ServiceCollection().BuildServiceProvider()));
-
-        MainMenuEntry initiative = menu.Entries.Single(entry => entry.Title == "Initiative Manager");
-
-        Assert.False(initiative.IsAvailable);
-        Assert.Equal(MainMenuEntry.StillInWindowsApp, initiative.Hint);
-    }
-
-    [Fact]
     public async Task The_Monster_Manager_opens_the_monster_list()
     {
         ServiceProvider services = new ServiceCollection()

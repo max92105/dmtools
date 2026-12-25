@@ -1377,6 +1377,92 @@ resets the quantity; the session keeps the encounter across leaving the page.
   again with another order than the database's (French names); the same-name warning stayed after the other encounter
   was deleted.
 
+#### Step 5.6 detailed design (2026-12-25, revised after the devil's-advocate review): Initiative Manager
+
+The owner is away (2026-12-25 night: "try to finish all step 5"): the decisions below are my choices, for the owner's
+review, written so each can be undone.
+
+**Today's screen** (read in the WPF code, `InitiativeManagerPage`, `ConditionsWindow`):
+- A sidebar with two modes. **Monsters**: search, CR from–to, type; the monster chosen with its HP and AC (changeable),
+  a name override, quantity, wave and wave colour (five colours); "Add to Combat" (each creature rolls d20 + its
+  Dexterity modifier; named "3 - Goblin", or "Name 3" with an override and several); "Load Encounter" (a saved
+  encounter added the same way). **Players**: search, each character with an initiative box, a d20 + bonus roll, edit
+  (the PC window), add to combat; "New Player".
+- The fight: Prev / Next (also the Left / Right arrow keys), reroll monsters, players or all, Reset (no question). Each
+  row: the turn marker, the wave colour and number, the initiative (typed, − / +, reroll), the name (typed), "PC" for a
+  character, the stat block button, remove; HP bar, HP / max, AC, an amount with DMG and HEAL (damage stops at 0, a
+  monster at 0 is removed; healing stops at the max), the conditions shown (a click removes one), exhaustion, and
+  "Conditions" (a window: the 14 conditions as toggles, those the monster is immune to marked and asked about, exhaustion
+  0–6).
+- The stat block of the monster whose turn it is (or asked for) beside the fight, its scroll kept per monster.
+- The fight is saved when the page is left and read back when it opens; a pending encounter (Run Encounter) is added
+  to it. Ties keep their order of arrival (a tie breaker); a reroll numbers the ties again.
+
+**Decided (my choices, for the owner's review)**
+- **Core `Combat/InitiativeTracker`** holds the rules, tested from 1.x's: the order (initiative, then tie breaker),
+  adding monsters (names, d20 + Dexterity modifier **rounded down**, as the rules say; 1.x rounded toward zero, so a
+  Dexterity of 9 gave +0), adding a character, the turn moving (around the end), rerolls, damage and healing, the
+  removal of a monster at 0 HP (the turn passes on when it was its turn), conditions and exhaustion. Numbers stay within
+  the WPF app's 16 bits. The dice are `IDiceRoller` (scripted in tests).
+- **The page** keeps 1.x's three parts: the sidebar (monsters / players), the fight, the stat block (the web view,
+  hidden for a character). The monster filters are the Monster Manager's; the stat block is the manager's renderer.
+- **The fight is saved after each change** (not only on leaving): a crash or a closed laptop mid-session loses
+  nothing. The WPF app reads it (phase 2's test).
+- **Reset asks first** ("End the fight? Every combatant is removed."): one click lost a whole fight in 1.x.
+- **Run Encounter** (the Encounter Builder's button, now) opens the Initiative Manager with the encounter added to the
+  fight in progress, as 1.x; **Load Encounter** is a form dialog (the saved-encounters list of 5.5 with its search, a
+  double click loads). A monster deleted since is left out and named in a notice.
+- **Players**: the character dialog of 5.5 for New and Edit; a character's initiative typed or rolled, then "+" adds it
+  (with its max HP and AC; its initiative bonus is used for rerolls).
+- **Conditions**: a form dialog with the 14 toggles and exhaustion; an immune condition is marked, and turning it on
+  asks first.
+- The arrow keys move the turn only when no box has the keyboard (typing a number must not move the turn).
+
+**Core**: `Combat/InitiativeTracker`, `Combat/Conditions` (the 14 names and their flags).
+
+**Presentation**: `Combat/InitiativeManagerViewModel`, `CombatantRow`, `ConditionsForm`, `Encounters/LoadEncounterForm`;
+the builder's `RunCommand`.
+
+**App**: the Initiative Manager view, the conditions and Load Encounter form views; the main menu enables it.
+
+**Tests**: the tracker (order, ties, names, Dexterity rounding, turns, rerolls, damage, healing, removal, conditions,
+exhaustion, 16-bit limits), the page (add monsters and characters, Load Encounter and Run with a deleted monster, saved
+after each change and read back, Reset asks, the stat block of the turn, conditions with an immunity), headless (the
+page with a fight; the arrow keys move the turn but not while typing).
+
+**Order of work** (one commit each): tracker and page → players, encounters and conditions → review fixes.
+
+**Revised after the devil's-advocate review** (these replace what they contradict above; my choices, for the owner's
+review):
+- **Undo** (a button and Ctrl+Z): the last 10 changes of the fight can be taken back, turn included. With it, 1.x's
+  one-click actions stay as they were (a monster at 0 HP is removed, with a notice that says Undo brings it back; rerolls
+  ask nothing); only Reset asks.
+- **Saving**: after each command, from one place; a typed initiative or name is committed on Enter or when its box is
+  left (never per keystroke). A save that fails keeps the fight in memory, says so once, and is tried again at the next
+  change. The repository keeps the four numbers the WPF app holds in 16 bits (HP, max HP, AC, Dexterity modifier)
+  within them; a fight read back has at most one turn.
+- **Initiative**: an unchanged value changes nothing (no move within a tie); − / + and a typed value take effect at
+  once, as 1.x (Undo covers a slip). A reroll keeps the turn on the same combatant, as 1.x.
+- **Encounters arriving** (Run Encounter, Load Encounter): added to the fight as 1.x; when it already has monsters they
+  come as the next wave, in that wave's colour, and a notice says they were added to the fight in progress. The wave box
+  starts at the fight's highest wave (1 when empty) and goes back to 1 on Reset. The prepared encounter is added once
+  (before the fight is read; reading it again does not add it again).
+- **Numbers of creatures** never repeat: a new one takes the highest number in use + 1 ("3 - Goblin" removed, the next
+  is still 4).
+- **Characters**: a character edited in the dialog is updated in the fight (name, AC, max HP, HP kept within it,
+  initiative bonus); characters already in the fight are marked and their "+" disabled; a double click edits one.
+- **Keyboard**: the Left / Right arrows move the turn unless the focus is in a box, a list or a choice; Enter in the
+  amount box applies damage; the amount box starts empty; the current row is brought into view.
+- **The stat block column** keeps its width: a character's turn shows "Aria — player character" in place of the web view;
+  the same monster again is not drawn again; another monster opens at its top.
+- **Conditions**: a form dialog (Apply / Cancel); an immune condition (or exhaustion, when the immunities name it) is
+  marked and pointed out in the dialog, without a second window; a click on a condition shown on a row removes it.
+- **One monster picker** (`MonsterPicker`: the filters, the list, the monster chosen) for the Encounter Builder and the
+  Initiative Manager.
+- **Dexterity**: the modifier is `AbilityModifier.For` (rounded down, as the stat block shows it); entries saved by 1.x
+  keep the modifier they had. Ties go by order of arrival; the bonus is only used to roll.
+- Left for later: the collapsible sidebar and compact layout of 1.x, a scroll position kept per monster.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.

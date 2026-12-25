@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:combat="using:DMTools.Presentation.Combat"
+             x:Class="DMTools.App.Views.Combat.ConditionsFormView"
+             x:DataType="combat:ConditionsForm">
+  <StackPanel Spacing="10">
+    <ItemsControl ItemsSource="{Binding Toggles}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="combat:ConditionToggle">
+          <ToggleButton Classes="chip" Classes.immune="{Binding IsImmune}" Content="{Binding Name}" IsChecked="{Binding IsOn}" Margin="0,0,6,6"
+                        ToolTip.Tip="{Binding Tip}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Classes="problem" Text="{Binding ImmunityWarning}" TextWrapping="Wrap"
+               IsVisible="{Binding ImmunityWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Classes="label" Text="EXHAUSTION" VerticalAlignment="Center" />
+      <Button Classes="ghost" Content="−" Command="{Binding DecreaseExhaustionCommand}" AutomationProperties.Name="Less exhaustion" />
+      <TextBlock Text="{Binding Exhaustion}" VerticalAlignment="Center" FontSize="18" MinWidth="16" TextAlignment="Center" />
+      <Button Classes="ghost" Content="+" Command="{Binding IncreaseExhaustionCommand}" AutomationProperties.Name="More exhaustion" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

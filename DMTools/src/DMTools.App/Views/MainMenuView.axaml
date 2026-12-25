@@ -9,8 +9,7 @@
       <ItemsControl ItemsSource="{Binding Entries}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="menu:MainMenuEntry">
-            <Button Classes="menu" Margin="0,4" Content="{Binding Title}" Command="{Binding Open}"
-                    IsEnabled="{Binding IsAvailable}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" />
+            <Button Classes="menu" Margin="0,4" Content="{Binding Title}" Command="{Binding Open}" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

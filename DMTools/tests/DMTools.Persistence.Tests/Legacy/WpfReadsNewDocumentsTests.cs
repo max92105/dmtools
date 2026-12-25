@@ -121,6 +121,23 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
     }
 
     [Fact]
+    public void A_fight_at_the_16_bit_limits_with_a_character_and_no_turn_reads_in_the_WPF_initiative_tracker()
+    {
+        new InitiativeRepository(_connection).Save(
+        [
+            new InitiativeEntry { MonsterId = Guid.NewGuid(), Name = "1 - Tarrasque", Initiative = 40_000, HitPoints = 32_767, MaxHitPoints = 32_767, ArmorClass = -32_768, Wave = 2 },
+            new InitiativeEntry { PlayerCharacterId = Guid.NewGuid(), Name = "Aria", Initiative = 12, HitPoints = 38, MaxHitPoints = 38, WaveColor = "#6699FF" },
+        ]);
+
+        List<Data.Objects.InitiativeEntry> read = new InitiativeStateFactory().LoadState();
+
+        Assert.Equal(2, read.Count);
+        Data.Objects.InitiativeEntry tarrasque = read.Single(entry => entry.Name == "1 - Tarrasque");
+        Assert.Equal((32_767, -32_768, 40_000), ((int)tarrasque.HitPoints, (int)tarrasque.ArmorClass, tarrasque.Initiative));
+        Assert.DoesNotContain(read, entry => entry.ItsTurn);
+    }
+
+    [Fact]
     public void A_feat_saved_by_the_new_code_reads_in_the_WPF_feats()
     {
         const string Description = "• You brew potions.\n• You know herbs.";

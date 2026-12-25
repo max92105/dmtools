@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:monsters="using:DMTools.Presentation.Monsters"
+             xmlns:encounters="using:DMTools.Presentation.Encounters"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Monsters.MonsterPickerView"
+             x:DataType="monsters:MonsterPicker">
+  <!-- The monsters to choose from: name, type and challenge rating filters, then the list. A double click or Enter on a
+       monster runs ChooseCommand (MonsterPickerView.axaml.cs). -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" DataContext="{Binding Filters}" x:DataType="monsters:MonsterFilters">
+      <Grid ColumnDefinitions="*,*">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SEARCH" />
+          <TextBox Text="{Binding Name}" AutomationProperties.Name="Search" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="field">
+          <TextBlock Classes="label" Text="TYPE" />
+          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch" AutomationProperties.Name="Type" />
+        </StackPanel>
+      </Grid>
+      <controls:RangeField Label="CHALLENGE RATING" From="{Binding CrFrom}" To="{Binding CrTo}"
+                           ToolTip.Tip="From – to; a challenge rating can be written 1/4" />
+      <TextBlock Classes="problem" Text="{Binding RangeProblem}" TextWrapping="Wrap" Margin="0,0,0,6"
+                 IsVisible="{Binding RangeProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+    <ListBox x:Name="MonsterList" ItemsSource="{Binding Monsters}" SelectedItem="{Binding Selected}" Background="Transparent">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="encounters:MonsterChoice">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Name}" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+            <TextBlock Classes="faint" Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

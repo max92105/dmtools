@@ -24,6 +24,17 @@ public sealed class InitiativeRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void A_number_the_WPF_app_keeps_in_16_bits_that_does_not_fit_is_refused_and_the_fight_kept()
+    {
+        _repository.Save([new InitiativeEntry { Name = "Old" }]);
+
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => _repository.Save([new InitiativeEntry { Name = "Tarrasque", HitPoints = 40_000 }]));
+
+        Assert.Contains("Tarrasque: hit points (40000)", refused.Message, StringComparison.Ordinal);
+        Assert.Equal("Old", Assert.Single(_repository.Load()).Name);
+    }
+
+    [Fact]
     public void Saving_replaces_the_previous_fight()
     {
         _repository.Save([new InitiativeEntry { Name = "Old" }]);

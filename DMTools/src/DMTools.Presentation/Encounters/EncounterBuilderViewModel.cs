@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using DMTools.Core.Encounters;
 using DMTools.Core.Persistence;
 using DMTools.Domain.Encounters;
-using DMTools.Domain.Monsters;
+using DMTools.Presentation.Combat;
 using DMTools.Presentation.Dialogs;
 using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Navigation;
@@ -15,7 +15,7 @@ namespace DMTools.Presentation.Encounters;
 /// <summary>
 /// The Encounter Builder, as DM Tools 1.x has it: the monsters (filtered by name, type and challenge rating) added with a
 /// quantity to the encounter being built; its name, Save (or Save as new) and Clear; the saved encounters, loaded and
-/// deleted. The encounter being built is kept while DM Tools is open (<see cref="EncounterSession"/>): leaving never asks;
+/// deleted; Run opens the Initiative Manager with it. The encounter being built is kept while DM Tools is open (<see cref="EncounterSession"/>): leaving never asks;
 /// dropping unsaved changes (Load, Clear) does.
 /// </summary>
 public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposable
@@ -29,20 +29,33 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
     private readonly IDialogService _dialogs;
     private readonly INoticeService _notices;
     private readonly EncounterSession _session;
-    private IReadOnlyList<Monster> _allMonsters = [];
+    private readonly INavigationService _navigation;
     private HashSet<Guid> _monsterIds = [];
     private bool _isLoadingDraft = true;
 
     public EncounterBuilderViewModel(
-        IMonsterRepository monsters, IEncounterRepository encounters, IDialogService dialogs, INoticeService notices, EncounterSession session, TimeProvider time)
+        IMonsterRepository monsters,
+        IEncounterRepository encounters,
+        IDialogService dialogs,
+        INoticeService notices,
+        INavigationService navigation,
+        EncounterSession session,
+        TimeProvider time)
     {
         _monsters = monsters;
         _encounters = encounters;
         _dialogs = dialogs;
         _notices = notices;
+        _navigation = navigation;
         _session = session;
-        Filters = new MonsterFilters(time);
-        Filters.Changed += (_, _) => RefreshMonsters();
+        Picker = new MonsterPicker(time);
+        Picker.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MonsterPicker.Selected))
+            {
+                AddCommand.NotifyCanExecuteChanged();
+            }
+        };
         Saved.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SavedEncounterList.Selected))
@@ -51,7 +64,6 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
                 DeleteCommand.NotifyCanExecuteChanged();
             }
         };
-        Monsters = [];
         Problems = [];
         EncounterName = SameNameWarning = "";
         AddQuantity = 1;
@@ -60,15 +72,8 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
 
     public override string Title => "Encounter Builder";
 
-    /// <summary>The Monster Manager's filters (the page shows its name, type and challenge rating).</summary>
-    public MonsterFilters Filters { get; }
-
-    [ObservableProperty]
-    public partial IReadOnlyList<MonsterChoice> Monsters { get; private set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AddCommand))]
-    public partial MonsterChoice? SelectedMonster { get; set; }
+    /// <summary>The monsters to add, filtered.</summary>
+    public MonsterPicker Picker { get; }
 
     /// <summary>How many of the monster chosen Add puts in (back to 1 after).</summary>
     [ObservableProperty]
@@ -101,15 +106,13 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
     /// <summary>Reads the monsters and saved encounters again; the encounter being built shows its monsters' current names.</summary>
     public override void OnShown()
     {
-        _allMonsters = _monsters.GetAll();
-        _monsterIds = [.. _allMonsters.Select(monster => monster.Id)];
-        Filters.Load(_allMonsters);
-        RefreshMonsters();
+        Picker.Load(_monsters.GetAll());
+        _monsterIds = [.. Picker.All.Select(monster => monster.Id)];
         Saved.Load(_encounters.GetAll());
         ShowDraftWithCurrentNames();
     }
 
-    public void Dispose() => Filters.Dispose();
+    public void Dispose() => Picker.Dispose();
 
     partial void OnEncounterNameChanged(string value)
     {
@@ -120,13 +123,13 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
         }
     }
 
-    private bool CanAdd() => SelectedMonster is not null;
+    private bool CanAdd() => Picker.Selected is not null;
 
     /// <summary>Adds the monster chosen with the quantity typed (also a double click or Enter on it).</summary>
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private void Add()
     {
-        MonsterChoice monster = SelectedMonster!;
+        MonsterChoice monster = Picker.Selected!;
         if (Draft.Add(monster.Id, monster.Name, Math.Clamp(AddQuantity, 1, MaxAddQuantity)))
         {
             _notices.Show($"A line holds at most {EncounterDraft.MaxQuantity} of a monster.");
@@ -134,6 +137,16 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
 
         AddQuantity = 1;
         ShowDraft();
+    }
+
+    private bool CanRun() => Draft.Lines.Count > 0;
+
+    /// <summary>Opens the Initiative Manager with the encounter's monsters added to the fight, saved or not, as 1.x.</summary>
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task RunAsync()
+    {
+        List<EncounterLine> lines = [.. Draft.Lines];
+        await _navigation.NavigateToAsync<InitiativeManagerViewModel>(fight => fight.AddEncounter(lines));
     }
 
     [RelayCommand]
@@ -223,17 +236,10 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
         ShowDraft();
     }
 
-    private void RefreshMonsters()
-    {
-        Guid? selectedId = SelectedMonster?.Id;
-        Monsters = [.. _allMonsters.Where(Filters.Passes).Select(MonsterChoice.From)];
-        SelectedMonster = Monsters.FirstOrDefault(monster => monster.Id == selectedId);
-    }
-
     /// <summary>Shows the encounter being built with each monster's current name (one renamed since).</summary>
     private void ShowDraftWithCurrentNames()
     {
-        Dictionary<Guid, string> names = _allMonsters.ToDictionary(monster => monster.Id, monster => monster.Name);
+        Dictionary<Guid, string> names = Picker.All.ToDictionary(monster => monster.Id, monster => monster.Name);
         Draft.RefreshNames(id => names.GetValueOrDefault(id));
         ShowDraft();
     }
@@ -277,6 +283,7 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
             : "";
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsNewCommand.NotifyCanExecuteChanged();
+        RunCommand.NotifyCanExecuteChanged();
     }
 
     private static IEnumerable<string> ProblemsOf(EncounterDraft draft)

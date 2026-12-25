@@ -1,4 +1,5 @@
 using DMTools.Domain.Characters;
+using DMTools.Domain.Combat;
 using DMTools.Domain.Monsters;
 
 namespace DMTools.Core.Monsters;
@@ -26,6 +27,13 @@ public static class DmTools1NumberLimits
         ThrowIfAny(ProblemsOf(character.Name, Numbers(character)), nameof(character));
     }
 
+    /// <exception cref="ArgumentException">A number of a combatant does not fit.</exception>
+    public static void EnsureFits(IEnumerable<InitiativeEntry> fight)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+        ThrowIfAny([.. fight.SelectMany(entry => ProblemsOf(entry.Name, Numbers(entry)))], nameof(fight));
+    }
+
     private static List<string> ProblemsOf(string name, IEnumerable<(string What, int Value)> numbers) =>
         [.. numbers.Where(number => number.Value is < short.MinValue or > short.MaxValue).Select(number => $"{name}: {number.What} ({number.Value})")];
 
@@ -36,6 +44,13 @@ public static class DmTools1NumberLimits
             throw new ArgumentException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems), parameterName);
         }
     }
+
+    // The numbers 1.x keeps in 16 bits in a fight (its initiative, tie breaker, wave and exhaustion are 32 bits).
+    private static IEnumerable<(string What, int Value)> Numbers(InitiativeEntry entry) =>
+    [
+        ("hit points", entry.HitPoints), ("max hit points", entry.MaxHitPoints), ("armor class", entry.ArmorClass),
+        ("dexterity modifier", entry.DexterityModifier),
+    ];
 
     private static IEnumerable<(string What, int Value)> Numbers(PlayerCharacter character) =>
     [

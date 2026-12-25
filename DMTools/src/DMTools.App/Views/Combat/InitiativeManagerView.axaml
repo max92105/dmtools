@@ -1,0 +1,210 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:combat="using:DMTools.Presentation.Combat"
+             xmlns:controls="using:DMTools.App.Controls"
+             xmlns:converters="using:DMTools.App.Converters"
+             xmlns:monsterViews="using:DMTools.App.Views.Monsters"
+             x:Class="DMTools.App.Views.Combat.InitiativeManagerView"
+             x:DataType="combat:InitiativeManagerViewModel"
+             Focusable="True">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}" Command="{Binding UndoCommand}" />
+  </UserControl.KeyBindings>
+  <Grid ColumnDefinitions="360,16,*,16,400" Margin="16,12,16,16">
+    <!-- Who joins the fight: monsters or players, as 1.x's sidebar. -->
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+        <ToggleButton Classes="chip" Content="MONSTERS" IsChecked="{Binding IsMonsterMode, Mode=OneWay}" Command="{Binding ShowMonstersCommand}" />
+        <ToggleButton Classes="chip" Content="PLAYERS" IsChecked="{Binding !IsMonsterMode}" Command="{Binding ShowPlayersCommand}" />
+      </StackPanel>
+
+      <DockPanel IsVisible="{Binding IsMonsterMode}">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+          <TextBlock Text="{Binding Picker.Selected.Name, FallbackValue='— choose a monster —', TargetNullValue='— choose a monster —'}"
+                     Foreground="{StaticResource AmberBrush}" TextTrimming="CharacterEllipsis" />
+          <Grid ColumnDefinitions="*,8,*">
+            <StackPanel Classes="field">
+              <TextBlock Classes="label" Text="HP" />
+              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" Maximum="32767" AutomationProperties.Name="Hit points" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Classes="field">
+              <TextBlock Classes="label" Text="AC" />
+              <controls:WholeNumberBox Value="{Binding ArmorClass}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Armor class" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="NAME OVERRIDE (numbered when several)" />
+            <TextBox Text="{Binding NameOverride}" AutomationProperties.Name="Name override" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,8,*">
+            <StackPanel Classes="field">
+              <TextBlock Classes="label" Text="QUANTITY" />
+              <controls:WholeNumberBox Value="{Binding Quantity}" Minimum="1" Maximum="99" AutomationProperties.Name="Quantity" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Classes="field">
+              <TextBlock Classes="label" Text="WAVE" />
+              <controls:WholeNumberBox Value="{Binding Wave}" Minimum="1" Maximum="99" AutomationProperties.Name="Wave" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="WAVE COLOR" VerticalAlignment="Center" />
+            <ItemsControl ItemsSource="{x:Static combat:InitiativeManagerViewModel.WaveColors}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Button Width="24" Height="24" Padding="0" Background="{Binding Converter={x:Static converters:HexBrushConverter.Instance}}"
+                          Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).ChooseWaveColorCommand}" CommandParameter="{Binding}"
+                          AutomationProperties.Name="{Binding StringFormat='Wave color {0}'}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="faint" Text="chosen:" VerticalAlignment="Center" Margin="6,0,0,0" />
+            <Border Width="24" Height="24" BorderBrush="{StaticResource AmberBrush}" BorderThickness="2"
+                    Background="{Binding WaveColor, Converter={x:Static converters:HexBrushConverter.Instance}}" ToolTip.Tip="The wave color chosen" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="amber" Content="Add to Combat" Command="{Binding AddMonstersCommand}"
+                    ToolTip.Tip="Each one rolls d20 + its Dexterity modifier (also a double click or Enter on the monster)" />
+            <Button Classes="ghost" Content="Load Encounter…" Command="{Binding LoadEncounterCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <monsterViews:MonsterPickerView DataContext="{Binding Picker}"
+                                        ChooseCommand="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).AddMonstersCommand}" />
+      </DockPanel>
+
+      <DockPanel IsVisible="{Binding !IsMonsterMode}">
+        <TextBox DockPanel.Dock="Top" Text="{Binding PlayerSearch}" PlaceholderText="Search" Margin="0,0,0,8" AutomationProperties.Name="Search players" />
+        <Button DockPanel.Dock="Bottom" Classes="ghost" Content="+ New Player" Command="{Binding NewPlayerCommand}" Margin="0,8,0,0" />
+        <ListBox x:Name="PlayerList" ItemsSource="{Binding Players}" SelectedItem="{Binding SelectedPlayer}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="combat:PlayerRow">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                  <TextBlock Classes="faint" FontSize="12" Text="{Binding Summary}" />
+                  <TextBlock Classes="faint" FontSize="12" Text="In the fight" IsVisible="{Binding IsInTheFight}" />
+                </StackPanel>
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Initiative}" Minimum="-99" Maximum="99" Width="100" Margin="6,0"
+                                         AutomationProperties.Name="{Binding Name, StringFormat='Initiative of {0}'}" />
+                <Button Grid.Column="2" Classes="ghost" Content="Roll" ToolTip.Tip="d20 + initiative bonus"
+                        Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).RollPlayerCommand}" CommandParameter="{Binding}" />
+                <Button Grid.Column="3" Classes="ghost" Content="Edit" Margin="4,0"
+                        Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).OpenPlayerCommand}" CommandParameter="{Binding}" />
+                <Button Grid.Column="4" Classes="amber" Content="+" ToolTip.Tip="Add to the fight"
+                        Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).AddPlayerCommand}" CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding Name, StringFormat='Add {0}'}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </DockPanel>
+
+    <!-- The fight. The Left / Right arrows move the turn when no box has the keyboard (InitiativeManagerView.axaml.cs). -->
+    <DockPanel Grid.Column="2">
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button Classes="amber" Content="◀ Prev" Command="{Binding PreviousTurnCommand}" Margin="0,0,6,6" ToolTip.Tip="Previous turn (Left arrow)" />
+        <Button Classes="amber" Content="Next ▶" Command="{Binding NextTurnCommand}" Margin="0,0,16,6" ToolTip.Tip="Next turn (Right arrow)" />
+        <Button Classes="ghost" Content="Reroll monsters" Command="{Binding RerollMonstersCommand}" Margin="0,0,6,6" />
+        <Button Classes="ghost" Content="Reroll players" Command="{Binding RerollPlayersCommand}" Margin="0,0,6,6" />
+        <Button Classes="ghost" Content="Reroll all" Command="{Binding RerollAllCommand}" Margin="0,0,16,6" />
+        <Button Classes="ghost" Content="Undo" Command="{Binding UndoCommand}" Margin="0,0,6,6" ToolTip.Tip="Take back the last change (Ctrl+Z)" />
+        <Button Classes="ghost" Content="End fight" Command="{Binding ResetCommand}" Margin="0,0,6,6" ToolTip.Tip="Remove every combatant (asks first)" />
+      </WrapPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="faint" Text="{Binding CountText}" Margin="0,0,0,6" />
+      <ScrollViewer x:Name="FightScroll">
+        <ItemsControl x:Name="CombatantList" ItemsSource="{Binding Combatants}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="combat:CombatantRow">
+              <Border Classes="card" Classes.current="{Binding IsCurrentTurn}" Margin="0,0,0,8" Padding="0"
+                      BorderBrush="{Binding WaveColor, Converter={x:Static converters:HexBrushConverter.Instance}}">
+                <Grid ColumnDefinitions="6,*">
+                  <Border Background="{Binding WaveColor, Converter={x:Static converters:HexBrushConverter.Instance}}" />
+                  <StackPanel Grid.Column="1" Spacing="6" Margin="10,8">
+                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+                      <TextBlock Text="▶" Foreground="{StaticResource AmberBrush}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                 IsVisible="{Binding IsCurrentTurn}" />
+                      <Button Grid.Column="1" Classes="ghost" Content="−" ToolTip.Tip="Initiative − 1"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).LowerInitiativeCommand}" CommandParameter="{Binding}" />
+                      <TextBox Grid.Column="2" Classes="combatField" Tag="initiative" Text="{Binding InitiativeText, Mode=OneWay}" Width="56" Margin="4,0"
+                               HorizontalContentAlignment="Center" AutomationProperties.Name="{Binding Name, StringFormat='Initiative of {0}'}" />
+                      <Button Grid.Column="3" Classes="ghost" Content="+" ToolTip.Tip="Initiative + 1"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).RaiseInitiativeCommand}" CommandParameter="{Binding}" />
+                      <Button Grid.Column="4" Classes="ghost" Content="Roll" Margin="4,0" ToolTip.Tip="Roll this initiative again"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).RerollCommand}" CommandParameter="{Binding}" />
+                      <TextBox Grid.Column="5" Classes="combatField" Tag="name" Text="{Binding Name, Mode=OneWay}" Margin="6,0"
+                               AutomationProperties.Name="Combatant name" />
+                      <TextBlock Grid.Column="6" Classes="faint" VerticalAlignment="Center" Margin="0,0,8,0"
+                                 Text="{Binding WaveText}" IsVisible="{Binding IsMonster}" />
+                      <TextBlock Grid.Column="6" Text="PC" Foreground="#6699FF" VerticalAlignment="Center" Margin="0,0,8,0" IsVisible="{Binding IsCharacter}" />
+                      <Button Grid.Column="7" Classes="ghost" Content="Stat block" IsVisible="{Binding IsMonster}" Margin="0,0,4,0"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).ShowStatBlockCommand}" CommandParameter="{Binding}" />
+                      <Button Grid.Column="8" Classes="ghost" Content="✕" ToolTip.Tip="Remove from the fight (Undo brings it back)"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding Name, StringFormat='Remove {0}'}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="140,Auto,Auto,Auto,Auto,Auto,*,Auto">
+                      <ProgressBar Minimum="0" Maximum="1" Value="{Binding HitPointsFraction}" Height="8" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding HitPointsText, StringFormat='HP {0}'}" VerticalAlignment="Center" Margin="8,0" />
+                      <TextBlock Grid.Column="2" Text="{Binding ArmorClass, StringFormat='AC {0}'}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <TextBox Grid.Column="3" Classes="combatField" Tag="amount" Text="{Binding AmountText}" Width="64" PlaceholderText="0"
+                               AutomationProperties.Name="{Binding Name, StringFormat='Damage or healing for {0}'}"
+                               ToolTip.Tip="Enter applies it as damage" />
+                      <Button Grid.Column="4" Classes="ghost" Content="DMG" Margin="4,0"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).DamageCommand}" CommandParameter="{Binding}" />
+                      <Button Grid.Column="5" Classes="ghost" Content="HEAL"
+                              Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).HealCommand}" CommandParameter="{Binding}" />
+                      <ItemsControl Grid.Column="6" ItemsSource="{Binding ConditionChips}" Margin="8,0">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="combat:ConditionChip">
+                            <Button Classes="ghost" Content="{Binding Condition, StringFormat='{}{0} ×'}" Margin="0,0,4,4" ToolTip.Tip="Remove this condition"
+                                    Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).RemoveConditionCommand}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="faint" Text="{Binding ExhaustionText}" VerticalAlignment="Center" />
+                        <Button Classes="ghost" Content="Conditions…"
+                                Command="{Binding $parent[UserControl].((combat:InitiativeManagerViewModel)DataContext).EditConditionsCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- Whose turn it is: the monster's stat block, or a line for a character (in its place: nothing is drawn over a web view). -->
+    <Border Grid.Column="4" BorderBrush="{StaticResource AmberLineBrush}" BorderThickness="1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="label" Text="{Binding StatBlockTitle}" Margin="10,8" />
+        <Panel>
+          <TextBlock Classes="faint" Margin="16" TextWrapping="Wrap" Text="The stat block of the monster whose turn it is shows here."
+                     IsVisible="{Binding StatBlockHtml, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+          <TextBlock Margin="16" FontSize="18" TextWrapping="Wrap" Text="{Binding CharacterTurn}" Foreground="#6699FF"
+                     IsVisible="{Binding CharacterTurn, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <controls:HtmlPreview Html="{Binding StatBlockHtml}" PageKey="{Binding StatBlockKey}">
+            <controls:HtmlPreview.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="StatBlockHtml" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                <Binding Path="CharacterTurn" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+              </MultiBinding>
+            </controls:HtmlPreview.IsVisible>
+          </controls:HtmlPreview>
+        </Panel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

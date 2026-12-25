@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:encounters="using:DMTools.Presentation.Encounters"
+             xmlns:domain="using:DMTools.Domain.Encounters"
+             x:Class="DMTools.App.Views.Encounters.LoadEncounterFormView"
+             x:DataType="encounters:LoadEncounterForm">
+  <StackPanel Spacing="8">
+    <TextBox x:Name="SearchBox" Text="{Binding Encounters.Search}" PlaceholderText="Search" AutomationProperties.Name="Search encounters" />
+    <TextBlock Classes="faint" Text="No saved encounter yet: build one in the Encounter Builder."
+               IsVisible="{Binding !Encounters.All.Count}" TextWrapping="Wrap" />
+    <ListBox x:Name="EncounterList" ItemsSource="{Binding Encounters.Shown}" SelectedItem="{Binding Encounters.Selected}" Height="320"
+             AutomationProperties.Name="Saved encounters">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="domain:Encounter">
+          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>

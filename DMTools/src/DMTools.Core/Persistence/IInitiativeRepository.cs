@@ -9,6 +9,7 @@ public interface IInitiativeRepository
     IReadOnlyList<InitiativeEntry> Load();
 
     /// <summary>Replaces the saved fight by <paramref name="entries"/>.</summary>
+    /// <exception cref="ArgumentException">A number the WPF app keeps in 16 bits does not fit (<see cref="Monsters.DmTools1NumberLimits"/>).</exception>
     void Save(IReadOnlyList<InitiativeEntry> entries);
 
     /// <summary>Forgets the saved fight.</summary>

@@ -121,6 +121,16 @@
     <Setter Property="Spacing" Value="2" />
     <Setter Property="Margin" Value="0,0,12,10" />
   </Style>
+  <!-- A condition the monster is immune to. -->
+  <Style Selector="ToggleButton.chip.immune">
+    <Setter Property="BorderBrush" Value="#CC4433" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <!-- The combatant whose turn it is. -->
+  <Style Selector="Border.card.current">
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+  </Style>
   <!-- A number on a card ("LEVEL 5"): its label above it. -->
   <Style Selector="StackPanel.stat">
     <Setter Property="Spacing" Value="0" />
