@@ -17,8 +17,16 @@ public sealed class InMemoryEncounterRepository : IEncounterRepository
         [.. _entries.Where(entry => entry.EncounterId == encounterId)
             .OrderBy(entry => entry.SortOrder).ThenBy(entry => entry.MonsterName, StringComparer.OrdinalIgnoreCase).Select(Copy)];
 
+    /// <summary>Whether saving fails, as a database held by another program would.</summary>
+    public bool FailSaves { get; set; }
+
     public void Save(Encounter encounter, IReadOnlyList<EncounterEntry> entries)
     {
+        if (FailSaves)
+        {
+            throw new IOException("The database is in use.");
+        }
+
         if (entries.Any(entry => entry.EncounterId != encounter.Id))
         {
             throw new ArgumentException($"Every entry must belong to the encounter {encounter.Id}.", nameof(entries));

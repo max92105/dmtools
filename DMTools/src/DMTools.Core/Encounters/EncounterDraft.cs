@@ -12,9 +12,6 @@ public sealed class EncounterDraft
     /// <summary>The most of one monster a line holds (1.x had no limit).</summary>
     public const int MaxQuantity = 999;
 
-    /// <summary>The name of a line whose monster was deleted and whose name was not kept.</summary>
-    public const string UnknownMonster = "Unknown monster";
-
     private readonly List<EncounterLine> _lines;
     private string _savedName;
     private List<(Guid MonsterId, int Quantity)> _savedLines;
@@ -44,16 +41,17 @@ public sealed class EncounterDraft
 
     public static EncounterDraft New() => new(null, "", []);
 
-    /// <summary>A saved encounter, its lines in their saved order (entries saved before the order was kept: by name).</summary>
+    /// <summary>
+    /// A saved encounter, its lines in the order given (the repository's: saved order, then by name); a quantity above
+    /// <see cref="MaxQuantity"/> (1.x had no limit) is kept at it; a name not kept stays empty.
+    /// </summary>
     public static EncounterDraft From(Encounter encounter, IEnumerable<EncounterEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(encounter);
         ArgumentNullException.ThrowIfNull(entries);
         IEnumerable<EncounterLine> lines = entries
-            .OrderBy(entry => entry.SortOrder)
-            .ThenBy(entry => entry.MonsterName, StringComparer.OrdinalIgnoreCase)
-            .Select(entry => new EncounterLine(entry.MonsterId, NameOrUnknown(entry.MonsterName), Math.Max(1, entry.Quantity)));
-        return new EncounterDraft(encounter.Id, encounter.Name, lines);
+            .Select(entry => new EncounterLine(entry.MonsterId, entry.MonsterName?.Trim() ?? "", Math.Clamp(entry.Quantity, 1, MaxQuantity)));
+        return new EncounterDraft(encounter.Id, encounter.Name ?? "", lines);
     }
 
     /// <summary>Adds the monster, or adds to its line.</summary>
@@ -65,7 +63,7 @@ public sealed class EncounterDraft
         int kept = Math.Min(wanted, MaxQuantity);
         if (index < 0)
         {
-            _lines.Add(new EncounterLine(monsterId, NameOrUnknown(monsterName), kept));
+            _lines.Add(new EncounterLine(monsterId, monsterName.Trim(), kept));
         }
         else
         {
@@ -102,9 +100,9 @@ public sealed class EncounterDraft
 
     /// <summary>
     /// The encounter and its entries to save, in their order: the one loaded replaced, or a new one (always when
-    /// <paramref name="asNew"/>). The draft then counts as saved, as that encounter.
+    /// <paramref name="asNew"/>). Once they are saved, <see cref="MarkSaved"/>.
     /// </summary>
-    public (Encounter Encounter, IReadOnlyList<EncounterEntry> Entries) Save(bool asNew)
+    public (Encounter Encounter, IReadOnlyList<EncounterEntry> Entries) ToSave(bool asNew)
     {
         var encounter = new Encounter { Name = Name.Trim() };
         if (!asNew && EncounterId is { } id)
@@ -123,16 +121,20 @@ public sealed class EncounterDraft
                 SortOrder = order,
             }),
         ];
+        return (encounter, entries);
+    }
+
+    /// <summary>The draft counts as saved, as this encounter (after <see cref="ToSave"/>'s result was written).</summary>
+    public void MarkSaved(Encounter encounter)
+    {
+        ArgumentNullException.ThrowIfNull(encounter);
         EncounterId = encounter.Id;
         Name = encounter.Name;
         _savedName = encounter.Name;
         _savedLines = Snapshot();
-        return (encounter, entries);
     }
 
     private int IndexOf(Guid monsterId) => _lines.FindIndex(line => line.MonsterId == monsterId);
 
     private List<(Guid MonsterId, int Quantity)> Snapshot() => [.. _lines.Select(line => (line.MonsterId, line.Quantity))];
-
-    private static string NameOrUnknown(string? name) => string.IsNullOrWhiteSpace(name) ? UnknownMonster : name.Trim();
 }

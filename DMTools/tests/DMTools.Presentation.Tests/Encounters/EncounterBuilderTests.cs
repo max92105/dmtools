@@ -206,6 +206,66 @@ public sealed class EncounterBuilderTests : IDisposable
     }
 
     [Fact]
+    public async Task A_save_that_fails_leaves_the_encounter_changed()
+    {
+        EncounterBuilderViewModel builder = await OpenAsync();
+        builder.EncounterName = "Ambush";
+        AddOne(builder, "Goblin");
+        _encounters.FailSaves = true;
+
+        Assert.Throws<IOException>(() => builder.SaveCommand.Execute(null));
+
+        Assert.True(builder.IsChanged);
+        Assert.False(builder.IsSaved);
+    }
+
+    [Fact]
+    public async Task Deleting_the_other_encounter_of_the_same_name_drops_the_warning()
+    {
+        SaveEncounter("Camp", (_ogre, 2));
+        EncounterBuilderViewModel builder = await OpenAsync();
+        builder.EncounterName = "Camp";
+        builder.Saved.Selected = builder.Saved.Shown[0];
+        _dialogs.Confirmations.Enqueue(true);
+
+        await builder.DeleteCommand.ExecuteAsync(null);
+
+        Assert.Equal("", builder.SameNameWarning);
+    }
+
+    [Fact]
+    public async Task A_quantity_typed_on_a_saved_encounter_makes_clear_ask()
+    {
+        SaveEncounter("Camp", (_ogre, 2));
+        EncounterBuilderViewModel builder = await OpenAsync();
+        builder.Saved.Selected = builder.Saved.Shown[0];
+        await builder.LoadCommand.ExecuteAsync(null);
+        builder.Lines[0].Quantity = 5;
+        _dialogs.Confirmations.Enqueue(false);
+
+        await builder.ClearCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Drop the changes to Camp?"], _dialogs.Asked);
+        Assert.Equal(5, builder.Lines[0].Quantity);
+    }
+
+    [Fact]
+    public async Task A_deleted_monster_whose_name_was_not_kept_shows_as_unknown_and_is_saved_as_it_was()
+    {
+        var encounter = new Encounter { Name = "Old" };
+        _encounters.Save(encounter, [new EncounterEntry { EncounterId = encounter.Id, MonsterId = Guid.NewGuid(), MonsterName = "", Quantity = 1 }]);
+        EncounterBuilderViewModel builder = await OpenAsync();
+        builder.Saved.Selected = builder.Saved.Shown[0];
+        await builder.LoadCommand.ExecuteAsync(null);
+        AddOne(builder, "Goblin");
+
+        builder.SaveCommand.Execute(null);
+
+        Assert.Equal("Unknown monster (deleted)", builder.Lines[0].Name);
+        Assert.Equal("", _encounters.GetEntries(encounter.Id)[0].MonsterName);
+    }
+
+    [Fact]
     public async Task A_line_at_the_limit_says_so()
     {
         EncounterBuilderViewModel builder = await OpenAsync();

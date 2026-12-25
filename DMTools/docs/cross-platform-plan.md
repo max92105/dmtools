@@ -1365,6 +1365,18 @@ deleted monster's line; Save twice after Clear makes one encounter; Save as new 
 monster's line shows the new name without changes; a merge stops at 999; Add
 resets the quantity; the session keeps the encounter across leaving the page.
 
+**5.5 delivered (2026-12-25)**, with these choices made on the way:
+- Committed in two parts and the review fixes: the PC Manager and the character dialog; the Encounter Builder.
+- Checked on this PC on the owner's data, looking only: the PC Manager (no character yet) and the Encounter Builder
+  (the monsters, no saved encounter yet).
+- Load Encounter, as revised, comes with the Initiative Manager (5.6); the saved-encounters list it uses was written
+  here (`SavedEncounterList`, with its search).
+- Independent review: no critical issue. Fixed: a stored quantity above 999 was not kept at 999 when loaded (the number
+  box could then mark a loaded encounter changed); the encounter counted as saved before the database write succeeded;
+  "Unknown monster" was written into a line whose name had not been kept (it is now only shown); the lines were sorted
+  again with another order than the database's (French names); the same-name warning stayed after the other encounter
+  was deleted.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.

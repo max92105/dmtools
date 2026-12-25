@@ -16,11 +16,15 @@ public sealed partial class EncounterLineRow : ObservableObject
         ArgumentNullException.ThrowIfNull(line);
         MonsterId = line.MonsterId;
         IsDeleted = isDeleted;
-        Name = isDeleted ? line.MonsterName + " (deleted)" : line.MonsterName;
+        string name = line.MonsterName.Length > 0 ? line.MonsterName : UnknownMonster;
+        Name = isDeleted ? name + " (deleted)" : name;
         Quantity = line.Quantity;
         // Told only of what is typed afterwards.
         _onQuantityChanged = onQuantityChanged;
     }
+
+    /// <summary>The name shown for a line whose name was not kept (the line keeps it empty).</summary>
+    public const string UnknownMonster = "Unknown monster";
 
     /// <summary>What a deleted monster's line says when pointed at.</summary>
     public const string DeletedText = "This monster was deleted since the encounter was saved: the line is kept, and left out of a fight.";

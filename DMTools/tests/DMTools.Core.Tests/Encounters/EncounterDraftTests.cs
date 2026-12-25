@@ -55,7 +55,7 @@ public sealed class EncounterDraftTests
         draft.Add(Goblin, "Goblin", 3);
         Assert.True(draft.IsChanged);
 
-        (Encounter encounter, IReadOnlyList<EncounterEntry> entries) = draft.Save(asNew: false);
+        (Encounter encounter, IReadOnlyList<EncounterEntry> entries) = SaveNow(draft, asNew: false);
 
         Assert.False(draft.IsChanged);
         Assert.Equal(encounter.Id, draft.EncounterId);
@@ -69,42 +69,41 @@ public sealed class EncounterDraftTests
         EncounterDraft draft = EncounterDraft.New();
         draft.Name = "Ambush";
         draft.Add(Goblin, "Goblin", 3);
-        Guid first = draft.Save(asNew: false).Encounter.Id;
+        Guid first = SaveNow(draft, asNew: false).Encounter.Id;
 
-        Assert.Equal(first, draft.Save(asNew: false).Encounter.Id);
-        Guid second = draft.Save(asNew: true).Encounter.Id;
+        Assert.Equal(first, SaveNow(draft, asNew: false).Encounter.Id);
+        Guid second = SaveNow(draft, asNew: true).Encounter.Id;
 
         Assert.NotEqual(first, second);
         Assert.Equal(second, draft.EncounterId);
     }
 
     [Fact]
-    public void A_saved_encounter_comes_in_its_order_old_entries_by_name()
+    public void A_saved_encounter_keeps_the_order_given_its_names_and_a_quantity_up_to_999()
     {
         var encounter = new Encounter { Name = "Ambush" };
-        EncounterDraft ordered = EncounterDraft.From(encounter,
+        EncounterDraft draft = EncounterDraft.From(encounter,
         [
-            new EncounterEntry { MonsterId = Goblin, MonsterName = "Goblin", SortOrder = 1 },
-            new EncounterEntry { MonsterId = Bugbear, MonsterName = "Bugbear", SortOrder = 0 },
-        ]);
-        EncounterDraft old = EncounterDraft.From(encounter,
-        [
-            new EncounterEntry { MonsterId = Goblin, MonsterName = "Goblin" },
-            new EncounterEntry { MonsterId = Bugbear, MonsterName = "Bugbear" },
+            new EncounterEntry { MonsterId = Goblin, MonsterName = "Goblin", Quantity = 1500 },
+            new EncounterEntry { MonsterId = Bugbear, MonsterName = null! },
         ]);
 
-        Assert.Equal(["Bugbear", "Goblin"], ordered.Lines.Select(line => line.MonsterName));
-        Assert.Equal(["Bugbear", "Goblin"], old.Lines.Select(line => line.MonsterName));
-        Assert.False(old.IsChanged);
-        Assert.Equal(encounter.Id, old.EncounterId);
+        Assert.Equal([new EncounterLine(Goblin, "Goblin", 999), new EncounterLine(Bugbear, "", 1)], draft.Lines);
+        Assert.False(draft.IsChanged);
+        Assert.Equal(encounter.Id, draft.EncounterId);
     }
 
     [Fact]
-    public void A_line_without_a_name_is_an_unknown_monster()
+    public void A_draft_counts_as_saved_only_once_marked()
     {
-        EncounterDraft draft = EncounterDraft.From(new Encounter { Name = "Old" }, [new EncounterEntry { MonsterId = Goblin, MonsterName = null! }]);
+        EncounterDraft draft = EncounterDraft.New();
+        draft.Name = "Ambush";
+        draft.Add(Goblin, "Goblin", 1);
 
-        Assert.Equal(EncounterDraft.UnknownMonster, draft.Lines[0].MonsterName);
+        draft.ToSave(asNew: false);
+
+        Assert.True(draft.IsChanged);
+        Assert.Null(draft.EncounterId);
     }
 
     [Fact]
@@ -127,5 +126,12 @@ public sealed class EncounterDraftTests
 
         Assert.Empty(draft.Lines);
         Assert.True(draft.IsChanged);
+    }
+
+    private static (Encounter Encounter, IReadOnlyList<EncounterEntry> Entries) SaveNow(EncounterDraft draft, bool asNew)
+    {
+        (Encounter encounter, IReadOnlyList<EncounterEntry> entries) = draft.ToSave(asNew);
+        draft.MarkSaved(encounter);
+        return (encounter, entries);
     }
 }

@@ -197,6 +197,7 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
 
         _notices.Show(encounter.Name + " deleted.");
         Saved.Load(_encounters.GetAll());
+        RefreshState();
     }
 
     private async Task<bool> CanDropChangesAsync() =>
@@ -207,8 +208,9 @@ public sealed partial class EncounterBuilderViewModel : PageViewModel, IDisposab
 
     private void SaveDraft(bool asNew)
     {
-        (Encounter encounter, IReadOnlyList<EncounterEntry> entries) = Draft.Save(asNew);
+        (Encounter encounter, IReadOnlyList<EncounterEntry> entries) = Draft.ToSave(asNew);
         _encounters.Save(encounter, entries);
+        Draft.MarkSaved(encounter);
         _notices.Show(encounter.Name + " saved.");
         Saved.Load(_encounters.GetAll());
         Saved.Selected = Saved.Shown.FirstOrDefault(shown => shown.Id == encounter.Id);
