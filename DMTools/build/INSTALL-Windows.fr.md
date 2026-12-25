@@ -9,7 +9,7 @@ DM Tools lui-même est en anglais ; l'installateur s'affiche dans la langue de W
 
 ## Installer
 
-1. Téléchargez `DMToolsApp-win-Setup.exe` depuis le lien que vous avez reçu. Votre navigateur peut prévenir que le
+1. Téléchargez `DM-Tools-Windows-Setup.exe` depuis le lien que vous avez reçu. Votre navigateur peut prévenir que le
    fichier **« n'est pas téléchargé couramment »** : il est nouveau, pas dangereux. Dans Edge, cliquez sur **…** à côté,
    puis **Conserver**, **Afficher plus** et **Conserver quand même** ; dans Chrome, **Télécharger quand même** (ou
    **Conserver**).
@@ -32,12 +32,13 @@ cela implique avant de le désactiver. En cas de doute, demandez à la personne 
 ## Mettre à jour vers une nouvelle version
 
 1. **Fermez DM Tools** (sinon l'installateur le ferme, et les modifications non enregistrées sont perdues).
-2. Lancez le nouveau `DMToolsApp-win-Setup.exe`. Il indique **« DM Tools est déjà installé »** et propose la mise à
+2. Lancez le nouveau `DM-Tools-Windows-Setup.exe`. Il indique **« DM Tools est déjà installé »** et propose la mise à
    jour : cliquez sur **Mettre à jour**.
 
 Vos monstres, personnages, rencontres et tout ce que vous avez créé sont conservés. Ne lancez jamais un installateur
 *plus ancien* par-dessus une version plus récente (il prévient : « Une version plus récente de DM Tools est déjà
-installée ») : cliquez sur **Annuler**.
+installée ») : cliquez sur **Annuler**. Un DM Tools plus ancien refuse d'ouvrir vos données une fois qu'un plus récent
+les a ouvertes, et le dit.
 
 La version installée est écrite en bas à droite du menu principal de DM Tools.
 
@@ -60,6 +61,7 @@ prochain démarrage.
 Envoyez à la personne qui vous a donné DM Tools :
 
 - **Ce que vous avez fait** et le message affiché.
-- **Le journal** : dans l'Explorateur de fichiers, tapez `%LocalAppData%\DMTools\Logs` dans la barre d'adresse ;
-  envoyez le fichier le plus récent.
+- **Le rapport** : DM Tools → **Configuration** → **System check** → **Copy report**, collé dans votre message.
+- **Le journal** : le bouton **Open folder** de **Log** au même endroit (ou, dans l'Explorateur de fichiers, tapez
+  `%LocalAppData%\DMTools\Logs` dans la barre d'adresse) ; envoyez le fichier le plus récent.
 - Si c'est **l'installateur** qui a échoué : les fichiers de `%LocalAppData%\velopack`.

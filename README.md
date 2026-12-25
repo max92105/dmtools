@@ -44,30 +44,41 @@ in the `smoke-run-*` artifacts.
 | `DMTools/legacy` | The WPF application and its own data code, kept until the new application replaces them |
 | `DMTools/tests` | Test projects, one per project (`DMTools.App.Tests` runs the views on Avalonia's headless platform); `DMTools.Regression.Tests/Approved` holds the regression baseline |
 | `DMTools/database` | The database shipped with the application (Git LFS) |
-| `DMTools/build` | The Windows installer script and the install guides given to friends |
+| `DMTools/build` | The packaging scripts and the install guides given to friends |
 | `DMTools/docs` | The plan of the rewrite |
 
-## The Windows installer and releases
+## The installers and releases
 
-The WPF application is installed with [Velopack](https://velopack.io): one `DMToolsApp-win-Setup.exe`, self-contained
-(no .NET to install), per user, with the WebView2 runtime installed if missing. Running a newer `Setup.exe` updates an
-installed copy; the user's data (`%LocalAppData%\DMTools`) is outside the install folder and always kept.
+DM Tools is installed with [Velopack](https://velopack.io), self-contained (no .NET to install), on each system:
+
+| System | File friends get | Made on |
+|---|---|---|
+| Windows 10/11 x64 | `DM-Tools-Windows-Setup.exe` (per user; installs WebView2 if missing) | any system |
+| macOS 15+, Apple Silicon / Intel | `DM-Tools-Mac-Apple-chip.pkg` / `DM-Tools-Mac-Intel.pkg` (not signed: "Open Anyway" once) | a Mac only |
+| Linux x64 | `DM-Tools-Linux.AppImage` | any system |
+
+Installing a newer package updates an installed copy; the user's data (`%LocalAppData%\DMTools`,
+`~/Library/Application Support/DMTools`, `~/.local/share/DMTools`) is outside the install folder and always kept.
 
 ```powershell
 cd DMTools
-# An installer for testing (version VersionPrefix-dev):
-powershell -ExecutionPolicy Bypass -File build\Pack-Windows.ps1
-# A release; the numbers must be VersionPrefix in Directory.Build.props:
-powershell -ExecutionPolicy Bypass -File build\Pack-Windows.ps1 -Version 1.2.0
-# With PowerShell 7: pwsh ./build/Pack-Windows.ps1 [-Version 1.2.0]
+# A package for testing (version VersionPrefix-dev), here for Windows:
+powershell -ExecutionPolicy Bypass -File build\Pack.ps1 -Runtime win-x64
+# A release; the numbers must be VersionPrefix in Directory.Build.props (win-x64, osx-arm64, osx-x64 or linux-x64):
+powershell -ExecutionPolicy Bypass -File build\Pack.ps1 -Runtime linux-x64 -Version 1.2.0
+# With PowerShell 7 (macOS, Linux): pwsh ./build/Pack.ps1 -Runtime osx-arm64 [-Version 1.2.0]
 ```
 
-The installer lands in `DMTools/artifacts/installer`. To release: set `VersionPrefix`, commit, then push a tag
-(`git tag v1.2.0`, `git push origin v1.2.0`): the Release workflow tests, builds the installer and creates a draft
-GitHub release with it and the install guides (`DMTools/build/INSTALL-Windows*.md`). Check the draft, publish it, and
-share the `Setup.exe` by a link (it is about 90 MB, above Discord's upload limit) with the guide in the friend's
-language beside it (or its text pasted in the message): the guides read as plain text too. The app does not look for updates yet
-([plan](DMTools/docs/cross-platform-plan.md), D11).
+A package lands in `DMTools/artifacts/installer/<runtime>` (Velopack names it; the release gives it its friendly name).
+`build/Test-MacPackage.ps1` checks a macOS package on a Mac (CI runs it: nobody here has a Mac). The macOS packages are
+also built by the "Package macOS" workflow when the packaging changes on `main`, or by hand.
+
+To release: set `VersionPrefix`, commit, then push a tag (`git tag v1.2.0`, `git push origin v1.2.0`): the Release
+workflow tests and packs on the three systems, then creates a draft GitHub release with every package and the install
+guides (`DMTools/build/INSTALL-*.md`, English and French). Check the draft, publish it, and share the file for the
+friend's system by a link (each is 60 to 70 MB, above Discord's upload limit) with the guide in the friend's language
+beside it (or its text pasted in the message): the guides read as plain text too. The app does not look for updates
+yet ([plan](DMTools/docs/cross-platform-plan.md), D11).
 
 ## The database
 

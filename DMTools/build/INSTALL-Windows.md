@@ -6,7 +6,7 @@ DM Tools runs on Windows 10 and 11 (64-bit). Everything it needs is included; no
 
 ## Install
 
-1. Download `DMToolsApp-win-Setup.exe` from the link you were sent. Your browser may warn that the file **"isn't
+1. Download `DM-Tools-Windows-Setup.exe` from the link you were sent. Your browser may warn that the file **"isn't
    commonly downloaded"**: it is new, not dangerous. In Edge, click **…** next to it, then **Keep**, **Show more** and
    **Keep anyway**; in Chrome, **Download anyway** (or **Keep**).
 2. Run it. Windows may show **"Windows protected your PC"**: the installer is not signed by a company, so Windows does
@@ -25,11 +25,12 @@ means before you do it. Ask the person who sent you DM Tools if you are unsure.
 ## Update to a new version
 
 1. **Close DM Tools** (the installer closes it otherwise, and unsaved changes are lost).
-2. Run the new `DMToolsApp-win-Setup.exe`. It says **"DM Tools is already installed"** and offers to update: click
+2. Run the new `DM-Tools-Windows-Setup.exe`. It says **"DM Tools is already installed"** and offers to update: click
    **Update**.
 
 Your monsters, characters, encounters and everything you created are kept. Never run an *older* installer over a newer
-version (it warns: "A newer version of DM Tools is already installed"): click **Cancel**.
+version (it warns: "A newer version of DM Tools is already installed"): click **Cancel**. An older DM Tools refuses to
+open your data once a newer one has opened it, and says so.
 
 The version you have is written at the bottom right of DM Tools' main menu.
 
@@ -50,5 +51,7 @@ scratch, delete that folder; DM Tools creates a new one at its next start.
 Send the person who gave you DM Tools:
 
 - **What you did** and the message you saw.
-- **The log**: in the File Explorer, type `%LocalAppData%\DMTools\Logs` in the address bar; send the newest file.
+- **The report**: DM Tools → **Configuration** → **System check** → **Copy report**, pasted in your message.
+- **The log**: the **Open folder** button of **Log** there (or, in the File Explorer, type `%LocalAppData%\DMTools\Logs`
+  in the address bar); send the newest file.
 - If the **installer** failed: the files in `%LocalAppData%\velopack`.
