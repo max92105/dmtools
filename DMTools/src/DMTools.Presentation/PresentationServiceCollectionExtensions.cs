@@ -1,6 +1,7 @@
 using DMTools.Core.Loot;
 using DMTools.Core.Monsters;
 using DMTools.Presentation.Books;
+using DMTools.Presentation.Encounters;
 using DMTools.Presentation.Loot;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Notices;
@@ -26,6 +27,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<MonsterArchive>();
         services.AddTransient<BookPdfExport>();
         services.AddSingleton<LootSession>();
+        services.AddSingleton<EncounterSession>();
         services.AddSingleton<IDiceRoller, RandomDiceRoller>();
         return services;
     }

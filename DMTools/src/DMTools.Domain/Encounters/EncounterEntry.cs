@@ -13,4 +13,10 @@ public sealed class EncounterEntry : IEntity
     public string MonsterName { get; set; } = "";
 
     public int Quantity { get; set; } = 1;
+
+    /// <summary>
+    /// Its place in the encounter (0 first). DM Tools 1.x does not know it: its entries all read 0, and an encounter it
+    /// saves again loses it.
+    /// </summary>
+    public int SortOrder { get; set; }
 }

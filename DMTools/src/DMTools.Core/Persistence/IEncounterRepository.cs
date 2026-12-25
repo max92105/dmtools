@@ -8,7 +8,7 @@ public interface IEncounterRepository
     /// <summary>Every encounter, by name.</summary>
     IReadOnlyList<Encounter> GetAll();
 
-    /// <summary>The monsters of an encounter.</summary>
+    /// <summary>The monsters of an encounter, in their order (<see cref="EncounterEntry.SortOrder"/>, then by name).</summary>
     IReadOnlyList<EncounterEntry> GetEntries(Guid encounterId);
 
     /// <summary>Creates or updates the encounter and replaces its monsters by <paramref name="entries"/>.</summary>

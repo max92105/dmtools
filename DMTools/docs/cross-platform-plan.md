@@ -1344,7 +1344,7 @@ review):
   has changes not saved ("Drop the changes to Ambush?"). Run will never ask and runs what is shown, saved or not, as 1.x.
 - **Core `Encounters/EncounterDraft`**: the lines (monster, name, quantity), Add (merging with the monster's line),
   quantity, remove, whether it differs from what was loaded or saved, and the entries to save. Quantities are 1–999
-  (1.x had no limit; a merge stops at 999 and says so); a stored quantity is kept as it is.
+  (1.x had no limit; a merge stops at 999 and says so; a stored quantity above 999 shows, and is saved, as 999).
 - **Lines keep their order**: entries get a `SortOrder` (an extra field the WPF app ignores; one it saves again comes
   back by name). Old entries come by name.
 - **A line shows the monster's current name** (a renamed monster shows its new name, and the encounter does not count
@@ -1362,7 +1362,7 @@ review):
 **Tests (added)**: the repository refuses a character number that does not fit; a character opens unchanged; a new one
 has 1.x's numbers; entries without `SortOrder` come by name; the WPF app reads an encounter with `SortOrder` and a
 deleted monster's line; Save twice after Clear makes one encounter; Save as new keeps the loaded one; a renamed
-monster's line shows the new name without changes; a stored quantity above 999 is kept; a merge stops at 999; Add
+monster's line shows the new name without changes; a merge stops at 999; Add
 resets the quantity; the session keeps the encounter across leaving the page.
 
 ### Phase 6: macOS and Linux packages

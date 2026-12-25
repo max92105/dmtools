@@ -5,6 +5,7 @@ using DMTools.Domain;
 using DMTools.Domain.Characters;
 using DMTools.Domain.Classes;
 using DMTools.Domain.Combat;
+using DMTools.Domain.Encounters;
 using DMTools.Domain.Feats;
 using DMTools.Domain.HouseRules;
 using DMTools.Domain.Loot;
@@ -102,6 +103,21 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
         Data.Objects.PlayerCharacter read = new PlayerCharacterFactory().GetObjects().Single(found => found.Id == character.Id);
 
         Assert.Equal(("Aria", 5, 16, -2, 14, 38), (read.Name, (int)read.Level, (int)read.ArmorClass, (int)read.InitiativeBonus, (int)read.PassivePerception, (int)read.MaxHp));
+    }
+
+    [Fact]
+    public void An_encounter_saved_by_the_new_code_with_its_order_reads_in_the_WPF_encounter_builder()
+    {
+        var encounter = new Encounter { Name = "Test Ambush" };
+        new EncounterRepository(_connection).Save(encounter,
+        [
+            new EncounterEntry { EncounterId = encounter.Id, MonsterId = Guid.NewGuid(), MonsterName = "Gone Goblin", Quantity = 3, SortOrder = 1 },
+            new EncounterEntry { EncounterId = encounter.Id, MonsterId = Guid.NewGuid(), MonsterName = "Wolf", Quantity = 2, SortOrder = 0 },
+        ]);
+
+        Assert.Contains(EncounterBuilderPageDataController.LoadEncounters(), found => found.Id == encounter.Id && found.Name == "Test Ambush");
+        List<Data.Objects.EncounterEntry> entries = EncounterBuilderPageDataController.LoadEncounterEntries(encounter.Id);
+        Assert.Equal([("Gone Goblin", 3), ("Wolf", 2)], entries.Select(entry => (entry.MonsterName, entry.Quantity)).OrderBy(entry => entry.MonsterName));
     }
 
     [Fact]

@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:encounters="using:DMTools.Presentation.Encounters"
+             xmlns:monsters="using:DMTools.Presentation.Monsters"
+             xmlns:domain="using:DMTools.Domain.Encounters"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Encounters.EncounterBuilderView"
+             x:DataType="encounters:EncounterBuilderViewModel">
+  <Grid ColumnDefinitions="*,16,380,16,260" Margin="24,12,24,16">
+    <!-- The monsters, filtered as in 1.x. Double click or Enter adds the one chosen (EncounterBuilderView.axaml.cs). -->
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="label" Text="MONSTERS" Margin="0,0,0,6" />
+      <StackPanel DockPanel.Dock="Top" DataContext="{Binding Filters}" x:DataType="monsters:MonsterFilters">
+        <Grid ColumnDefinitions="*,*">
+          <StackPanel Classes="field">
+            <TextBlock Classes="label" Text="SEARCH" />
+            <TextBox Text="{Binding Name}" AutomationProperties.Name="Search" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Classes="field">
+            <TextBlock Classes="label" Text="TYPE" />
+            <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch" AutomationProperties.Name="Type" />
+          </StackPanel>
+        </Grid>
+        <controls:RangeField Label="CHALLENGE RATING" From="{Binding CrFrom}" To="{Binding CrTo}"
+                             ToolTip.Tip="From – to; a challenge rating can be written 1/4" />
+        <TextBlock Classes="problem" Text="{Binding RangeProblem}" TextWrapping="Wrap" Margin="0,0,0,6"
+                   IsVisible="{Binding RangeProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+      <ListBox x:Name="MonsterList" ItemsSource="{Binding Monsters}" SelectedItem="{Binding SelectedMonster}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="encounters:MonsterChoice">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding Name}" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+              <TextBlock Classes="faint" Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- The encounter being built: kept while DM Tools is open. -->
+    <DockPanel Grid.Column="2">
+      <TextBlock DockPanel.Dock="Top" Classes="label" Text="CURRENT ENCOUNTER" Margin="0,0,0,6" />
+      <StackPanel DockPanel.Dock="Top" Classes="field">
+        <TextBlock Classes="label" Text="NAME" />
+        <TextBox Text="{Binding EncounterName}" AutomationProperties.Name="Encounter name" />
+      </StackPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
+        <TextBlock Text="{Binding SelectedMonster.Name, FallbackValue='— choose a monster —', TargetNullValue='— choose a monster —'}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <controls:WholeNumberBox Grid.Column="1" Value="{Binding AddQuantity}" Minimum="1" Maximum="99" Width="110" Margin="8,0"
+                                 AutomationProperties.Name="Quantity to add" />
+        <Button Grid.Column="2" Classes="amber" Content="Add" Command="{Binding AddCommand}"
+                ToolTip.Tip="Add the monster chosen (also a double click or Enter on it)" />
+      </Grid>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,10,0,0">
+        <ItemsControl ItemsSource="{Binding Problems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Classes="problem" Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="faint" Text="{Binding SameNameWarning}" TextWrapping="Wrap"
+                   IsVisible="{Binding SameNameWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="ghost" Content="Clear" Command="{Binding ClearCommand}" ToolTip.Tip="Start a new encounter" />
+          <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" ToolTip.Tip="Save (replaces the encounter loaded)" />
+          <Button Classes="ghost" Content="Save as new" Command="{Binding SaveAsNewCommand}" IsVisible="{Binding IsSaved}"
+                  ToolTip.Tip="Save as another encounter; the one loaded stays as it was" />
+          <TextBlock Classes="faint" VerticalAlignment="Center" Text="Unsaved changes" IsVisible="{Binding IsChanged}" />
+        </StackPanel>
+      </StackPanel>
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Lines}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="encounters:EncounterLineRow">
+              <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,6">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Classes.faint="{Binding IsDeleted}"
+                           ToolTip.Tip="{Binding Tip}" />
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Quantity}" Minimum="1" Maximum="999" Width="110" Margin="8,0"
+                                         AutomationProperties.Name="{Binding Name, StringFormat='Quantity of {0}'}" />
+                <Button Grid.Column="2" Classes="ghost" Content="×"
+                        Command="{Binding $parent[ItemsControl].((encounters:EncounterBuilderViewModel)DataContext).RemoveLineCommand}"
+                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Remove {0}'}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- The saved encounters. Double click or Enter loads, the Delete key deletes (EncounterBuilderView.axaml.cs). -->
+    <DockPanel Grid.Column="4">
+      <TextBlock DockPanel.Dock="Top" Classes="label" Text="SAVED ENCOUNTERS" Margin="0,0,0,6" />
+      <TextBox DockPanel.Dock="Top" Text="{Binding Saved.Search}" PlaceholderText="Search" Margin="0,0,0,6" AutomationProperties.Name="Search encounters" />
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+        <Button Classes="ghost" Content="Load" Command="{Binding LoadCommand}" />
+        <Button Classes="ghost" Content="Delete" Command="{Binding DeleteCommand}" />
+      </StackPanel>
+      <ListBox x:Name="SavedList" ItemsSource="{Binding Saved.Shown}" SelectedItem="{Binding Saved.Selected}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="domain:Encounter">
+            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Grid>
+</UserControl>

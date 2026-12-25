@@ -10,7 +10,8 @@ internal sealed class EncounterRepository(DatabaseConnection connection) : IEnco
         connection.Read(database => database.Encounters().FindAll().OrderBy(encounter => encounter.Name, TextOrder.Names).ToList());
 
     public IReadOnlyList<EncounterEntry> GetEntries(Guid encounterId) =>
-        connection.Read(database => database.EncounterEntries().Find(entry => entry.EncounterId == encounterId).ToList());
+        connection.Read(database => database.EncounterEntries().Find(entry => entry.EncounterId == encounterId)
+            .OrderBy(entry => entry.SortOrder).ThenBy(entry => entry.MonsterName, TextOrder.Names).ToList());
 
     public void Save(Encounter encounter, IReadOnlyList<EncounterEntry> entries)
     {

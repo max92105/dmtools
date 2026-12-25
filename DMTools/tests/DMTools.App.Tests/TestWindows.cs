@@ -18,7 +18,8 @@ internal static class TestWindows
 {
     public static ServiceProvider Services(
         InMemoryMonsterRepository? monsters = null, InMemoryHouseRuleRepository? rules = null, InMemoryFeatRepository? feats = null, InMemoryRaceRepository? races = null,
-        InMemoryCharacterClassRepository? classes = null, InMemoryLootStore? loot = null, InMemoryPlayerCharacterRepository? characters = null) =>
+        InMemoryCharacterClassRepository? classes = null, InMemoryLootStore? loot = null, InMemoryPlayerCharacterRepository? characters = null,
+        InMemoryEncounterRepository? encounters = null) =>
         new ServiceCollection()
         .AddSingleton<IMonsterRepository>(monsters ?? new InMemoryMonsterRepository())
         .AddSingleton<IMonsterTypeRepository>(new InMemoryMonsterTypeRepository())
@@ -29,6 +30,7 @@ internal static class TestWindows
         .AddSingleton<IItemRepository>(loot ?? new InMemoryLootStore())
         .AddSingleton<ILootTableRepository>(provider => (ILootTableRepository)provider.GetRequiredService<IItemRepository>())
         .AddSingleton<IPlayerCharacterRepository>(characters ?? new InMemoryPlayerCharacterRepository())
+        .AddSingleton<IEncounterRepository>(encounters ?? new InMemoryEncounterRepository())
         .AddSingleton<ISpellRepository>(new FixedReferenceData())
         .AddSingleton<ITreasureTableRepository>(new FixedReferenceData())
         .AddSingleton(new BookExporter(new RecordedPdfRenderer()))

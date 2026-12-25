@@ -21,6 +21,9 @@ public sealed class DocumentMappingTests(DmTools1UserDatabase userDatabase)
     private static readonly HashSet<string> ScreenOnlyFields =
         ["skills._type", "skills.Name", "skills.AbilityKey", "skills.DefaultModifier", "skills.AbilityModifierValue", "activeInitiative.ApplyValue"];
 
+    // Fields DM Tools 1.x does not know, added by the new code with a default: an encounter line's place (it ignores it).
+    private static readonly HashSet<string> AddedByTheNewCode = ["encounterEntries.SortOrder"];
+
     [Fact]
     public void Every_document_of_the_shipped_database_survives_a_round_trip()
     {
@@ -36,7 +39,7 @@ public sealed class DocumentMappingTests(DmTools1UserDatabase userDatabase)
         using TemporaryFile copy = userDatabase.CreateCopy();
         using ILiteDatabase database = new DatabaseConnection(copy.Path).Open();
 
-        Assert.Empty(DocumentRoundTrip.Differences(database, new HashSet<string>(ComputedByDmTools1.Concat(ScreenOnlyFields))));
+        Assert.Empty(DocumentRoundTrip.Differences(database, new HashSet<string>(ComputedByDmTools1.Concat(ScreenOnlyFields).Concat(AddedByTheNewCode))));
     }
 
     [Fact]
