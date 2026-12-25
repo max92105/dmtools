@@ -40,7 +40,7 @@
           <TextBlock Text="{Binding TablesPanel.Description}" TextWrapping="Wrap" FontStyle="Italic" Foreground="{StaticResource TextSoftBrush}"
                      IsVisible="{Binding TablesPanel.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
-        <Button Grid.Column="1" Classes="amber" Content="⚄ Roll" Command="{Binding RollTableCommand}" VerticalAlignment="Top" Margin="8,0,6,0" />
+        <Button Grid.Column="1" Classes="amber" Content="Roll" Command="{Binding RollTableCommand}" VerticalAlignment="Top" Margin="8,0,6,0" />
         <TextBox Grid.Column="2" Text="{Binding TablesPanel.RollCountText}" Width="56" VerticalAlignment="Top"
                  AutomationProperties.Name="How many rolls" ToolTip.Tip="How many rolls on the table" />
         <TextBlock Grid.Column="3" Classes="label" Text="ROLLS" VerticalAlignment="Center" Margin="6,0,0,0" />
@@ -67,7 +67,7 @@
         <TextBlock Grid.Column="2" Classes="label" Text="QUANTITY" />
         <TextBlock Grid.Column="3" Classes="label" Text="CHANCE" />
       </Grid>
-      <!-- A weight or a quantity is saved when Enter is pressed or the box is left (TablesTab.axaml.cs). -->
+      <!-- A weight or a quantity is committed when Enter is pressed or the box is left (TablesTab.axaml.cs). -->
       <ListBox x:Name="LineList" ItemsSource="{Binding TablesPanel.Lines}" SelectedItem="{Binding TablesPanel.SelectedLine}" Background="Transparent">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="loot:TableLineRow">
@@ -77,9 +77,9 @@
                 <TextBlock Text="{Binding Rarity}" FontSize="11" IsVisible="{Binding Rarity, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                            Foreground="{Binding Rarity, Converter={x:Static converters:RarityBrushConverter.Instance}}" />
               </StackPanel>
-              <TextBox Grid.Column="1" Classes="lineField" Text="{Binding WeightText, UpdateSourceTrigger=LostFocus}" Margin="0,0,8,0"
+              <TextBox Grid.Column="1" Classes="lineField" Tag="weight" Text="{Binding WeightText, Mode=OneWay}" Margin="0,0,8,0"
                        AutomationProperties.Name="{Binding Name, StringFormat='Weight of {0}'}" />
-              <TextBox Grid.Column="2" Classes="lineField" Text="{Binding QuantityText, UpdateSourceTrigger=LostFocus}" Margin="0,0,8,0"
+              <TextBox Grid.Column="2" Classes="lineField" Tag="quantity" Text="{Binding QuantityText, Mode=OneWay}" Margin="0,0,8,0"
                        AutomationProperties.Name="{Binding Name, StringFormat='Quantity of {0}'}" ToolTip.Tip="A number or dice: 1, 2, 1d4, 2d6+1" />
               <TextBlock Grid.Column="3" Classes="faint" Text="{Binding Chance}" VerticalAlignment="Center" />
               <Button Grid.Column="4" Classes="icon" Content="✕" ToolTip.Tip="Remove from table" VerticalAlignment="Center"

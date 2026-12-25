@@ -39,6 +39,9 @@ public sealed partial class LootTablesPanel : ObservableObject
     /// <summary>A new table was made: its name is ready to be typed.</summary>
     public event EventHandler? NameReadyToType;
 
+    /// <summary>A table was made, renamed or deleted (the rolls must see the tables as they are now).</summary>
+    public event EventHandler? TablesChanged;
+
     /// <summary>The tables: the user's own first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<LootTable> Tables { get; private set; }
@@ -104,7 +107,7 @@ public sealed partial class LootTablesPanel : ObservableObject
     }
 
     /// <summary>A line added to a table, last; linked to the first item with this name (ignoring case).</summary>
-    public LootTableEntry AddLine(LootTable table, string name, Item? item)
+    public void AddLine(LootTable table, string name, Item? item)
     {
         ArgumentNullException.ThrowIfNull(table);
         IReadOnlyList<LootTableEntry> lines = _tables.GetEntries(table.Id);
@@ -120,8 +123,6 @@ public sealed partial class LootTablesPanel : ObservableObject
         {
             ReadLines();
         }
-
-        return entry;
     }
 
     partial void OnSelectedTableChanged(LootTable? value)
@@ -145,6 +146,7 @@ public sealed partial class LootTablesPanel : ObservableObject
         _tables.SaveTable(table);
         Tables = _tables.GetTables();
         Select(table.Id);
+        TablesChanged?.Invoke(this, EventArgs.Empty);
         NameReadyToType?.Invoke(this, EventArgs.Empty);
     }
 
@@ -167,14 +169,27 @@ public sealed partial class LootTablesPanel : ObservableObject
         if (IsDungeonMastersGuide(table)
             && !await _dialogs.ConfirmAsync("Rename DMG table", $"Rename \"{table.Name}\"? {HoardWarning}", "Rename"))
         {
-            TableName = table.Name;
+            // Only when the table is still the one chosen: leaving the box for another table started this question.
+            if (SelectedTable?.Id == table.Id)
+            {
+                TableName = table.Name;
+            }
+
             return;
         }
 
-        table.Name = name;
-        _tables.SaveTable(table);
+        // The table read again: nothing else of it is written back; the table chosen meanwhile stays chosen.
+        if (_tables.GetTables().FirstOrDefault(found => found.Id == table.Id) is not { } stored)
+        {
+            return;
+        }
+
+        stored.Name = name;
+        _tables.SaveTable(stored);
+        Guid? chosen = SelectedTable?.Id;
         Tables = _tables.GetTables();
-        Select(table.Id);
+        Select(chosen);
+        TablesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private bool HasTable() => SelectedTable is not null;
@@ -193,6 +208,7 @@ public sealed partial class LootTablesPanel : ObservableObject
         Tables = _tables.GetTables();
         Select(null);
         ChooseFirstWhenNone();
+        TablesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]
@@ -218,18 +234,16 @@ public sealed partial class LootTablesPanel : ObservableObject
 
     private static bool IsDungeonMastersGuide(LootTable table) => table.Source == LootTable.DungeonMastersGuideSource;
 
+    /// <summary>Chooses a table as read now; its lines are read again (by the change, or here when it is the same object).</summary>
     private void Select(Guid? tableId)
     {
         LootTable? table = Tables.FirstOrDefault(found => found.Id == tableId);
-        if (table?.Id == SelectedTable?.Id && table is not null)
-        {
-            // The same table, read again: its lines too.
-            SelectedTable = table;
-            ReadLines();
-            return;
-        }
-
+        bool isTheSame = ReferenceEquals(table, SelectedTable);
         SelectedTable = table;
+        if (isTheSame)
+        {
+            ReadLines();
+        }
     }
 
     /// <summary>The chosen table's lines as they are now in the database.</summary>

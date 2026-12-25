@@ -23,6 +23,12 @@ public sealed class LootSession
     public void Add(IEnumerable<RolledLoot> rolled)
     {
         ArgumentNullException.ThrowIfNull(rolled);
+        Merge(rolled);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Merge(IEnumerable<RolledLoot> rolled)
+    {
         foreach (RolledLoot loot in rolled.Where(loot => loot.Quantity > 0))
         {
             int same = _loot.FindIndex(kept => kept.IsSameAs(loot));
@@ -40,7 +46,19 @@ public sealed class LootSession
                 _loot.Add(new KeptLoot(loot, loot.Quantity));
             }
         }
+    }
 
+    /// <summary>A roll: its lines in the log and its results in the loot, told once.</summary>
+    public void Record(IReadOnlyCollection<string> log, IEnumerable<RolledLoot> rolled)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        ArgumentNullException.ThrowIfNull(rolled);
+        if (log.Count > 0)
+        {
+            _logEntries.Add(string.Join(Environment.NewLine, log));
+        }
+
+        Merge(rolled);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

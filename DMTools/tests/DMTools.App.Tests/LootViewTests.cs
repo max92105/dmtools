@@ -54,7 +54,7 @@ public sealed class LootViewTests(HeadlessSession session)
         TextBox weight = window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Weight of Copper ring");
         weight.Focus();
         weight.Text = "0";
-        Click(window, window.Button("⚄ Roll"));
+        Click(window, window.Button("Roll"));
 
         Assert.Equal(0, loot.GetEntries(table.Id)[0].Weight);
         Assert.Equal("Silver ring", Assert.Single(page.Rolled.Rows).Name);
@@ -83,6 +83,32 @@ public sealed class LootViewTests(HeadlessSession session)
 
         Assert.Equal("150 gp", Assert.Single(page.Rolled.Rows).QuantityText);
         Assert.Contains("150 gp", window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Roll log").Text, StringComparison.Ordinal);
+        window.Close();
+    });
+
+    [Fact]
+    public Task A_weight_that_is_not_a_number_shows_the_weight_kept_once_Enter_is_pressed() => session.RunAsync(() =>
+    {
+        var loot = new InMemoryLootStore();
+        var table = new LootTable { Name = "Pockets" };
+        loot.SaveTable(table);
+        loot.SaveEntry(new LootTableEntry { LootTableId = table.Id, Name = "Copper ring", Weight = 3, SortOrder = 0 });
+        using ServiceProvider services = TestWindows.Services(loot: loot);
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        window.Button("Loot Generator").Command!.Execute(null);
+        TestWindows.Settle();
+        ((LootGeneratorViewModel)((ShellViewModel)window.DataContext!).Navigation.CurrentPage!).Mode = LootGeneratorViewModel.TablesMode;
+        TestWindows.Settle();
+
+        TextBox weight = window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Weight of Copper ring");
+        weight.Focus();
+        weight.Text = "abc";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        TestWindows.Settle();
+
+        Assert.Equal("3", weight.Text);
+        Assert.Equal(3, loot.GetEntries(table.Id)[0].Weight);
         window.Close();
     });
 

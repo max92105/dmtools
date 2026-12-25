@@ -73,6 +73,25 @@ public sealed class TreasureTests
     }
 
     [Fact]
+    public async Task A_DMG_table_deleted_is_missing_at_once_for_the_hoard_roll_and_the_log_says_so()
+    {
+        using var loot = new LootHarness(new ScriptedDice(10), [Hoard04]);
+        var dmg = new LootTable { Name = "DMG Magic Item Table A", Source = LootTable.DungeonMastersGuideSource };
+        loot.Store.SaveTable(dmg);
+        loot.Store.SaveEntry(new LootTableEntry { LootTableId = dmg.Id, Name = "Potion of Healing", ItemId = Healing.Id });
+        loot.Page.OnShown();
+        loot.Page.Mode = LootGeneratorViewModel.TablesMode;
+        loot.Dialogs.Confirmations.Enqueue(true);
+        await loot.Page.TablesPanel.DeleteTableCommand.ExecuteAsync(null);
+        loot.Page.Treasure.IsHoard = true;
+
+        loot.Page.RollTreasureCommand.Execute(null);
+
+        Assert.Contains("is not among the loot tables", loot.Page.Log.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain(loot.Session.Loot, kept => kept.Loot.Name == "Potion of Healing");
+    }
+
+    [Fact]
     public async Task Coins_roll_the_dice_typed_and_refuse_what_is_not_dice()
     {
         using var loot = new LootHarness();

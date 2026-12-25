@@ -6,9 +6,9 @@ using DMTools.Domain.Loot;
 namespace DMTools.Presentation.Loot;
 
 /// <summary>
-/// A line of a loot table: its entry, weight, quantity and chance. A weight or a quantity committed (the field left, or
-/// Enter) and different is saved at once: a weight that is not a whole number goes back to the one before, below 0 is 0;
-/// a quantity that is not dice is "1".
+/// A line of a loot table: its entry, weight, quantity and chance. A weight or a quantity committed (the view commits when
+/// its box is left, or on Enter) and different is saved at once: a weight that is not a whole number goes back to the one
+/// before, below 0 is 0; a quantity that is not dice is "1". The view then shows the value kept.
 /// </summary>
 public sealed partial class TableLineRow : ObservableObject
 {
@@ -49,21 +49,23 @@ public sealed partial class TableLineRow : ObservableObject
 
     public int Weight => _weight;
 
-    /// <summary>The weight as typed; committed, it is saved (or put back).</summary>
+    /// <summary>The weight kept.</summary>
     [ObservableProperty]
-    public partial string WeightText { get; set; }
+    public partial string WeightText { get; private set; }
 
-    /// <summary>A number or dice: 1, 2, 1d4, 2d6+1; committed, it is saved ("1" when it is not dice).</summary>
+    /// <summary>The quantity kept: a number or dice: 1, 2, 1d4, 2d6+1.</summary>
     [ObservableProperty]
-    public partial string QuantityText { get; set; }
+    public partial string QuantityText { get; private set; }
 
     /// <summary>"12.5 %", or "—" when every weight is 0.</summary>
     [ObservableProperty]
     public partial string Chance { get; set; }
 
-    partial void OnWeightTextChanged(string value)
+    /// <summary>Takes the weight typed: saved when it changes; a text that is not a whole number keeps the weight before.</summary>
+    public void CommitWeight(string typed)
     {
-        int weight = int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int typed) ? Math.Max(0, typed) : _weight;
+        ArgumentNullException.ThrowIfNull(typed);
+        int weight = int.TryParse(typed.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? Math.Max(0, number) : _weight;
         if (weight != _weight)
         {
             _weight = weight;
@@ -74,9 +76,11 @@ public sealed partial class TableLineRow : ObservableObject
         WeightText = _weight.ToString(CultureInfo.InvariantCulture);
     }
 
-    partial void OnQuantityTextChanged(string value)
+    /// <summary>Takes the quantity typed: saved when it changes; a text that is not dice is "1".</summary>
+    public void CommitQuantity(string typed)
     {
-        string quantity = DiceExpression.IsValid(value.Trim()) ? value.Trim() : "1";
+        ArgumentNullException.ThrowIfNull(typed);
+        string quantity = DiceExpression.IsValid(typed.Trim()) ? typed.Trim() : "1";
         if (quantity != _quantity)
         {
             _quantity = quantity;

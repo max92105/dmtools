@@ -106,8 +106,8 @@ public sealed partial class ItemListPanel : ObservableObject, IDisposable
         Filter();
     }
 
-    /// <summary>Chooses an item, when the filters show it.</summary>
-    public void Select(Guid itemId) => SelectedItem = Items.FirstOrDefault(row => row.Item.Id == itemId) ?? SelectedItem;
+    /// <summary>Chooses an item; none when the filters hide it (the list never shows another than the details).</summary>
+    public void Select(Guid itemId) => SelectedItem = Items.FirstOrDefault(row => row.Item.Id == itemId);
 
     /// <summary>Forgets the item chosen (another list's line is shown in the details).</summary>
     public void Unselect() => SelectedItem = null;

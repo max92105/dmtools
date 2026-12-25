@@ -63,6 +63,22 @@ public sealed class ItemListTests
     }
 
     [Fact]
+    public async Task A_saved_item_the_filters_hide_is_shown_without_another_item_chosen_in_the_list()
+    {
+        using var loot = new LootHarness();
+        loot.ChooseItem("Wand of Fireballs");
+        loot.Page.ItemList.SelectedSource = "DMG";
+
+        await loot.Page.NewItemCommand.ExecuteAsync(null);
+        loot.Editor.ItemName = "Lucky Coin";
+        loot.Editor.SaveCommand.Execute(null);
+        await loot.Navigation.GoBackAsync();
+
+        Assert.Null(loot.Page.ItemList.SelectedItem);
+        Assert.Equal("Lucky Coin", loot.Page.Details.Heading);
+    }
+
+    [Fact]
     public void An_item_chosen_in_the_list_shows_its_details_and_can_be_added_to_a_table()
     {
         using var loot = new LootHarness();

@@ -161,7 +161,8 @@ public sealed partial class ItemEditorViewModel : PageViewModel, INavigationGuar
             // The choices before the values: an editable box given a new list could change the text it shows.
             CategoryChoices = Suggestions(items.Select(found => found.Category));
             SourceChoices = Suggestions(items.Select(found => found.Source));
-            RarityChoices = Choices.With(Rarities.Choices, item.Rarity);
+            // Exactly as stored ("rare" too): a list without the value could not show it.
+            RarityChoices = Rarities.Choices.Contains(item.Rarity) || item.Rarity.Length == 0 ? Rarities.Choices : [.. Rarities.Choices, item.Rarity];
             ItemName = item.Name;
             Category = item.Category;
             Rarity = item.Rarity;
@@ -202,9 +203,8 @@ public sealed partial class ItemEditorViewModel : PageViewModel, INavigationGuar
         Item loaded = _loaded;
         Item saved = Copies.Of(loaded);
         saved.Name = EntryTidying.IfChanged(ItemName, loaded.Name, Trimmed);
-        saved.Category = EntryTidying.IfChanged(Category, loaded.Category, Trimmed) is { Length: 0 } && Category != loaded.Category
-            ? DefaultCategory
-            : EntryTidying.IfChanged(Category, loaded.Category, Trimmed);
+        string category = EntryTidying.IfChanged(Category, loaded.Category, Trimmed);
+        saved.Category = category.Length == 0 && Category != loaded.Category ? DefaultCategory : category;
         if (Rarity != loaded.Rarity)
         {
             saved.Rarity = Rarity.Trim();

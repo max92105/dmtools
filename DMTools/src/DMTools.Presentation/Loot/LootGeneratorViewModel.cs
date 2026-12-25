@@ -71,12 +71,13 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         ItemList.Chosen += (_, item) => ShowItemOfTheList(item);
         Rolled.Chosen += (_, row) => ShowRolled(row);
         TablesPanel.Chosen += (_, line) => ShowLine(line);
+        TablesPanel.TablesChanged += (_, _) => ReadTablesAgain();
         TablesPanel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(LootTablesPanel.SelectedTable))
             {
                 RollTableCommand.NotifyCanExecuteChanged();
-                AddToTarget = TablesPanel.SelectedTable ?? AddToTarget;
+                AddToTarget = TablesPanel.SelectedTable ?? AddToTargetStill();
             }
         };
         Details.PropertyChanged += (_, e) =>
@@ -224,8 +225,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
 
         List<string> log = [$"{LootText.Counted(rolls, "roll")} on {table.Name}"];
         List<RolledLoot> loot = NewRoller().RollEntries(lines, rolls, log);
-        _session.AppendLog(log);
-        _session.Add(loot);
+        _session.Record(log, loot);
     }
 
     private bool HasBand() => Treasure.SelectedBand is not null;
@@ -237,8 +237,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         TreasureTable band = Treasure.SelectedBand!;
         List<string> log = [];
         List<RolledLoot> loot = NewRoller().RollTreasure(band, Treasure.TakeCount(), log);
-        _session.AppendLog(log);
-        _session.Add(loot);
+        _session.Record(log, loot);
     }
 
     /// <summary>Coins of the dice typed (also Enter in the dice box).</summary>
@@ -254,8 +253,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
 
         List<string> log = [];
         RolledLoot coins = NewRoller().RollCoins(dice, Treasure.SelectedCoin, log);
-        _session.AppendLog(log);
-        _session.Add([coins]);
+        _session.Record(log, [coins]);
     }
 
     /// <summary>Spell scrolls of the level chosen, each with a random spell (of the class list chosen).</summary>
@@ -277,14 +275,27 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
             scrolls.Add(rolled);
         }
 
-        _session.AppendLog(log);
-        _session.Add(scrolls);
+        _session.Record(log, scrolls);
     }
 
     /// <summary>A roller for one roll (it keeps a table's lines while it rolls), on the library read last.</summary>
     private TreasureRoller NewRoller() => new(new LootCatalog(Library.Items, Library.Spells, Library.Tables, _tables.GetEntries), _dice);
 
     private void ShowAfterSave(Guid itemId) => _itemToShow = itemId;
+
+    /// <summary>The tables as they are now (a table made, renamed or deleted): the rolls and "ADD TO" see them.</summary>
+    private void ReadTablesAgain()
+    {
+        Library = new LootLibrary(Library.Items, Library.Spells, _tables.GetTables(), Library.TreasureTables);
+        AddToTarget = TablesPanel.SelectedTable ?? AddToTargetStill();
+    }
+
+    /// <summary>The "ADD TO" table as read now, if it is still there; else the table shown, the first of the user's, the first.</summary>
+    private LootTable? AddToTargetStill() =>
+        TablesPanel.Tables.FirstOrDefault(table => table.Id == AddToTarget?.Id)
+            ?? TablesPanel.SelectedTable
+            ?? TablesPanel.Tables.FirstOrDefault(table => table.IsUserMade())
+            ?? (TablesPanel.Tables.Count > 0 ? TablesPanel.Tables[0] : null);
 
     /// <summary>Reads everything again: nothing the page holds is older than the database.</summary>
     private void Reload()
@@ -293,10 +304,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         ItemList.Load(Library.Items);
         TablesPanel.Load(Library);
         Treasure.Load(Library, NewRoller().SpellClasses());
-        AddToTarget = Library.Tables.FirstOrDefault(table => table.Id == AddToTarget?.Id)
-            ?? TablesPanel.SelectedTable
-            ?? Library.Tables.FirstOrDefault(table => table.IsUserMade())
-            ?? (Library.Tables.Count > 0 ? Library.Tables[0] : null);
+        AddToTarget = AddToTargetStill();
         if (_itemToShow is { } saved)
         {
             _itemToShow = null;

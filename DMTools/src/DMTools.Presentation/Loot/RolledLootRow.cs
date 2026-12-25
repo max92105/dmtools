@@ -1,6 +1,5 @@
 using System.Globalization;
 using DMTools.Core.Loot;
-using DMTools.Domain.Spells;
 
 namespace DMTools.Presentation.Loot;
 
@@ -21,8 +20,6 @@ public sealed record RolledLootRow(KeptLoot Kept)
 
     /// <summary>What it is worth in all; empty when unknown, and for gold pieces (their amount says it).</summary>
     public string ValueText => Kept.TotalValueGp is { } value && Kept.Loot.Coin != Coins.Gold ? LootText.Gold(value) : "";
-
-    public Spell? Spell => Kept.Loot.Spell;
 
     /// <summary>The line as text, for Copy: "2 × Potion of Healing (Common, 100 gp)".</summary>
     public string AsText()
