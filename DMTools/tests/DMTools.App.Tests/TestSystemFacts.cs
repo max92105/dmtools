@@ -14,4 +14,6 @@ internal sealed class TestSystemFacts : ISystemFacts
     public string LogFolder => "/data/DMTools/Logs";
 
     public WebViewFacts WebView { get; } = new("WebView2 159.0", "", null, null);
+
+    public string? PdfBrowser => "/usr/bin/chromium";
 }

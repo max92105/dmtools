@@ -4,4 +4,6 @@ namespace DMTools.Presentation.Files;
 public sealed record FileKind(string Name, string Extension)
 {
     public static readonly FileKind MonsterArchive = new("DM Tools monsters", Core.Monsters.MonsterArchive.FileExtension);
+
+    public static readonly FileKind Pdf = new("PDF document", ".pdf");
 }

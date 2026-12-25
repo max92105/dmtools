@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="using:DMTools.Presentation.Dialogs"
+        x:Class="DMTools.App.Dialogs.FormDialogWindow"
+        x:DataType="dialogs:IDialogForm"
+        Title="{Binding Title}"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Icon="/Assets/DMTools.ico">
+  <StackPanel Margin="20" Spacing="16">
+    <ContentControl x:Name="FormContent" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="AcceptButton" Classes="amber" Content="{Binding AcceptText}" IsEnabled="{Binding CanAccept}" IsDefault="True" />
+      <Button x:Name="CancelButton" Classes="ghost" Content="Cancel" IsCancel="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

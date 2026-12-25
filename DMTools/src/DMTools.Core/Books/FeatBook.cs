@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using DMTools.Domain.Feats;
+using DMTools.Domain.Sources;
 
 namespace DMTools.Core.Books;
 
@@ -17,7 +18,6 @@ public static partial class FeatBook
 {
     public const string BenefitsLeadIn = "You gain the following benefits:";
 
-    private const string HomebrewSource = "Homebrew";
     private const string BookMaximum = "20";
 
     /// <summary>What an ability score increase that is not understood prints as, before the text as written.</summary>
@@ -257,7 +257,7 @@ public static partial class FeatBook
 
     private static bool IsPlainParagraph(BookBlock block) => block.Kind == BookBlockKind.Paragraph && !BookText.HasRunIn(block.Text);
 
-    private static bool IsHomebrew(Feat feat) => string.Equals(feat.Source, HomebrewSource, StringComparison.OrdinalIgnoreCase);
+    private static bool IsHomebrew(Feat feat) => SourceKinds.IsHomebrew(feat.Source);
 
     [GeneratedRegex(@"\s*\(\s*max(?:imum)?\s*(?:of\s*)?(\d+)\s*\)\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex Maximum();

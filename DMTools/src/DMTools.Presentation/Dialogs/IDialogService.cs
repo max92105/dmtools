@@ -15,4 +15,8 @@ public interface IDialogService
     /// <summary>Asks what to do with unsaved changes before leaving a page or closing the window.</summary>
     /// <param name="subject">What was changed ("Goblin Boss").</param>
     Task<UnsavedChangesAnswer> AskAboutUnsavedChangesAsync(string subject);
+
+    /// <summary>Shows a form until it is accepted or cancelled.</summary>
+    /// <returns>Whether the form was accepted.</returns>
+    Task<bool> ShowFormAsync(IDialogForm form);
 }

@@ -27,6 +27,8 @@ internal sealed class DialogService(AppWindows windows) : IDialogService
             _ => UnsavedChangesAnswer.Stay,
         };
 
+    public Task<bool> ShowFormAsync(IDialogForm form) => FormDialogWindow.ShowAsync(windows.RequireMain(), form);
+
     private Task<int> AskAsync(string title, string message, params DialogButton[] buttons) =>
         DialogWindow.AskAsync(windows.RequireMain(), title, message, buttons);
 }

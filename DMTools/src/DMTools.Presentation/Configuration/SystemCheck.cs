@@ -26,8 +26,15 @@ public sealed partial class SystemCheck
             new("Database", CheckStatus.Fine, facts.DatabasePath, "Open folder", OpenFolder(Path.GetDirectoryName(facts.DatabasePath) ?? facts.DatabasePath)),
             new("Log", CheckStatus.Fine, facts.LogFolder, "Open folder", OpenFolder(facts.LogFolder)),
             WebViewLine(facts.WebView),
+            PdfLine(facts.PdfBrowser),
         ];
     }
+
+    /// <summary>The PDF line when no browser can print: the exports say the same.</summary>
+    public const string NoPdfBrowser =
+        "No browser found: the PDF exports need Microsoft Edge, Google Chrome, Chromium or Brave. Install one, then export again.";
+
+    private const string PdfName = "PDF engine (exports)";
 
     public IReadOnlyList<SystemCheckLine> Lines { get; }
 
@@ -56,6 +63,11 @@ public sealed partial class SystemCheck
             ? new SystemCheckLine(Name, CheckStatus.Warning, missing, "Get it", new AsyncRelayCommand(() => OpenPageAsync(page)))
             : new SystemCheckLine(Name, CheckStatus.Warning, missing);
     }
+
+    private static SystemCheckLine PdfLine(string? browser) =>
+        browser is null
+            ? new SystemCheckLine(PdfName, CheckStatus.Warning, NoPdfBrowser)
+            : new SystemCheckLine(PdfName, CheckStatus.Fine, browser);
 
     private AsyncRelayCommand OpenFolder(string folder) => new(async () =>
     {

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sources="using:DMTools.Presentation.Sources"
+             x:Class="DMTools.App.Controls.SourceFilterView"
+             x:DataType="sources:SourceFilter">
+  <!-- The kinds of sources a list shows, and exports (SourceFilter). -->
+  <WrapPanel>
+    <CheckBox Content="Official" IsChecked="{Binding ShowsOfficial}" Margin="0,0,14,4"
+              ToolTip.Tip="The published books (Player's Handbook, Xanathar's, Tasha's...) and Plane Shift" />
+    <CheckBox Content="Homebrew" IsChecked="{Binding ShowsHomebrew}" Margin="0,0,14,4"
+              ToolTip.Tip="What you created in DM Tools, and your house rules" />
+    <CheckBox Content="Unearthed Arcana" IsChecked="{Binding ShowsUnearthedArcana}" Margin="0,0,14,4"
+              ToolTip.Tip="Playtest material (sources starting with UA)" />
+    <CheckBox Content="Tweets &amp; streams" IsChecked="{Binding ShowsTweetsAndStreams}" Margin="0,0,14,4"
+              ToolTip.Tip="Material shared on Twitter or during live streams, never published in a book" />
+  </WrapPanel>
+</UserControl>

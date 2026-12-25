@@ -1,4 +1,5 @@
 using DMTools.Core.Monsters;
+using DMTools.Presentation.Books;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Notices;
 using DMTools.Presentation.Shell;
@@ -21,6 +22,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<INoticeService>(provider => provider.GetRequiredService<NoticeBoard>());
         services.AddSingleton<ShellViewModel>();
         services.AddTransient<MonsterArchive>();
+        services.AddTransient<BookPdfExport>();
         return services;
     }
 }

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:books="using:DMTools.Presentation.Books"
+             x:Class="DMTools.App.Controls.ExportProgressView"
+             x:DataType="books:BookPdfExport">
+  <!-- While a PDF is created (a book of every class takes minutes): what happens, and Cancel. -->
+  <Border Classes="card" Padding="12,8" IsVisible="{Binding IsRunning}">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" Foreground="{StaticResource AmberBrush}" />
+      <ProgressBar Grid.Column="1" IsIndeterminate="True" Margin="16,0" VerticalAlignment="Center" MinWidth="80" />
+      <Button Grid.Column="2" Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" AutomationProperties.Name="Cancel export" />
+    </Grid>
+  </Border>
+</UserControl>

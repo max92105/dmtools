@@ -14,4 +14,7 @@ public interface ISystemFacts
     string LogFolder { get; }
 
     WebViewFacts WebView { get; }
+
+    /// <summary>The browser that prints the PDF exports; null when none is installed.</summary>
+    string? PdfBrowser { get; }
 }

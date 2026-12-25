@@ -11,6 +11,18 @@ internal sealed class ChosenFiles : IFilePickerService
     /// <summary>What was written to the last file; null when none was.</summary>
     public byte[]? Written { get; private set; }
 
+    /// <summary>The paths the next path dialogs answer, in turn (null: cancelled).</summary>
+    public Queue<string?> Paths { get; } = new();
+
+    /// <summary>The names the path dialogs proposed.</summary>
+    public List<string> Suggested { get; } = [];
+
+    public Task<string?> ChooseNewFileAsync(string title, string suggestedName, FileKind kind)
+    {
+        Suggested.Add(suggestedName);
+        return Task.FromResult(Paths.Dequeue());
+    }
+
     public Task<Stream?> CreateFileAsync(string title, string suggestedName, FileKind kind) =>
         Task.FromResult<Stream?>(Cancel ? null : new KeptFile(bytes => Written = bytes));
 

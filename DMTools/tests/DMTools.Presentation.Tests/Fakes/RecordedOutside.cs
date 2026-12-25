@@ -15,6 +15,8 @@ internal sealed class RecordedOutside : ILauncherService, IClipboardService
 
     public Task<bool> OpenWebPageAsync(Uri page) => Record(Opened, page.ToString());
 
+    public Task<bool> OpenFileAsync(string path) => Record(Opened, path);
+
     public Task<bool> CopyTextAsync(string text) => Record(Copied, text);
 
     private Task<bool> Record(List<string> list, string value)

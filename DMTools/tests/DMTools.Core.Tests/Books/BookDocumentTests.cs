@@ -36,4 +36,25 @@ public class BookDocumentTests
     [Fact]
     public void The_preview_shell_shows_blocks_given_later()
         => Assert.Contains("function setPreview(html)", BookDocument.PreviewShellHtml(), StringComparison.Ordinal);
+
+    [Fact]
+    public void The_preview_page_shows_the_blocks_on_a_sheet_a_column_wide()
+    {
+        string page = BookDocument.PreviewPage(["<h3>Alert</h3>", "<p>Always on the lookout.</p>"]);
+
+        Assert.Contains(
+            "<body class=\"preview-body\">\n<div class=\"preview-sheet\">\n<h3>Alert</h3>\n<p>Always on the lookout.</p>\n</div>\n</body>",
+            page,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_preview_page_scales_its_sheet_from_the_head_so_a_new_body_keeps_it()
+    {
+        string page = BookDocument.PreviewPage([]);
+        string head = page[..page.IndexOf("</head>", StringComparison.Ordinal)];
+
+        Assert.Contains("function fitSheet()", head, StringComparison.Ordinal);
+        Assert.Contains("/ 364.535", head, StringComparison.Ordinal);
+    }
 }

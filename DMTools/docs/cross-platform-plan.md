@@ -866,6 +866,144 @@ system check lines and report); headless: the three screens open, a rule with a 
   when the command may run; one empty-list message; the delete keeps the user's place; tests that the WPF data code
   reads the house rules and the types the new code writes; and smaller ones).
 
+#### Step 5.2 detailed design (2026-12-24, revised after the devil's-advocate review): Feats, Races, Classes, their editors and previews, the book export
+
+**Today's screens** (read in the WPF code):
+- **Feats**: a filter sidebar (search in name and prerequisite, and in the description from 3 letters; source; prerequisite
+  and ability score increase: Any, None, Has one; the four source boxes; Clear Filters), the count, the list, the
+  selected feat's details (source, prerequisite, ability score increase, description as text), New, Edit (also double
+  click), Copy as homebrew, Delete (asks), Export PDF (the list as filtered, in name order; the title is "Homebrew Feats"
+  when every feat is homebrew). The editor (a window): name, source (an editable list, "Homebrew" by default), prerequisite,
+  ability score increase ("Prints as: ..." under it), description with Bullet, Options, Table and Note buttons, a guide
+  (shown on demand), the print preview (the feat as the PDF prints it, a column wide), the checks ("✓ Ready to print" or the
+  problems), "tidied when you save"; Save asks "may not print the way you mean... Save anyway?" when there are problems.
+- **Races** (Race Points): the races list ("Common Traits" first, then the races, each with its number of traits), the
+  selected race's title and description, its traits (name, cost in RP, drawbacks marked, effect; edit and delete on each
+  row); the search covers every race's traits (the race shown on each row); sort: book order, name, cost; New, Edit and
+  Delete race (with its traits, asks), New trait, Export PDF (an introduction filled in; "Only the Elf traits" when a
+  race is selected). The race editor: name, description, guide, preview (the race's section with its traits), checks. The
+  trait editor: name, cost (accepts +3, -2, −2), race (Common or a race), effect (one table cell: its lines are joined),
+  guide, preview (the race's section with this trait only), checks, "Save anyway?". A new trait, or one moved to another
+  race, goes last in its race.
+- **Classes**: search (class or subclass names: a class found by a subclass lists only the matching ones), the four
+  source boxes, the classes, the selected class's subclasses (titled by its subclass title: "PRIMAL PATHS (5)"), the
+  details of the class (source, hit die, number of subclasses; Hit Points, Proficiencies, Spellcasting, Equipment,
+  Multiclassing, the class table, Class Features by level, About) or of the subclass (Description, Spellcasting, its table,
+  its features). New Class, New Subclass, Edit, Copy as homebrew (a class copy offers to copy its subclasses), Delete (a
+  class with its subclasses, asks), Export PDF (the class and its subclasses the source boxes show, in print order: PHB,
+  other books, homebrew, Unearthed Arcana, tweets), Export all classes. The editor (a window, tabs): General (name, short
+  name for a subclass, source, hit die, subclass title, saving throws, proficiencies, skills, the class of a subclass,
+  spellcasting ability and progression, equipment, multiclassing, description), Class table (a column chooser with a name
+  box: Add, Rename, Remove; "+ Spell slots" adds the missing 1st–9th columns, kept last and in order; a 20-row grid of
+  free text), Features (the list in level order, Add (at the selected level), Delete; level 1–20, name, "subclass level"
+  for a class, description). No preview, no checks.
+- **Book export dialog**: title (required), footer (the title by default; "Part 1 | Classes" for classes), introduction,
+  an optional scope check box; the summary of what is exported. Then the save dialog, the PDF printed, a notice, the PDF
+  opened.
+
+**Delivered in three steps** (after the devil's-advocate review: about 4,300 lines of WPF code, five editors, three
+screens, a new kind of dialog, the export pipeline and a new grid are too much for one review): **5.2a** the shared
+pieces and Feats (the export proven on the simplest screen), **5.2b** Races, **5.2c** Classes (the table grid and the
+class preview). Each enables its own button of the main menu and is reviewed and pushed before the next.
+
+**Decided (my choices, for the owner's review)**
+- **PDF engine: Chromium stays** (`ChromiumPdfRenderer`: Edge on Windows, else Chrome, Chromium or Brave; the output is
+  today's, pinned by the regression files, which are Chromium output). The web view's own print
+  (`NativeWebView.PrintToPdfStreamAsync`) cannot replace it yet: its settings give orientation, margins and scale only
+  (the book's `@page` size and `print-color-adjust` would carry it on Windows, where WebView2 is Chromium); on macOS it
+  calls `createPDF`, which makes one long page instead of book pages; WebKitGTK takes its paper size from the GTK
+  settings and follows `@page` poorly; and it needs a live, hidden web view and a way to wait for book.js to lay the
+  pages out (Chromium waits through `--virtual-time-budget`). A computer without any of the four browsers gets a plain
+  message (what to install), and the system check gets its "PDF engine" line. The web view print and the
+  chrome-headless-shell download move to phase 6, where a Mac checks them; nobody has the new app on macOS or Linux
+  before then.
+- **Editors are pages** (as the monster and house rule editors), with the leave guard, not windows. A page stays open
+  after a save, so what 1.x did after its window closed happens once, at the first save (a class copy offering to copy
+  its subclasses).
+- **Every editor of exportable text gets the same aids** (owner's rule: guide, formatting buttons, live preview, cleanup,
+  warnings together), the class editor included, which had none: the description buttons (`TextEdits`) on its long
+  texts, a live preview, the style checks (`StyleHints`), the guide.
+- **Cleanup touches only what the user changed**: on save, a field is tidied (`EntryTextCleaner` for feats and traits,
+  trimmed for races and classes) only when its text differs from the one loaded. Migrations keep a record the user
+  changed (`StoredText.AreSame`): tidying an untouched imported text would mark it changed and stop later corrections.
+  "Unsaved changes" compares the raw text with the loaded text, never the tidied text.
+- **Values filled in on save, as 1.x**: an empty source is "Homebrew" (feats, classes, subclasses); a subclass's empty
+  short name is its name; a feature's empty name is "Feature" and its level is kept within 1–20; the hit die is the
+  number typed ("d10" → 10); a new class has d8; a new trait costs 2. A new trait, or a trait moved to another race,
+  goes last in its race: its sort order comes from the repository at save time.
+
+**Core** (new, small, tested):
+- `BookDocument.PreviewPage(blocks)`: a whole page for the web view (the preview's styles, the blocks on a sheet one book
+  column wide, scaled to the pane's width by a script in the head, which the preview's body swaps keep).
+- Domain `Sources/SourceKind` and `SourceKinds` (official, homebrew, Unearthed Arcana, tweets and streams; "Homebrew").
+- 5.2c: `ClassChapter.InPrintOrder(class, subclasses)` (PHB, other books, homebrew, Unearthed Arcana, tweets; moved from
+  the WPF page); `ClassBook.LoreBlocks`, `BasicsBlocks`, `FeatureBlocks`, `SubclassTableBlock` (the pieces the class
+  editor previews, from the code that prints them); `Classes/ClassTableRows` (level, proficiency bonus, feature names,
+  the columns' values padded to 20, a missing value empty: LiteDB gives null for an empty list item).
+
+**Presentation**, shared (5.2a):
+- `Editing/LivePreview` (owns the pause (`DelayedAction`), the page's HTML and its disposal) and `Books/PrintChecks`
+  (three lists: what blocks a save, what is asked about before saving ("may not print the way you mean... Save
+  anyway?"), what is only shown), used by each editor (composition, not a base class: the editors differ in what blocks
+  and what asks). `UnsavedChanges.CanLeaveAsync` takes an asynchronous save that may refuse (`Func<Task<bool>>`), so
+  "Save" in the leave question also asks "Save anyway?".
+- `Editing/TextEdits`: bullets on the selected lines (or off when they all have one), lines inserted at the caret on
+  lines of their own (Options, Table), a note at the end; text and selection in, text and selection out.
+- `Sources/SourceFilter`: the four boxes, `Shows(source)`, `Description` ("official, homebrew and Unearthed Arcana"),
+  `ShowAll`, a changed event.
+- The export: `Books/BookExportForm` (title required, footer (the title by default), introduction, an optional scope box,
+  the summary) shown by `IDialogService.ShowFormAsync(form)` (a new kind of dialog: the app finds the form's view, as
+  the view locator does for pages, in a dialog window with its OK and Cancel); then `Books/BookPdfExport`: where to save
+  (`IFilePickerService.ChooseNewFileAsync`: a path on this computer; none given is a message; a name without extension
+  gets ".pdf" and is checked, since the dialog's overwrite question did not see it), the print through `BookExporter`
+  into a temporary file (a failed print never touches the chosen file), copied to the chosen place ("open in another
+  program": Try again, or choose another place), a notice, the PDF opened (`ILauncherService.OpenFileAsync`; when the
+  system cannot, the notice gives the path). Messages for a missing browser and a time-out.
+- `Books/ExportProgress` on the list pages: while an export runs, the page shows "Creating the PDF…" with Cancel (the
+  notices clear themselves, an export of every class runs for minutes), every export command is disabled, and leaving
+  the page or closing the window asks first and cancels it (the browser and the processes it started are stopped).
+- `ISystemFacts.PdfEngine` and the system check's "PDF engine" line (the browser found, or what to install).
+
+**Presentation**, per screen:
+- 5.2a Feats: `FeatListViewModel` (filters in memory, the count, details, New, Edit, Copy as homebrew, Delete, Export;
+  coming back from the editor selects the saved feat; the export title "Homebrew Feats" when every feat is homebrew),
+  `FeatEditorViewModel` (new, edit, homebrew copy "New Homebrew Feat (from X)"; "Prints as: ..." under the ability score
+  increase; the name's problem blocks and is not listed with the print checks).
+- 5.2b Races: `RacesViewModel` (Common Traits first with the races and their counts; Edit and Delete race disabled on
+  Common; traits; search across races, the race shown on each row; sort; New, Edit, Delete race (with its traits) and
+  trait; the export: the introduction filled in, the scope box "Only the common traits" or "Only the Elf traits", a
+  scoped file named "Elf Traits.pdf"), `RaceEditorViewModel` (never asks before saving),
+  `RaceTraitEditorViewModel` (a cost that is not a whole number blocks; "the effect is on several lines" is shown, not
+  asked about; the effect's lines joined on save).
+- 5.2c Classes: `ClassesViewModel` (search, source boxes, the two lists, the details as a list of blocks; choosing the
+  selected class again while a subclass is shown goes back to the class (a control of its own: a list does not report
+  the same selection twice); a class copy offers, at its first save, to copy its subclasses, which keep their own
+  source; delete counts the subclasses; Export PDF and Export all classes (the classes the source boxes show, "No class
+  matches the source boxes", the long-document warning)), `ClassEditorViewModel` (class or subclass; "Barbarian (PHB)"
+  in the class choice; the tab "Extra table columns" for a subclass; `ClassTableEditor`: mutable cells, a new column
+  before the spell slots and filled with "—", "Type the column name first", Remove asks, "+ Spell slots" adds the
+  missing columns, kept last and in order; features re-sorted by level when the level box is left, not on each key; the
+  preview outside the tabs, in a fixed column (a web view moved in and out of a tab would start again each time); a
+  subclass's preview uses the class it is given to).
+
+**App**: the views; the form dialog window; `SourceFilterView`; 5.2c: `BookTextView` (book text with the app's controls),
+`ClassTableGrid` (built in code only when the columns change, never on a value edit; plain text on the Classes page,
+text boxes in the editor, with compiled bindings; Enter, Up and Down move within a column, Tab along the row; not the
+deprecated DataGrid).
+
+**Tests**: Core (the preview page, print order, class table rows, the preview pieces); view models (feat filters with the
+source boxes, copy as homebrew, save with print problems asks and "No" keeps the editor, only changed fields tidied,
+an untouched imported feat is not "changed", selection after save; races: counts, search across races, sort, a new trait
+last, a moved trait last, delete counts the traits, the export scope and file name; classes: search by subclass, source
+boxes, details, back to the class, copy with subclasses once, delete counts, table editor, features order, values
+filled in); the export (the form, cancel at each step, the temporary file and Try again, cancel while printing, leaving
+while exporting); `TextEdits`; **the WPF data code reads what the new app saves** (a feat; a race and its traits in
+order; a class with columns, empty cells and features through `ClassTableHelper.Fill`; a subclass); headless: each
+screen opens on the shipped data, an editor's main flow, the class table grid edits a cell.
+
+**Order of work for 5.2a** (one commit each, green at every step): shared pieces (Core, `LivePreview`, `PrintChecks`,
+`TextEdits`, `SourceFilter`, the export and its dialog, the PDF engine line) → Feats → review fixes.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.

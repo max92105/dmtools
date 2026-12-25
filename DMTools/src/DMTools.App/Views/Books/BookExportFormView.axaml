@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:books="using:DMTools.Presentation.Books"
+             x:Class="DMTools.App.Views.Books.BookExportFormView"
+             x:DataType="books:BookExportForm">
+  <StackPanel>
+    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Classes="faint" Margin="0,0,0,14" />
+    <StackPanel Classes="field">
+      <TextBlock Classes="label" Text="TITLE  (on top of the first page)" />
+      <TextBox x:Name="TitleBox" Text="{Binding BookTitle}" AutomationProperties.Name="Title" />
+      <TextBlock Classes="problem" Text="{Binding Problem}" IsVisible="{Binding !CanAccept}" />
+    </StackPanel>
+    <StackPanel Classes="field">
+      <TextBlock Classes="label" Text="FOOTER  (at the bottom of every page, e.g. Part 1 | Customization Options)" TextWrapping="Wrap" />
+      <TextBox Text="{Binding Footer}" AutomationProperties.Name="Footer" />
+    </StackPanel>
+    <StackPanel Classes="field">
+      <TextBlock Classes="label" Text="INTRODUCTION  (optional: opens the document with a decorated first letter)" TextWrapping="Wrap" />
+      <TextBox Classes="multiline" Text="{Binding Intro}" MinHeight="90" MaxHeight="220" AutomationProperties.Name="Introduction" />
+    </StackPanel>
+    <CheckBox Content="{Binding ScopeLabel}" IsChecked="{Binding IsScoped}" IsVisible="{Binding HasScope}" />
+  </StackPanel>
+</UserControl>

@@ -15,7 +15,7 @@ internal sealed partial class HtmlPreview : UserControl
 {
     public static readonly StyledProperty<string?> HtmlProperty = AvaloniaProperty.Register<HtmlPreview, string?>(nameof(Html));
 
-    private const string BodyStart = "<body>";
+    private const string BodyStart = "<body";
     private const string BodyEnd = "</body>";
     private const string NotShown = "The preview could not be shown.";
 
@@ -46,7 +46,7 @@ internal sealed partial class HtmlPreview : UserControl
         Host.Children.Add(_webView);
     }
 
-    /// <summary>The page to show (a whole document: its body is between &lt;body&gt; and &lt;/body&gt;).</summary>
+    /// <summary>The page to show (a whole document: its body is between &lt;body ...&gt; and &lt;/body&gt;).</summary>
     public string? Html
     {
         get => GetValue(HtmlProperty);
@@ -130,11 +130,13 @@ internal sealed partial class HtmlPreview : UserControl
         }
     }
 
+    // The body's attributes (a class) stay on the page: only what is inside it is replaced.
     private static string? BodyOf(string html)
     {
-        int start = html.IndexOf(BodyStart, StringComparison.Ordinal);
+        int tag = html.IndexOf(BodyStart, StringComparison.Ordinal);
+        int start = tag < 0 ? -1 : html.IndexOf('>', tag);
         int end = html.LastIndexOf(BodyEnd, StringComparison.Ordinal);
-        return start < 0 || end < start ? null : html[(start + BodyStart.Length)..end];
+        return start < 0 || end < start ? null : html[(start + 1)..end];
     }
 
     // The web view keeps its data (cache, settings) in the user's DM Tools folder, never next to the program.
