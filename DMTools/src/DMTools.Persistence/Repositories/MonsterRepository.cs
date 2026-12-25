@@ -25,6 +25,12 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
             return monster is null ? null : LoadStatBlock(database, monster);
         });
 
+    public IReadOnlyList<LibraryEntry<MonsterAction>> GetActionLibrary() =>
+        connection.Read(database => LibraryOf(database, database.MonsterActions(), action => action.Name));
+
+    public IReadOnlyList<LibraryEntry<MonsterTrait>> GetTraitLibrary() =>
+        connection.Read(database => LibraryOf(database, database.MonsterTraits(), trait => trait.Name));
+
     public void Save(MonsterStatBlock statBlock) => SaveAll([statBlock]);
 
     public void SaveAll(IReadOnlyList<MonsterStatBlock> statBlocks)
@@ -99,6 +105,19 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
             DamageModifiers = InOrder(PartsOf(database.DamageModifiers(), monster.Id)),
             ArmorClasses = InOrder(PartsOf(database.ArmorClassEntries(), monster.Id)),
         };
+
+    private static List<LibraryEntry<TPart>> LibraryOf<TPart>(ILiteDatabase database, ILiteCollection<TPart> parts, Func<TPart, string> nameOf)
+        where TPart : IMonsterPart
+    {
+        Dictionary<Guid, string> names = database.Monsters().FindAll().ToDictionary(monster => monster.Id, monster => monster.Name);
+        return
+        [
+            .. parts.FindAll()
+                .Select(part => new LibraryEntry<TPart>(names.GetValueOrDefault(part.MonsterId, ""), part))
+                .OrderBy(entry => entry.MonsterName, TextOrder.Names)
+                .ThenBy(entry => nameOf(entry.Part), TextOrder.Names),
+        ];
+    }
 
     private static IEnumerable<TPart> PartsOf<TPart>(ILiteCollection<TPart> parts, Guid monsterId)
         where TPart : IMonsterPart => parts.Find(part => part.MonsterId == monsterId);

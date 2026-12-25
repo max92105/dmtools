@@ -101,6 +101,40 @@ public sealed class MonsterEditorViewTests(HeadlessSession session)
         host.Close();
     });
 
+    [Fact]
+    public Task An_action_is_added_from_the_library_dialog() => session.RunAsync(async () =>
+    {
+        var monsters = new InMemoryMonsterRepository();
+        var wolf = new MonsterStatBlock(new Monster { Name = "Wolf" });
+        wolf = wolf with { Actions = [new MonsterAction { MonsterId = wolf.Monster.Id, Name = "Bite", Description = "The wolf bites." }] };
+        monsters.Save(wolf);
+        using ServiceProvider services = TestWindows.Services(monsters);
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        var shell = (ShellViewModel)window.DataContext!;
+        await shell.Navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.StartNew());
+        var editor = (MonsterEditorViewModel)shell.Navigation.CurrentPage!;
+        editor.Name = "Bear";
+        TestWindows.Settle();
+
+        Button fromLibrary = window.GetVisualDescendants().OfType<Button>().Last(button => Equals(button.Content, "+ From library"));
+        fromLibrary.Command!.Execute(null);
+        TestWindows.Settle();
+        Window dialog = Assert.Single(window.OwnedWindows);
+        ListBox list = dialog.GetVisualDescendants().OfType<ListBox>().Single();
+        list.SelectedIndex = 0;
+        TestWindows.Settle();
+        Assert.Contains(dialog.GetVisualDescendants().OfType<SelectableTextBlock>(), text => text.Text == "Bite. The Bear bites.");
+        PressButton(dialog, "Apply");
+        TestWindows.Settle();
+
+        Assert.Empty(window.OwnedWindows);
+        Assert.Equal("The Bear bites.", Assert.Single(editor.Actions.Rows).Description);
+        window.Close();
+        TestWindows.Settle();
+        PressButton(Assert.Single(window.OwnedWindows), "Discard changes");
+        TestWindows.Settle();
+    });
+
     private static void PressButton(Window window, string text) =>
         window.Button(text).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 }

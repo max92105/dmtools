@@ -23,6 +23,15 @@ public sealed partial class TraitRow : PartRow<MonsterTrait>
     [ObservableProperty]
     public partial int AttackBonus { get; set; }
 
+    /// <summary>Takes every field of the trait (one of the library applied to the monster).</summary>
+    public void TakeFrom(MonsterTrait trait)
+    {
+        ArgumentNullException.ThrowIfNull(trait);
+        Name = trait.Name;
+        Description = trait.Description;
+        AttackBonus = trait.AttackBonus;
+    }
+
     public static TraitRow New() => new(new MonsterTrait());
 
     protected override void WriteTo(MonsterTrait part)

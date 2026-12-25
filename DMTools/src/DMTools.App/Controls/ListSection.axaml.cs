@@ -26,7 +26,16 @@ internal sealed partial class ListSection : UserControl
 
     public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty = AvaloniaProperty.Register<ListSection, IDataTemplate?>(nameof(ItemTemplate));
 
+    public static readonly StyledProperty<object?> ExtraButtonProperty = AvaloniaProperty.Register<ListSection, object?>(nameof(ExtraButton));
+
     public ListSection() => InitializeComponent();
+
+    /// <summary>A button beside the adding one ("+ From library"); null for none.</summary>
+    public object? ExtraButton
+    {
+        get => GetValue(ExtraButtonProperty);
+        set => SetValue(ExtraButtonProperty, value);
+    }
 
     /// <summary>"ARMOR CLASS".</summary>
     public string Title

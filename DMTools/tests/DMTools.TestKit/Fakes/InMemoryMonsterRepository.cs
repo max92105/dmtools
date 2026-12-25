@@ -43,7 +43,21 @@ public sealed class InMemoryMonsterRepository : IMonsterRepository
         SaveCount++;
     }
 
+    public IReadOnlyList<LibraryEntry<MonsterAction>> GetActionLibrary() =>
+        LibraryOf(statBlock => statBlock.Actions, action => action.Name);
+
+    public IReadOnlyList<LibraryEntry<MonsterTrait>> GetTraitLibrary() =>
+        LibraryOf(statBlock => statBlock.Traits, trait => trait.Name);
+
     public void Delete(Guid monsterId) => _statBlocks.Remove(monsterId);
+
+    private List<LibraryEntry<TPart>> LibraryOf<TPart>(Func<MonsterStatBlock, IEnumerable<TPart>> partsOf, Func<TPart, string> nameOf) =>
+    [
+        .. _statBlocks.Values.Select(Copy)
+            .SelectMany(statBlock => partsOf(statBlock).Select(part => new LibraryEntry<TPart>(statBlock.Monster.Name, part)))
+            .OrderBy(entry => entry.MonsterName, StringComparer.Ordinal)
+            .ThenBy(entry => nameOf(entry.Part), StringComparer.Ordinal),
+    ];
 
     private static MonsterStatBlock Copy(MonsterStatBlock statBlock) =>
         JsonSerializer.Deserialize<MonsterStatBlock>(JsonSerializer.Serialize(statBlock))!;

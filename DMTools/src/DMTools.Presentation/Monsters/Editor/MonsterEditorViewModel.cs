@@ -25,6 +25,7 @@ public sealed partial class MonsterEditorViewModel : PageViewModel, INavigationG
     private readonly IMonsterRepository _monsters;
     private readonly IMonsterTypeRepository _monsterTypes;
     private readonly IDialogService _dialogs;
+    private readonly TimeProvider _time;
     private readonly INoticeService _notices;
     private readonly INavigationService _navigation;
     private readonly IFilePickerService _files;
@@ -49,6 +50,7 @@ public sealed partial class MonsterEditorViewModel : PageViewModel, INavigationG
         _monsters = monsters;
         _monsterTypes = monsterTypes;
         _dialogs = dialogs;
+        _time = time;
         _notices = notices;
         _navigation = navigation;
         _files = files;

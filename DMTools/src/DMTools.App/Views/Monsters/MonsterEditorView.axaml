@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:editor="using:DMTools.Presentation.Monsters.Editor"
              xmlns:controls="using:DMTools.App.Controls"
+             xmlns:monsters="using:DMTools.App.Views.Monsters"
              x:Class="DMTools.App.Views.Monsters.MonsterEditorView"
              x:DataType="editor:MonsterEditorViewModel">
   <Grid ColumnDefinitions="*,520" RowDefinitions="Auto,Auto,*">
@@ -199,13 +200,20 @@
         </controls:ListSection>
 
         <controls:ListSection Title="SPECIAL ABILITIES" AddText="+ Add special ability" Rows="{Binding Traits}" ItemsSource="{Binding Traits.Rows}">
+          <controls:ListSection.ExtraButton>
+            <Button Classes="ghost" Content="+ From library" Command="{Binding AddTraitFromLibraryCommand}"
+                    ToolTip.Tip="Adds a special ability of another monster, with this monster's name and numbers" />
+          </controls:ListSection.ExtraButton>
           <controls:ListSection.ItemTemplate>
             <DataTemplate x:DataType="editor:TraitRow">
               <StackPanel Spacing="4" Margin="0,0,0,12">
-                <Grid ColumnDefinitions="*,Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                   <TextBox Text="{Binding Name}" PlaceholderText="Name" />
                   <controls:WholeNumberBox Grid.Column="1" Value="{Binding AttackBonus}" Minimum="-20" Maximum="40" Margin="8,0" ToolTip.Tip="Attack bonus used by the description" />
-                  <controls:RowButtons Grid.Column="2" Rows="{Binding $parent[controls:ListSection].Rows}" />
+                  <Button Grid.Column="2" Classes="ghost" Content="Library…" Margin="0,0,8,0"
+                          Command="{Binding $parent[monsters:MonsterEditorView].((editor:MonsterEditorViewModel)DataContext).TraitFromLibraryCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="Replaces this special ability with another monster's" />
+                  <controls:RowButtons Grid.Column="3" Rows="{Binding $parent[controls:ListSection].Rows}" />
                 </Grid>
                 <TextBox Classes="multiline" Text="{Binding Description}" PlaceholderText="Description" />
               </StackPanel>
@@ -214,12 +222,19 @@
         </controls:ListSection>
 
         <controls:ListSection Title="ACTIONS" AddText="+ Add action" Rows="{Binding Actions}" ItemsSource="{Binding Actions.Rows}">
+          <controls:ListSection.ExtraButton>
+            <Button Classes="ghost" Content="+ From library" Command="{Binding AddActionFromLibraryCommand}"
+                    ToolTip.Tip="Adds an action of another monster, with this monster's name and numbers" />
+          </controls:ListSection.ExtraButton>
           <controls:ListSection.ItemTemplate>
             <DataTemplate x:DataType="editor:ActionRow">
               <StackPanel Spacing="6" Margin="0,0,0,14">
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto">
                   <TextBox Text="{Binding Name}" PlaceholderText="Name (a Multiattack is shown first)" />
-                  <controls:RowButtons Grid.Column="1" Margin="8,0,0,0" Rows="{Binding $parent[controls:ListSection].Rows}" />
+                  <Button Grid.Column="1" Classes="ghost" Content="Library…" Margin="8,0,0,0"
+                          Command="{Binding $parent[monsters:MonsterEditorView].((editor:MonsterEditorViewModel)DataContext).ActionFromLibraryCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="Replaces this action with another monster's" />
+                  <controls:RowButtons Grid.Column="2" Margin="8,0,0,0" Rows="{Binding $parent[controls:ListSection].Rows}" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="16">
                   <CheckBox Content="Bonus action" IsChecked="{Binding IsBonus}" />
@@ -242,7 +257,12 @@
                   <ComboBox Grid.Column="2" IsEditable="True" Text="{Binding DamageType}" HorizontalAlignment="Stretch"
                             ItemsSource="{x:Static editor:MonsterEditorViewModel.DamageTypeChoices}" />
                 </Grid>
-                <TextBox Classes="multiline" Text="{Binding Description}" PlaceholderText="Description (empty: written from the attack's fields)" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Classes="multiline" Text="{Binding Description}" PlaceholderText="Description (empty: written from the attack's fields)" />
+                  <Button Grid.Column="1" Classes="ghost" Content="Generate" Margin="8,0,0,0" VerticalAlignment="Top"
+                          Command="{Binding $parent[monsters:MonsterEditorView].((editor:MonsterEditorViewModel)DataContext).GenerateDescriptionCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="Writes the description from the name, range, attack bonus and damage" />
+                </Grid>
               </StackPanel>
             </DataTemplate>
           </controls:ListSection.ItemTemplate>

@@ -1,7 +1,10 @@
 using Avalonia.Controls;
 using DMTools.App.Views.Books;
+using DMTools.App.Views.Monsters;
+using DMTools.Domain.Monsters;
 using DMTools.Presentation.Books;
 using DMTools.Presentation.Dialogs;
+using DMTools.Presentation.Monsters.Library;
 
 namespace DMTools.App.Dialogs;
 
@@ -14,13 +17,24 @@ internal sealed partial class FormDialogWindow : Window
     private static readonly Dictionary<Type, Func<Control>> Views = new()
     {
         [typeof(BookExportForm)] = () => new BookExportFormView(),
+        [typeof(PartLibraryForm<MonsterAction>)] = () => new PartLibraryFormView(),
+        [typeof(PartLibraryForm<MonsterTrait>)] = () => new PartLibraryFormView(),
     };
 
     public FormDialogWindow()
     {
         InitializeComponent();
-        AcceptButton.Click += (_, _) => Close(true);
+        AcceptButton.Click += (_, _) => Accept();
         CancelButton.Click += (_, _) => Close(false);
+    }
+
+    /// <summary>Closes the dialog as accepted, when the form may be (a double click on a list's choice).</summary>
+    public void Accept()
+    {
+        if (DataContext is IDialogForm { CanAccept: true })
+        {
+            Close(true);
+        }
     }
 
     /// <summary>The forms that have a view.</summary>
@@ -31,6 +45,14 @@ internal sealed partial class FormDialogWindow : Window
     public static async Task<bool> ShowAsync(Window owner, IDialogForm form)
     {
         var dialog = new FormDialogWindow { DataContext = form };
+        if (form is ISizedDialogForm sized)
+        {
+            dialog.SizeToContent = SizeToContent.Manual;
+            dialog.CanResize = true;
+            dialog.Width = sized.Width;
+            dialog.Height = sized.Height;
+        }
+
         dialog.FormContent.Content = Views.TryGetValue(form.GetType(), out Func<Control>? create)
             ? create()
             : new TextBlock { Text = "No view for " + form.GetType().Name };

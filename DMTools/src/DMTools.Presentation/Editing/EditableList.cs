@@ -58,14 +58,17 @@ public sealed partial class EditableList<TRow> : ObservableObject, IEditableRows
         }
     }
 
-    [RelayCommand]
-    private void Add()
+    /// <summary>Adds the row at the end, as the added row.</summary>
+    public void Append(TRow row)
     {
-        TRow row = _createRow();
+        ArgumentNullException.ThrowIfNull(row);
         Watch(row);
         Rows.Add(row);
         AddedRow = row;
     }
+
+    [RelayCommand]
+    private void Add() => Append(_createRow());
 
     [RelayCommand]
     private void Remove(TRow row)

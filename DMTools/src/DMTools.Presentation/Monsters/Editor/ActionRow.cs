@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DMTools.Core.Monsters;
 using DMTools.Domain.Monsters;
 using DMTools.Presentation.Editing;
 
@@ -26,8 +27,10 @@ public sealed partial class ActionRow : PartRow<MonsterAction>
         IsLair = loaded.IsLair;
         Range = loaded.Range;
         AttackAbility = loaded.AttackAbility;
-        AttackBonus = loaded.AttackBonus;
+
+        // Turning the override on copies the ability's bonus: the bonus loaded is set after it.
         OverrideAttackBonus = loaded.OverrideAttackBonus;
+        AttackBonus = loaded.AttackBonus;
         DamageDice = loaded.DamageDice;
         DamageBonus = loaded.DamageBonus;
         DamageType = loaded.DamageType;
@@ -85,6 +88,31 @@ public sealed partial class ActionRow : PartRow<MonsterAction>
         }
     }
 
+    /// <summary>The bonus the action attacks with: the one typed in, or the one of its ability.</summary>
+    public int EffectiveAttackBonus => OverrideAttackBonus ? AttackBonus : _attackBonusFor(AttackAbility) ?? AttackBonus;
+
+    /// <summary>Takes every field of the action (one of the library applied to the monster).</summary>
+    public void TakeFrom(MonsterAction action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        Name = action.Name;
+        Description = action.Description;
+        IsBonus = action.IsBonus;
+        IsReaction = action.IsReaction;
+        IsLegendary = action.IsLegendary;
+        IsLair = action.IsLair;
+        Range = action.Range;
+        AttackAbility = action.AttackAbility;
+        OverrideAttackBonus = action.OverrideAttackBonus;
+        AttackBonus = action.AttackBonus;
+        DamageDice = action.DamageDice;
+        DamageBonus = action.DamageBonus;
+        DamageType = action.DamageType;
+    }
+
+    /// <summary>What "Generate" writes the description from.</summary>
+    public ActionFacts FactsFor(string monster) => new(Name, Range, DamageType, DamageDice, DamageBonus, EffectiveAttackBonus, monster);
+
     public static ActionRow New(Func<string, int?> attackBonusFor) => new(new MonsterAction(), attackBonusFor);
 
     protected override void WriteTo(MonsterAction part)
@@ -98,7 +126,7 @@ public sealed partial class ActionRow : PartRow<MonsterAction>
         part.Range = Range.Trim();
         part.AttackAbility = Choices.Matching(AttackAbility.Trim(), Abilities.All.Select(ability => ability.Abbreviation));
         part.OverrideAttackBonus = OverrideAttackBonus;
-        part.AttackBonus = OverrideAttackBonus ? AttackBonus : _attackBonusFor(AttackAbility) ?? AttackBonus;
+        part.AttackBonus = EffectiveAttackBonus;
         part.DamageDice = DamageDice.Trim();
         part.DamageBonus = DamageBonus;
         part.DamageType = DamageType.Trim();

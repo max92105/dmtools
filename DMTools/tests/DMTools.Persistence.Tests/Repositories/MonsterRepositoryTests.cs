@@ -110,6 +110,21 @@ public sealed class MonsterRepositoryTests : IDisposable
         Assert.Null(_repository.FindStatBlock(goblin.Monster.Id));
     }
 
+    [Fact]
+    public void The_libraries_give_every_part_with_its_monster_by_monster_and_name()
+    {
+        MonsterStatBlock goblin = Goblin();
+        MonsterStatBlock bugbear = Goblin();
+        bugbear.Monster.Name = "Bugbear";
+        bugbear = bugbear with { Traits = [new MonsterTrait { MonsterId = bugbear.Monster.Id, Name = "Brute" }] };
+        _repository.SaveAll([goblin, bugbear]);
+
+        Assert.Equal(
+            ["Bugbear: Multiattack", "Bugbear: Scimitar", "Bugbear: Shortbow", "Goblin: Multiattack", "Goblin: Scimitar", "Goblin: Shortbow"],
+            _repository.GetActionLibrary().Select(entry => entry.MonsterName + ": " + entry.Part.Name));
+        Assert.Equal(["Bugbear: Brute"], _repository.GetTraitLibrary().Select(entry => entry.MonsterName + ": " + entry.Part.Name));
+    }
+
     public void Dispose() => _database.Dispose();
 
     private static MonsterStatBlock Goblin()

@@ -1,3 +1,4 @@
+using DMTools.Core.Monsters;
 using DMTools.Domain.Monsters;
 
 namespace DMTools.Core.Persistence;
@@ -25,6 +26,12 @@ public interface IMonsterRepository
     /// <summary>Saves the stat blocks as <see cref="Save"/> does, all of them or none (one transaction).</summary>
     /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits; nothing is saved.</exception>
     void SaveAll(IReadOnlyList<MonsterStatBlock> statBlocks);
+
+    /// <summary>Every monster's actions, with the monster's name ("" when it has none), by monster and then by name.</summary>
+    IReadOnlyList<LibraryEntry<MonsterAction>> GetActionLibrary();
+
+    /// <summary>Every monster's traits, with the monster's name ("" when it has none), by monster and then by name.</summary>
+    IReadOnlyList<LibraryEntry<MonsterTrait>> GetTraitLibrary();
 
     /// <summary>Deletes the monster and all its parts.</summary>
     void Delete(Guid monsterId);

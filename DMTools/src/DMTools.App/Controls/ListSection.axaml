@@ -8,8 +8,10 @@
     <StackPanel Spacing="8">
       <TextBlock Classes="label" Text="{Binding #Section.Title}" />
       <ItemsControl x:Name="RowItems" ItemsSource="{Binding #Section.ItemsSource}" ItemTemplate="{Binding #Section.ItemTemplate}" />
-      <Button Classes="ghost" HorizontalAlignment="Left" Content="{Binding #Section.AddText}"
-              Command="{Binding #Section.Rows.AddRowCommand}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="ghost" Content="{Binding #Section.AddText}" Command="{Binding #Section.Rows.AddRowCommand}" />
+        <ContentControl Content="{Binding #Section.ExtraButton}" />
+      </StackPanel>
     </StackPanel>
   </Border>
 </UserControl>

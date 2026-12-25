@@ -113,7 +113,12 @@ public sealed class FeatViewTests(HeadlessSession session)
     [Fact]
     public void Every_form_has_a_view()
     {
-        Type[] forms = [.. typeof(IDialogForm).Assembly.GetTypes().Where(type => type.IsAssignableTo(typeof(IDialogForm)) && !type.IsInterface)];
+        // A form made for several kinds of parts is listed for each kind (PartLibraryForm<MonsterAction>...).
+        Type[] forms =
+        [
+            .. typeof(IDialogForm).Assembly.GetTypes()
+                .Where(type => type.IsAssignableTo(typeof(IDialogForm)) && !type.IsInterface && !type.IsAbstract && !type.IsGenericTypeDefinition),
+        ];
 
         Assert.NotEmpty(forms);
         Assert.Empty(forms.Except(FormDialogWindow.FormTypes));

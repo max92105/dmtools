@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:library="using:DMTools.Presentation.Monsters.Library"
+             x:Class="DMTools.App.Views.Monsters.PartLibraryFormView"
+             x:DataType="library:PartLibraryForm">
+  <!-- The library of actions or traits: filters on top, the list on the left, what the chosen one becomes on the right. -->
+  <Grid ColumnDefinitions="*,16,340" RowDefinitions="Auto,Auto,*">
+    <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,8,*,8,*">
+      <TextBox x:Name="MonsterBox" Text="{Binding MonsterFilter}" PlaceholderText="Monster" AutomationProperties.Name="Monster" />
+      <TextBox Grid.Column="2" Text="{Binding NameFilter}" PlaceholderText="Name" AutomationProperties.Name="Name" />
+      <TextBox Grid.Column="4" Text="{Binding TextFilter}" PlaceholderText="Text contains" AutomationProperties.Name="Text contains" />
+    </Grid>
+    <TextBlock Grid.Row="1" Classes="faint" Margin="0,8" Text="{Binding CountText}" />
+    <ListBox x:Name="PartList" Grid.Row="2" ItemsSource="{Binding Shown}" SelectedItem="{Binding Selected}"
+             AutomationProperties.Name="Library">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="library:LibraryRow">
+          <StackPanel Spacing="2" Margin="0,2">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+              <TextBlock Classes="faint" Text="{Binding MonsterName}" />
+            </StackPanel>
+            <TextBlock Classes="faint" Text="{Binding Summary}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Spacing="12" Margin="0,8,0,0">
+      <StackPanel Classes="field">
+        <TextBlock Classes="label" Text="COMPUTE ITS DC AND ATTACK BONUS WITH" />
+        <ComboBox ItemsSource="{Binding Abilities}" SelectedItem="{Binding Ability}" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="Ability"
+                  ToolTip.Tip="An ability: its &quot;DC n&quot; and &quot;+n to hit&quot; become 8 + proficiency + modifier and proficiency + modifier" />
+      </StackPanel>
+      <TextBlock Classes="label" Text="ON THIS MONSTER" />
+      <ScrollViewer MaxHeight="440">
+        <SelectableTextBlock Text="{Binding Preview}" TextWrapping="Wrap" />
+      </ScrollViewer>
+      <TextBlock Classes="faint" TextWrapping="Wrap" Text="The other monster's name is replaced by this one's. Double click a line to apply it." />
+    </StackPanel>
+  </Grid>
+</UserControl>
