@@ -19,7 +19,7 @@ public sealed partial class CombatantRow : ObservableObject
         AmountText = "";
     }
 
-    public InitiativeEntry Entry { get; }
+    public InitiativeEntry Entry { get; private set; }
 
     public string Name => Entry.Name;
 
@@ -58,8 +58,13 @@ public sealed partial class CombatantRow : ObservableObject
     public int AmountValue =>
         int.TryParse(AmountText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount) ? Math.Max(0, amount) : 0;
 
-    /// <summary>Shows the combatant as it is now (after the fight changed it).</summary>
-    public void Refresh() => OnPropertyChanged(string.Empty);
+    /// <summary>Shows the combatant as it is now (after the fight changed it, or Undo put back a copy of it).</summary>
+    public void Show(InitiativeEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        Entry = entry;
+        OnPropertyChanged(string.Empty);
+    }
 }
 
 /// <summary>A condition shown on a combatant; a click removes it.</summary>

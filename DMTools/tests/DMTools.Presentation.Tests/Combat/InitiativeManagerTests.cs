@@ -270,6 +270,83 @@ public sealed class InitiativeManagerTests
         Assert.Equal("Goblin", page.StatBlockTitle);
     }
 
+    [Fact]
+    public async Task A_stat_block_asked_for_stays_until_the_turn_moves_and_an_empty_fight_shows_none()
+    {
+        using var harness = new InitiativeHarness(15, 10);
+        InitiativeManagerViewModel page = await harness.OpenAsync();
+        AddGoblins(page, harness, 1);
+        InitiativeHarness.Choose(page, harness.Ogre);
+        page.AddMonstersCommand.Execute(null);
+        page.NextTurnCommand.Execute(null);
+        Assert.Equal("Goblin", page.StatBlockTitle);
+
+        page.ShowStatBlockCommand.Execute(page.Combatants.Single(row => row.Name == "2 - Ogre"));
+        page.Combatants[0].AmountText = "1";
+        page.DamageCommand.Execute(page.Combatants[0]);
+        Assert.Equal("Ogre", page.StatBlockTitle);
+
+        harness.Dialogs.Confirmations.Enqueue(true);
+        await page.ResetCommand.ExecuteAsync(null);
+        Assert.Equal(("", ""), (page.StatBlockTitle, page.StatBlockHtml));
+    }
+
+    [Fact]
+    public async Task An_encounter_run_with_a_failing_save_stays_and_undo_takes_it_back()
+    {
+        using var harness = new InitiativeHarness(10, 11);
+        harness.Fight.FailSaves = true;
+        var lines = new[] { new Core.Encounters.EncounterLine(harness.Goblin.Id, "Goblin", 2) };
+
+        await harness.Navigation.NavigateToAsync<InitiativeManagerViewModel>(fight => fight.AddEncounter(lines));
+        InitiativeManagerViewModel page = harness.Page;
+        Assert.Equal(2, page.Combatants.Count);
+
+        harness.Fight.FailSaves = false;
+        page.UndoCommand.Execute(null);
+
+        Assert.Empty(page.Combatants);
+        Assert.Empty(harness.Fight.Load());
+    }
+
+    [Fact]
+    public async Task A_change_that_changes_nothing_is_neither_saved_nor_remembered()
+    {
+        using var harness = new InitiativeHarness();
+        InitiativeManagerViewModel page = await harness.OpenAsync();
+
+        page.NextTurnCommand.Execute(null);
+
+        Assert.Equal(0, harness.Fight.SaveCount);
+        Assert.False(page.CanUndo);
+    }
+
+    [Fact]
+    public async Task The_wave_box_follows_the_highest_wave_and_its_colour()
+    {
+        using var harness = new InitiativeHarness(10);
+        harness.Fight.Save([new InitiativeEntry { MonsterId = harness.Goblin.Id, Name = "1 - Goblin", Wave = 2, WaveColor = "#55BB66" }]);
+
+        InitiativeManagerViewModel page = await harness.OpenAsync();
+
+        Assert.Equal((2, "#55BB66"), (page.Wave, page.WaveColor));
+    }
+
+    [Fact]
+    public async Task Rows_are_kept_in_place_so_an_amount_typed_elsewhere_stays()
+    {
+        using var harness = new InitiativeHarness(15, 10);
+        InitiativeManagerViewModel page = await harness.OpenAsync();
+        AddGoblins(page, harness, 2);
+        CombatantRow second = page.Combatants[1];
+        second.AmountText = "4";
+
+        page.CommitInitiative(page.Combatants[0], "1");
+
+        Assert.Same(second, page.Combatants[0]);
+        Assert.Equal("4", second.AmountText);
+    }
+
     private static void AddGoblins(InitiativeManagerViewModel page, InitiativeHarness harness, int quantity)
     {
         InitiativeHarness.Choose(page, harness.Goblin);

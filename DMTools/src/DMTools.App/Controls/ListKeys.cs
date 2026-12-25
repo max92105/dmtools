@@ -25,7 +25,7 @@ internal static class ListKeys
                 Run(open());
             }
         };
-        list.KeyDown += (_, e) => e.Handled = e.Key switch
+        list.KeyDown += (_, e) => e.Handled = !IsInABox(e.Source) && e.Key switch
         {
             Key.Enter => Run(open()),
             Key.Delete => Run(delete()),
@@ -39,6 +39,11 @@ internal static class ListKeys
         && visual.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null
         && visual.FindAncestorOfType<ToggleButton>(includeSelf: true) is null
         && visual.FindAncestorOfType<Button>(includeSelf: true) is null;
+
+    /// <summary>A key typed in a box of an entry (a player's initiative): Enter and Delete are the box's, not the list's.</summary>
+    private static bool IsInABox(object? source) =>
+        source is Visual visual
+        && (visual.FindAncestorOfType<TextBox>(includeSelf: true) is not null || visual.FindAncestorOfType<NumericUpDown>(includeSelf: true) is not null);
 
     private static bool Run(ICommand? command)
     {

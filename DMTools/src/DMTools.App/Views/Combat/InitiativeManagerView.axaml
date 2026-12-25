@@ -7,9 +7,6 @@
              x:Class="DMTools.App.Views.Combat.InitiativeManagerView"
              x:DataType="combat:InitiativeManagerViewModel"
              Focusable="True">
-  <UserControl.KeyBindings>
-    <KeyBinding Gesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}" Command="{Binding UndoCommand}" />
-  </UserControl.KeyBindings>
   <Grid ColumnDefinitions="360,16,*,16,400" Margin="16,12,16,16">
     <!-- Who joins the fight: monsters or players, as 1.x's sidebar. -->
     <DockPanel>

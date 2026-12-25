@@ -38,8 +38,7 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     private readonly IEncounterRepository _encounters;
     private readonly IDialogService _dialogs;
     private readonly INoticeService _notices;
-    private readonly IDiceRoller _dice;
-    private InitiativeTracker _tracker;
+    private readonly InitiativeTracker _tracker;
     private IReadOnlyList<PlayerCharacter> _allCharacters = [];
     private Guid _statBlockMonsterId;
     private bool _saveFailed;
@@ -60,7 +59,6 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
         _encounters = encounters;
         _dialogs = dialogs;
         _notices = notices;
-        _dice = dice;
         _tracker = new InitiativeTracker(fight.Load(), dice);
         Picker = new MonsterPicker(time);
         Picker.PropertyChanged += (_, e) =>
@@ -142,14 +140,17 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     /// <summary>"Round order: 5 combatants"; "No one in the fight yet." when empty.</summary>
     public string CountText => Combatants.Count == 0 ? "No one in the fight yet." : Combatants.Count == 1 ? "1 combatant" : $"{Combatants.Count} combatants";
 
-    /// <summary>Reads the monsters, the characters and the fight again (another page may have changed them).</summary>
+    /// <summary>
+    /// Reads the monsters and characters again (another page may have changed them) and shows the fight, read when the
+    /// page was made (an encounter run into it is already there, with its Undo).
+    /// </summary>
     public override void OnShown()
     {
         Picker.Load(_monsters.GetAll());
         _allCharacters = _characters.GetAll();
-        _tracker = new InitiativeTracker(_fight.Load(), _dice);
-        Wave = Math.Max(1, _tracker.HighestWave);
+        FollowHighestWave();
         ShowFight();
+        ShowTurn(_tracker.Current);
     }
 
     public void Dispose() => Picker.Dispose();
@@ -325,6 +326,7 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
                 _notices.Show(row.Name + " is down: removed from the fight (Undo brings it back).");
             }
         });
+        row.AmountText = "";
     }
 
     [RelayCommand]
@@ -332,6 +334,7 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     {
         int amount = row.AmountValue;
         Change(() => InitiativeTracker.Heal(row.Entry, amount));
+        row.AmountText = "";
     }
 
     /// <summary>Takes back the last change of the fight.</summary>
@@ -343,9 +346,12 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
             return;
         }
 
+        Guid? turnBefore = _tracker.Current?.Id;
         _tracker.Undo();
         Save();
+        FollowHighestWave();
         ShowFight();
+        ShowTurnIfMoved(turnBefore);
     }
 
     /// <summary>Removes one condition (a click on it).</summary>
@@ -369,6 +375,11 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     public void CommitInitiative(CombatantRow row, string typed)
     {
         ArgumentNullException.ThrowIfNull(row);
+        if (!_tracker.Entries.Contains(row.Entry))
+        {
+            return;
+        }
+
         if (int.TryParse(typed.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int initiative)
             && initiative != row.Entry.Initiative)
         {
@@ -380,7 +391,7 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     public void CommitName(CombatantRow row, string typed)
     {
         ArgumentNullException.ThrowIfNull(row);
-        if (typed.Trim() is { Length: > 0 } name && name != row.Entry.Name)
+        if (_tracker.Entries.Contains(row.Entry) && typed.Trim() is { Length: > 0 } name && name != row.Entry.Name)
         {
             Change(() => row.Entry.Name = name);
         }
@@ -415,13 +426,44 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
         Change(() => _tracker.MoveTurn(direction));
     }
 
-    /// <summary>The one way the fight changes: remembered for Undo, changed, saved, shown.</summary>
+    /// <summary>
+    /// The one way the fight changes: remembered for Undo, changed, saved and shown (a change that changed nothing is
+    /// neither remembered nor saved; the fight is shown even when the change failed).
+    /// </summary>
     private void Change(Action change)
     {
+        Guid? turnBefore = _tracker.Current?.Id;
         _tracker.Remember();
-        change();
-        Save();
-        ShowFight();
+        try
+        {
+            change();
+        }
+        finally
+        {
+            if (_tracker.KeepIfChanged())
+            {
+                Save();
+            }
+
+            ShowFight();
+            ShowTurnIfMoved(turnBefore);
+        }
+    }
+
+    /// <summary>The wave box follows the highest wave of the fight, in its colour (1 and the first colour when there is none).</summary>
+    private void FollowHighestWave()
+    {
+        int highest = _tracker.HighestWave;
+        Wave = Math.Max(1, highest);
+        WaveColor = _tracker.Entries.FirstOrDefault(entry => entry.MonsterId != Guid.Empty && entry.Wave == highest)?.WaveColor ?? WaveColors[0];
+    }
+
+    private void ShowTurnIfMoved(Guid? turnBefore)
+    {
+        if (_tracker.Current?.Id != turnBefore)
+        {
+            ShowTurn(_tracker.Current);
+        }
     }
 
     /// <summary>Saves the fight; a save that fails keeps it in memory, says so once, and is tried again at the next change.</summary>
@@ -443,20 +485,67 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
         }
     }
 
+    /// <summary>Shows the fight; the turn is brought into view only when it moved.</summary>
     private void ShowFight()
     {
-        Combatants.Clear();
-        foreach (InitiativeEntry entry in _tracker.Entries)
+        Guid? currentBefore = CurrentRow?.Entry.Id;
+        ShowRows();
+        RefreshPlayers();
+        OnPropertyChanged(nameof(CountText));
+        if (CurrentRow?.Entry.Id != currentBefore)
         {
-            Combatants.Add(new CombatantRow(entry));
+            OnPropertyChanged(nameof(CurrentRow));
         }
 
-        RefreshPlayers();
-        ShowTurn(_tracker.Current);
-        OnPropertyChanged(nameof(CountText));
-        OnPropertyChanged(nameof(CurrentRow));
         OnPropertyChanged(nameof(CanUndo));
         UndoCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// The rows follow the fight in place (a row is kept for its combatant, moved, added or removed): a click on a row's
+    /// button is not lost when a box left commits, and the amounts typed stay.
+    /// </summary>
+    private void ShowRows()
+    {
+        IReadOnlyList<InitiativeEntry> entries = _tracker.Entries;
+        HashSet<Guid> ids = [.. entries.Select(entry => entry.Id)];
+        for (int index = Combatants.Count - 1; index >= 0; index--)
+        {
+            if (!ids.Contains(Combatants[index].Entry.Id))
+            {
+                Combatants.RemoveAt(index);
+            }
+        }
+
+        for (int index = 0; index < entries.Count; index++)
+        {
+            int at = IndexOfRow(entries[index].Id);
+            if (at < 0)
+            {
+                Combatants.Insert(index, new CombatantRow(entries[index]));
+                continue;
+            }
+
+            if (at != index)
+            {
+                Combatants.Move(at, index);
+            }
+
+            Combatants[index].Show(entries[index]);
+        }
+    }
+
+    private int IndexOfRow(Guid entryId)
+    {
+        for (int index = 0; index < Combatants.Count; index++)
+        {
+            if (Combatants[index].Entry.Id == entryId)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>
@@ -465,25 +554,30 @@ public sealed partial class InitiativeManagerViewModel : PageViewModel, IDisposa
     /// </summary>
     private void ShowTurn(InitiativeEntry? entry)
     {
-        if (entry is null)
+        bool isCharacter = entry is not null && entry.MonsterId == Guid.Empty;
+        CharacterTurn = isCharacter ? entry!.Name + " \u2014 player character" : "";
+        if (isCharacter || (entry is not null && entry.MonsterId == _statBlockMonsterId))
         {
             return;
         }
 
-        if (entry.MonsterId == Guid.Empty)
+        if (entry is null || _monsters.FindStatBlock(entry.MonsterId) is not { } statBlock)
         {
-            CharacterTurn = entry.Name + " \u2014 player character";
+            ClearStatBlock();
             return;
         }
 
-        CharacterTurn = "";
-        if (entry.MonsterId != _statBlockMonsterId && _monsters.FindStatBlock(entry.MonsterId) is { } statBlock)
-        {
-            _statBlockMonsterId = entry.MonsterId;
-            StatBlockKey = entry.MonsterId.ToString();
-            StatBlockTitle = statBlock.Monster.Name;
-            StatBlockHtml = StatBlockRenderer.Render(statBlock, StatBlockFonts.Embedded);
-        }
+        _statBlockMonsterId = entry.MonsterId;
+        StatBlockKey = entry.MonsterId.ToString();
+        StatBlockTitle = statBlock.Monster.Name;
+        StatBlockHtml = StatBlockRenderer.Render(statBlock, StatBlockFonts.Embedded);
+    }
+
+    /// <summary>No stat block: no turn, or a monster deleted since it joined.</summary>
+    private void ClearStatBlock()
+    {
+        _statBlockMonsterId = Guid.Empty;
+        StatBlockKey = StatBlockTitle = StatBlockHtml = "";
     }
 
     /// <summary>The characters searched, those already in the fight marked (their initiatives typed are kept).</summary>

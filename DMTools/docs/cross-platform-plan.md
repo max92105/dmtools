@@ -1434,7 +1434,7 @@ page with a fight; the arrow keys move the turn but not while typing).
 
 **Revised after the devil's-advocate review** (these replace what they contradict above; my choices, for the owner's
 review):
-- **Undo** (a button and Ctrl+Z): the last 10 changes of the fight can be taken back, turn included. With it, 1.x's
+- **Undo** (a button and Ctrl+Z): the last 30 changes of the fight can be taken back, turn included. With it, 1.x's
   one-click actions stay as they were (a monster at 0 HP is removed, with a notice that says Undo brings it back; rerolls
   ask nothing); only Reset asks.
 - **Saving**: after each command, from one place; a typed initiative or name is committed on Enter or when its box is
@@ -1462,6 +1462,25 @@ review):
 - **Dexterity**: the modifier is `AbilityModifier.For` (rounded down, as the stat block shows it); entries saved by 1.x
   keep the modifier they had. Ties go by order of arrival; the bonus is only used to roll.
 - Left for later: the collapsible sidebar and compact layout of 1.x, a scroll position kept per monster.
+
+**5.6 delivered (2026-12-25)**, with these choices made on the way:
+- Committed in one part (tracker, page, players, encounters and conditions together: they share the page's one change
+  path) and the review fixes.
+- Checked on this PC on the owner's data, looking only: the Initiative Manager opens on the saved fight (empty), the
+  monsters and the stat block column.
+- The PC dialog, Load Encounter and the conditions are form dialogs; the Encounter Builder and the Initiative Manager
+  share one monster picker; the main menu's "not in the new app yet" state is gone, every screen being here.
+- Undo keeps the last 30 changes (one that changes nothing is not counted, nor saved).
+- Independent review fixed: a box committed when left rebuilt every row, so the click that left it (✕, DMG) was lost;
+  the rows are now kept in place, and a box left by a mouse press is committed after the release (the row no longer
+  moves under the pointer). The arrows and Ctrl+Z did nothing when the page opened or after a row's button (they now
+  work from the whole window). Enter in a player's initiative opened the character dialog. Opening the page read the
+  fight again, losing a Run Encounter whose save had failed and always its Undo. Every change scrolled back to the turn.
+  Smaller: the stat block asked for snapped back at the next change, and stayed after the fight ended or for a deleted
+  monster; a huge heal stopped the saves; the wave colour did not follow the wave; turn moves on an empty fight used the
+  undo.
+
+**Step 5 is complete (2026-12-25)**: every screen of DM Tools 1.x is in the new app. The owner reviews and pushes.
 
 ### Phase 6: macOS and Linux packages
 

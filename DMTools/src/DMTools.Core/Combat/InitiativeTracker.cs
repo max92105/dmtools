@@ -18,10 +18,10 @@ public sealed partial class InitiativeTracker
     public const string CharacterColor = "#6699FF";
 
     /// <summary>How many changes Undo can take back.</summary>
-    public const int UndoDepth = 10;
+    public const int UndoDepth = 30;
 
     private readonly IDiceRoller _dice;
-    private readonly LinkedList<List<InitiativeEntry>> _undo = new();
+    private readonly LinkedList<(List<InitiativeEntry> Entries, string Text)> _undo = new();
     private List<InitiativeEntry> _entries;
 
     /// <param name="entries">The fight saved (at most one keeps the turn: the first in order).</param>
@@ -183,7 +183,7 @@ public sealed partial class InitiativeTracker
     {
         ArgumentNullException.ThrowIfNull(entry);
         int most = entry.MaxHitPoints > 0 ? entry.MaxHitPoints : short.MaxValue;
-        entry.HitPoints = Math.Min(most, entry.HitPoints + Math.Max(0, amount));
+        entry.HitPoints = (int)Math.Min(most, (long)entry.HitPoints + Math.Max(0, amount));
     }
 
     /// <summary>Exhaustion from 0 to 6.</summary>
@@ -199,11 +199,25 @@ public sealed partial class InitiativeTracker
     /// <summary>Keeps the fight as it is now, for <see cref="Undo"/>: called before each change.</summary>
     public void Remember()
     {
-        _undo.AddLast(CopyOf(_entries));
+        string text = TextOf(_entries);
+        _undo.AddLast((CopyOf(text), text));
         if (_undo.Count > UndoDepth)
         {
             _undo.RemoveFirst();
         }
+    }
+
+    /// <summary>Forgets the fight last remembered when nothing changed since (Next on an empty fight, no damage typed).</summary>
+    /// <returns>Whether the fight changed since it was remembered.</returns>
+    public bool KeepIfChanged()
+    {
+        if (_undo.Last is { } last && last.Value.Text == TextOf(_entries))
+        {
+            _undo.RemoveLast();
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>Puts the fight back as it was before the last change remembered.</summary>
@@ -212,7 +226,7 @@ public sealed partial class InitiativeTracker
         if (_undo.Last is { } last)
         {
             _undo.RemoveLast();
-            _entries = last.Value;
+            _entries = last.Value.Entries;
         }
     }
 
@@ -270,8 +284,9 @@ public sealed partial class InitiativeTracker
     [GeneratedRegex(@"^(?<leading>\d{1,5}) - |\s(?<trailing>\d{1,5})$")]
     private static partial Regex CreatureNumber();
 
-    private static List<InitiativeEntry> CopyOf(IEnumerable<InitiativeEntry> entries) =>
-        [.. entries.Select(entry => JsonSerializer.Deserialize<InitiativeEntry>(JsonSerializer.Serialize(entry))!)];
+    private static string TextOf(List<InitiativeEntry> entries) => JsonSerializer.Serialize(entries);
+
+    private static List<InitiativeEntry> CopyOf(string text) => JsonSerializer.Deserialize<List<InitiativeEntry>>(text)!;
 
     private void Arrive(InitiativeEntry entry)
     {

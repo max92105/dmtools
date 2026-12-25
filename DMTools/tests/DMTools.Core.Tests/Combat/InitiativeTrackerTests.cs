@@ -162,6 +162,111 @@ public sealed class InitiativeTrackerTests
         Assert.Equal(14, Conditions.All.Count);
     }
 
+    [Theory]
+    [InlineData(1, "3 - Goblin")]
+    [InlineData(2, "1 - Goblin")]
+    public void Removing_the_combatant_whose_turn_it_is_passes_the_turn_on_round_the_end(int turnsTaken, string next)
+    {
+        var tracker = new InitiativeTracker([], new ScriptedDice(18, 10, 2));
+        tracker.AddMonsters(Goblins(3));
+        tracker.MoveTurn(1);
+        for (int turn = 0; turn < turnsTaken; turn++)
+        {
+            tracker.MoveTurn(1);
+        }
+
+        tracker.Remove(tracker.Current!);
+
+        Assert.Equal(next, tracker.Current!.Name);
+    }
+
+    [Fact]
+    public void Removing_the_only_combatant_leaves_no_turn()
+    {
+        var tracker = new InitiativeTracker([], new ScriptedDice(10));
+        tracker.AddMonsters(Goblins(1));
+        tracker.MoveTurn(1);
+
+        tracker.Remove(tracker.Current!);
+
+        Assert.Null(tracker.Current);
+        Assert.Empty(tracker.Entries);
+    }
+
+    [Fact]
+    public void A_new_creature_never_takes_a_number_in_use()
+    {
+        var tracker = new InitiativeTracker([], new ScriptedDice(18, 10, 2, 5));
+        tracker.AddMonsters(Goblins(3));
+        tracker.Remove(tracker.Entries.Single(entry => entry.Name == "2 - Goblin"));
+
+        Assert.Equal("4 - Goblin", tracker.AddMonsters(Goblins(1))[0].Name);
+    }
+
+    [Fact]
+    public void Undo_puts_back_a_copy_of_the_fight_as_it_was_and_forgets_changes_that_changed_nothing()
+    {
+        var tracker = new InitiativeTracker([], new ScriptedDice(10));
+        tracker.Remember();
+        tracker.AddMonsters(Goblins(1));
+        Assert.True(tracker.KeepIfChanged());
+        InitiativeEntry goblin = tracker.Entries[0];
+        tracker.Remember();
+        tracker.Damage(goblin, 3);
+        tracker.KeepIfChanged();
+        goblin.HitPoints = 1;
+
+        tracker.Remember();
+        Assert.False(tracker.KeepIfChanged());
+        tracker.Undo();
+
+        Assert.Equal(7, tracker.Entries[0].HitPoints);
+        Assert.NotSame(goblin, tracker.Entries[0]);
+        tracker.Undo();
+        Assert.Empty(tracker.Entries);
+        Assert.False(tracker.CanUndo);
+    }
+
+    [Fact]
+    public void Undo_keeps_the_last_30_changes()
+    {
+        var tracker = new InitiativeTracker([], new ScriptedDice());
+        InitiativeEntry aria = tracker.AddCharacter(Aria(), 12);
+        for (int change = 0; change < InitiativeTracker.UndoDepth + 5; change++)
+        {
+            tracker.Remember();
+            tracker.SetInitiative(tracker.Entries[0], 13 + change);
+            tracker.KeepIfChanged();
+        }
+
+        for (int undo = 0; undo < InitiativeTracker.UndoDepth; undo++)
+        {
+            tracker.Undo();
+        }
+
+        Assert.False(tracker.CanUndo);
+        Assert.Equal(17, tracker.Entries[0].Initiative);
+        Assert.Equal("Aria", aria.Name);
+    }
+
+    [Fact]
+    public void A_character_edited_is_updated_in_the_fight_and_a_huge_heal_stops_at_the_max()
+    {
+        PlayerCharacter aria = Aria();
+        var tracker = new InitiativeTracker([], new ScriptedDice());
+        InitiativeEntry entry = tracker.AddCharacter(aria, 12);
+        aria.Name = "Aria the Bold";
+        aria.ArmorClass = 18;
+        aria.MaxHp = 30;
+
+        tracker.UpdateCharacter(aria);
+        InitiativeTracker.Heal(entry, int.MaxValue);
+
+        Assert.Equal(("Aria the Bold", 18, 30, 30, 12), (entry.Name, entry.ArmorClass, entry.MaxHitPoints, entry.HitPoints, entry.Initiative));
+        Assert.True(tracker.Has(aria));
+        Assert.Equal(0, tracker.HighestWave);
+    }
+
     private static MonsterArrival Goblins(int quantity) =>
         new(GoblinId, "Goblin", 2, 7, 15, "", quantity, "", 1, InitiativeEntry.DefaultWaveColor);
 
