@@ -12,6 +12,19 @@ internal sealed class FilePickerService(AppWindows windows) : IFilePickerService
         return file is null ? null : new PickedFileStream(await file.OpenWriteAsync(), file);
     }
 
+    public async Task<Stream?> OpenFileAsync(string title, FileKind kind)
+    {
+        IStorageProvider storage = windows.RequireMain().StorageProvider;
+        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            SuggestedStartLocation = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents),
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType(kind.Name) { Patterns = ["*" + kind.Extension] }],
+        });
+        return files.Count == 0 ? null : new PickedFileStream(await files[0].OpenReadAsync(), files[0]);
+    }
+
     public async Task<string?> ChooseNewFileAsync(string title, string suggestedName, FileKind kind)
     {
         // Released at once: DM Tools is not sandboxed, so the path stays writable without the access the dialog gave.

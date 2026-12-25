@@ -23,6 +23,12 @@ internal sealed class ChosenFiles : IFilePickerService
         return Task.FromResult(Paths.Dequeue());
     }
 
+    /// <summary>The files the next open dialogs answer, in turn (null: cancelled).</summary>
+    public Queue<byte[]?> FilesToOpen { get; } = new();
+
+    public Task<Stream?> OpenFileAsync(string title, FileKind kind) =>
+        Task.FromResult<Stream?>(FilesToOpen.Dequeue() is { } bytes ? new MemoryStream(bytes) : null);
+
     public Task<Stream?> CreateFileAsync(string title, string suggestedName, FileKind kind) =>
         Task.FromResult<Stream?>(Cancel ? null : new KeptFile(bytes => Written = bytes));
 

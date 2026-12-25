@@ -30,6 +30,11 @@ public sealed class MainMenuViewModelTests
         ServiceProvider services = new ServiceCollection()
             .AddSingleton<TimeProvider>(new FakeTimeProvider())
             .AddSingleton<DMTools.Core.Persistence.IMonsterRepository>(new InMemoryMonsterRepository())
+            .AddSingleton<DMTools.Core.Persistence.IMonsterTypeRepository>(new InMemoryMonsterTypeRepository())
+            .AddSingleton<DMTools.Presentation.Dialogs.IDialogService>(new Fakes.ScriptedDialogs())
+            .AddSingleton<DMTools.Presentation.Files.IFilePickerService>(new Fakes.ChosenFiles())
+            .AddSingleton<DMTools.Presentation.Notices.INoticeService>(new Fakes.RecordedNotices())
+            .AddTransient<DMTools.Core.Monsters.MonsterArchive>()
             .AddSingleton<INavigationService, NavigationService>()
             .AddTransient<MonsterListViewModel>()
             .BuildServiceProvider();

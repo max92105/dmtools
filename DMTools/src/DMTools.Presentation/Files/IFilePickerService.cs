@@ -10,6 +10,12 @@ public interface IFilePickerService
     /// <returns>The new, empty file to write; null when the user cancels.</returns>
     Task<Stream?> CreateFileAsync(string title, string suggestedName, FileKind kind);
 
+    /// <summary>Asks for a file to open, of one kind.</summary>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="kind">What the file is (its name in the dialog and its extension).</param>
+    /// <returns>The file to read; null when the user cancels.</returns>
+    Task<Stream?> OpenFileAsync(string title, FileKind kind);
+
     /// <summary>
     /// Asks where to save a new file, for a program that writes files itself (the browser that prints a PDF). The file is
     /// not created.

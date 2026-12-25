@@ -53,6 +53,8 @@ internal sealed class EditorHarness : IDisposable
 
     public MonsterEditorViewModel Editor => (MonsterEditorViewModel)Navigation.CurrentPage!;
 
+    public MonsterListViewModel List => (MonsterListViewModel)Navigation.CurrentPage!;
+
     /// <summary>Saves the monster, then opens it in the editor (from the list, as a user would).</summary>
     public async Task<MonsterEditorViewModel> OpenAsync(MonsterStatBlock statBlock)
     {

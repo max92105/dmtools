@@ -1,31 +1,106 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:monsters="using:DMTools.Presentation.Monsters"
+             xmlns:controls="using:DMTools.App.Controls"
              x:Class="DMTools.App.Views.Monsters.MonsterListView"
              x:DataType="monsters:MonsterListViewModel">
-  <DockPanel Margin="24,16">
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,12">
-      <TextBox Text="{Binding SearchText}" PlaceholderText="Search by name" Width="320"
-               AutomationProperties.Name="Search" />
-      <TextBlock Grid.Column="1" Classes="faint" VerticalAlignment="Center" Margin="12,0"
-                 Text="{Binding Monsters.Count, StringFormat='{}{0} monsters'}" />
-      <Button Grid.Column="3" Classes="amber" Content="+ New Monster" Command="{Binding NewMonsterCommand}" />
-    </Grid>
-    <!-- Double click or Enter opens the monster (MonsterListView.axaml.cs). -->
-    <ListBox x:Name="MonsterList" ItemsSource="{Binding Monsters}" Background="Transparent">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="monsters:MonsterListItem">
-          <Grid ColumnDefinitions="*,Auto">
-            <StackPanel Spacing="2">
-              <TextBlock Text="{Binding Name}" FontSize="16" Foreground="{StaticResource AmberBrush}" />
-              <TextBlock Classes="faint" Text="{Binding Summary}" FontSize="12" />
-            </StackPanel>
-            <Button Grid.Column="1" Classes="ghost" Content="Edit" VerticalAlignment="Center"
-                    Command="{Binding $parent[ListBox].((monsters:MonsterListViewModel)DataContext).OpenCommand}"
-                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}" />
+  <Grid ColumnDefinitions="220,*,470" Margin="24,12,16,16">
+    <!-- Filters, as in DM Tools 1.x. -->
+    <ScrollViewer Margin="0,0,16,0">
+      <StackPanel DataContext="{Binding Filters}" x:DataType="monsters:MonsterFilters">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="NAME" />
+          <TextBox Text="{Binding Name}" AutomationProperties.Name="Search" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="TYPE" />
+          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch" AutomationProperties.Name="Type" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SUBTYPE" />
+          <TextBox Text="{Binding Subtype}" AutomationProperties.Name="Subtype" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SIZE" />
+          <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" AutomationProperties.Name="Size" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="ALIGNMENT" />
+          <ComboBox ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" HorizontalAlignment="Stretch" AutomationProperties.Name="Alignment" />
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="SOURCE" />
+          <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" HorizontalAlignment="Stretch" AutomationProperties.Name="Source" />
+        </StackPanel>
+        <StackPanel Classes="field" ToolTip.Tip="From – to; a challenge rating can be written 1/4">
+          <TextBlock Classes="label" Text="CHALLENGE RATING" />
+          <Grid ColumnDefinitions="*,Auto,*">
+            <TextBox Text="{Binding CrFrom}" AutomationProperties.Name="Challenge rating from" />
+            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
+            <TextBox Grid.Column="2" Text="{Binding CrTo}" AutomationProperties.Name="Challenge rating to" />
           </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
-  </DockPanel>
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="HIT POINTS" />
+          <Grid ColumnDefinitions="*,Auto,*">
+            <TextBox Text="{Binding HpFrom}" AutomationProperties.Name="Hit points from" />
+            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
+            <TextBox Grid.Column="2" Text="{Binding HpTo}" AutomationProperties.Name="Hit points to" />
+          </Grid>
+        </StackPanel>
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="ARMOR CLASS" />
+          <Grid ColumnDefinitions="*,Auto,*">
+            <TextBox Text="{Binding AcFrom}" AutomationProperties.Name="Armor class from" />
+            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
+            <TextBox Grid.Column="2" Text="{Binding AcTo}" AutomationProperties.Name="Armor class to" />
+          </Grid>
+        </StackPanel>
+        <TextBlock Classes="problem" Text="{Binding RangeProblem}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   IsVisible="{Binding RangeProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button Classes="ghost" Content="Clear Filters" Command="{Binding ClearCommand}" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- The monsters. Double click or Enter opens the one chosen (MonsterListView.axaml.cs). -->
+    <DockPanel Grid.Column="1" Margin="0,0,16,0">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,0,0,8">
+        <TextBlock Classes="faint" Text="{Binding CountText}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="faint" Text="{Binding TickedText}" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap" />
+        <Button Grid.Column="2" Classes="ghost" Content="Export ticked…" Command="{Binding ExportTickedCommand}" Margin="0,0,6,0"
+                ToolTip.Tip="Write the ticked monsters to a .dmtm file, to give them to someone" />
+        <Button Grid.Column="3" Classes="ghost" Content="Import…" Command="{Binding ImportCommand}" Margin="0,0,6,0"
+                ToolTip.Tip="Add the monsters of a .dmtm file" />
+        <Button Grid.Column="4" Classes="amber" Content="+ New Monster" Command="{Binding NewMonsterCommand}" />
+      </Grid>
+      <Button DockPanel.Dock="Top" Classes="ghost" Content="Tick / untick all shown" Command="{Binding TickAllShownCommand}"
+              HorizontalAlignment="Left" Margin="0,0,0,6" ToolTip.Tip="The monsters the filters hide keep their tick" />
+      <ListBox x:Name="MonsterList" ItemsSource="{Binding Monsters}" SelectedItem="{Binding SelectedMonster}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="monsters:MonsterRow">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <CheckBox IsChecked="{Binding IsTicked}" VerticalAlignment="Center" Margin="0,0,6,0"
+                        AutomationProperties.Name="{Binding Name, StringFormat='Tick {0}'}" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{Binding Name}" FontSize="16" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                <TextBlock Classes="faint" Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="ghost" Content="Edit" VerticalAlignment="Center"
+                      Command="{Binding $parent[ListBox].((monsters:MonsterListViewModel)DataContext).OpenCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- The stat block of the monster chosen. -->
+    <Border Grid.Column="2" BorderBrush="{StaticResource AmberLineBrush}" BorderThickness="1">
+      <Panel>
+        <TextBlock Classes="faint" Text="Choose a monster to see its stat block." Margin="16"
+                   IsVisible="{Binding SelectedMonster, Converter={x:Static ObjectConverters.IsNull}}" />
+        <controls:HtmlPreview Html="{Binding StatBlockHtml}" IsVisible="{Binding SelectedMonster, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </Panel>
+    </Border>
+  </Grid>
 </UserControl>

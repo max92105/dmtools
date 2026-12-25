@@ -1,30 +1,22 @@
 using Avalonia.Controls;
-using Avalonia.Input;
+using DMTools.App.Controls;
 using DMTools.Presentation.Monsters;
 
 namespace DMTools.App.Views.Monsters;
 
-/// <summary>The monster list; a double click or Enter on a monster opens it, like its Edit button.</summary>
+/// <summary>The Monster Manager; a double click or Enter on a monster opens it, like its Edit button.</summary>
 internal sealed partial class MonsterListView : UserControl
 {
     public MonsterListView()
     {
         InitializeComponent();
-        MonsterList.DoubleTapped += (_, _) => OpenSelected();
-        MonsterList.KeyDown += (_, e) =>
+        ListKeys.Attach(MonsterList, () => (DataContext as MonsterListViewModel)?.OpenCommand, () => null);
+        MonsterList.SelectionChanged += (_, _) =>
         {
-            if (e.Key == Key.Enter)
+            if (MonsterList.SelectedItem is { } chosen)
             {
-                OpenSelected();
+                MonsterList.ScrollIntoView(chosen);
             }
         };
-    }
-
-    private void OpenSelected()
-    {
-        if (DataContext is MonsterListViewModel list && MonsterList.SelectedItem is MonsterListItem monster)
-        {
-            list.OpenCommand.Execute(monster);
-        }
     }
 }

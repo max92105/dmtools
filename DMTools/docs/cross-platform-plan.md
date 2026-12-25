@@ -1140,6 +1140,110 @@ a weight typed and Roll pressed at once (the roll uses it, headless).
 **Delivered in four commits** (green at each, after the devil's-advocate review: the screen is about 1,300 lines of WPF):
 items, details and rolled loot (with the session) → item editor → loot tables → treasure and the roll log → review fixes.
 
+**5.3 delivered (2026-12-25)**, with these choices made on the way:
+- Committed in three parts and the review fixes: items with the details, the rolled loot and the item editor (the item
+  editor went with them: the details' buttons open it); the loot tables; the treasure and the roll log.
+- Checked on this PC on the owner's data, looking only: the three tabs (5,664 items, the DMG tables and their lines,
+  the treasure).
+- Category and source in the item editor are suggestion boxes (they never put a stored text in another case).
+- A table line's weight or quantity is committed by the view (Enter, or leaving the box) and the box then shows the
+  value kept; the rows read the line again from the database before saving the one field changed.
+- The dice symbol of 1.x's buttons is left out: the app's fonts do not draw it.
+- Independent review: no critical issue. Fixed: a DMG rename asked about while another table was chosen renamed that
+  table; the rolls used the tables read when the page was shown (a deleted DMG table was not reported missing); "ADD
+  TO" could point at a deleted table; an invalid weight stayed shown; a saved item hidden by the filters left another
+  item chosen; a rarity in another case was not among the choices; smaller ones.
+
+#### Step 5.4 detailed design (2026-12-25, revised after the devil's-advocate review): Monster Manager, import and export, the action and trait libraries
+
+The owner is away (2026-12-25 night: "try to finish all step 5"): the decisions below are my choices, for the owner's
+review, written so each can be undone.
+
+**Today's screens** (read in the WPF code):
+- **Monster Manager**: filters (name, typed with a short pause; type, size, alignment and source chosen among the values
+  found ("" for any; sizes in size order); subtype and alignment by part of the text; challenge rating, hit points and
+  armor class each from–to), the count ("412 monsters"), Clear Filters; the rows (a box to tick, name, type, size, CR,
+  HP, AC; ✎ edits, 📋 shows the stat block in a window; a double click edits), "select / deselect all visible";
+  "+ New Monster", "↑ Export Selected" (a .dmtm file of the ticked monsters), "↓ Import" (a .dmtm file; the list is read
+  again).
+- **The monster editor's windows** that phase 4 left: the **action window** (the library of every monster's actions,
+  filtered by monster, name and text; Apply copies the action chosen: its fields, its name and text with the other
+  monster's name replaced by this one's, and, when an attack ability is chosen, its "DC n" and "+n to hit" recomputed
+  with this monster's proficiency bonus and modifier; **Generate** writes the description from the fields: Multiattack,
+  Frightful Presence, a breath weapon, or a weapon attack ("Melee Weapon Attack: +5 to hit, reach 5 ft., one target.
+  Hit: 7 (1d8 + 3) slashing damage.")) and the **special abilities window** (the same library for traits, Apply with a
+  casting ability; the attack bonus kept when the trait has an attack). The speed, sense, armor class, damage modifier
+  and skill windows were replaced by the phase 4 editor's rows.
+
+**Decided (my choices, for the owner's review)**
+- The Monster Manager keeps the phase 4 page (`MonsterListViewModel`) and grows into 1.x's: the same filters (a
+  challenge rating also typed as "1/4"), the ticks and "select all visible", export and import, New, Edit (✎, double
+  click, Enter). **The stat block shows beside the list** for the monster chosen (the web view), instead of a window: the
+  same stat block, one click less; a window over the page would have to be a second web view.
+- The library pickers are **dialogs** (the form dialog of step 5.2a, larger): the editor stays as it is under them. Each
+  action row gets "Library…" and "Generate"; each trait row "Library…". What Apply and Generate write is computed in Core
+  (`Monsters/PartLibrary`, `Monsters/ActionDescription`), tested with 1.x's wording; the dialog only chooses.
+- The library is read from the database when the dialog opens (`IMonsterRepository.GetActionLibrary()` and
+  `GetTraitLibrary()`: every action or trait with its monster's name, by name), never kept.
+- Import: a .dmtm file chosen in the system's open dialog (`IFilePickerService.OpenFileAsync`); a file that is not an
+  archive, or with numbers too large, is refused with the archive's own message, nothing imported; the notice says how
+  many monsters were imported; the list is read again and the first imported monster chosen. Export: the ticked monsters
+  (or, with none ticked, "Tick the monsters to export first."), into one .dmtm file; the notice says how many.
+
+**Core**: `Monsters/PartLibrary` (Apply an action or a trait: name replacement ignoring case, DC and to-hit recomputed
+from a chosen ability; the attack bonus rules of 1.x), `Monsters/ActionDescription` (Generate, 1.x's texts, the average
+damage rounded down), `LibraryEntry<T>` (a part and its monster's name).
+
+**Persistence**: `GetActionLibrary()`, `GetTraitLibrary()` on the monster repository.
+
+**Presentation**: `MonsterListViewModel` (filters as `MonsterFilters`, rows with ticks, stat block page of the chosen
+monster, export, import), `Monsters/Editor/ActionLibraryForm` and `TraitLibraryForm` (filters, list, the ability chosen,
+Apply), the editor's commands on its rows; `IFilePickerService.OpenFileAsync`; `FileKind.MonsterArchive` for both.
+
+**App**: the Monster Manager view (filters, ticks, the stat block preview), the two library form views, the open dialog.
+
+**Tests**: Core (Apply: names, DC, to-hit, attack bonus; Generate: each kind, average damage, a breath's saving throw),
+filters (each, CR as a fraction, ranges, Clear), ticks and select all visible, export (none ticked, file written, the
+archive reads back), import (monsters added, types added, a bad file refused with nothing saved), the library forms,
+the editor's Apply and Generate, the WPF data code reads a monster whose action came from the library (already covered
+by phase 2's stat block test), headless (the manager with its stat block, a library dialog opened from the editor).
+
+**Order of work** (one commit each): Monster Manager (filters, ticks, stat block, export, import) → libraries and
+Generate → review fixes.
+
+**Revised after the devil's-advocate review** (these replace what they contradict above; my choices, for the owner's
+review):
+- **The manager loads the monsters once** (each time it is shown) and filters in memory; every text filter waits 150 ms
+  as in 1.x. Challenge ratings read "1/4", "0.5" and "0,5" in every language; a range that is not a number is marked,
+  not silently ignored. Rows show name, size and type, subtype, CR, HP, AC and source; "1 monster", "412 monsters".
+- **Ticks are kept by monster** across filtering and coming back (a deleted monster's tick goes); "n ticked" shows even
+  when the filters hide some; "select all visible" ticks or unticks the rows shown, as 1.x. Export takes every ticked
+  monster, as 1.x, and says how many.
+- **The stat block beside the list** is drawn once the choice pauses (arrow keys through the list do not render each
+  one); the chosen monster stays chosen and in view when the page comes back. A stat block in its own window (to compare
+  monsters, as 1.x allowed) is left for later.
+- **Export**: the file is asked first, then the archive is built away from the screen's thread; one monster proposes its
+  name, several "Monsters"; none written (deleted meanwhile) says so. **Import**: the file is read into memory, then
+  imported; a file that is not a monster archive, unreadable, or with numbers too large is refused with nothing saved
+  (the types the archive adds are saved after the monsters: a failure there leaves the monsters, which is harmless); the
+  filters are cleared and the first imported monster chosen.
+- **The library dialogs have their own size** (a form may ask for a resizable dialog of a given size; the list fills it
+  and virtualizes); one library form for actions and traits (`PartLibraryForm`); rows "Monster — Action", by monster
+  then name, the description searched after a pause; a double click applies; the text the part will get is shown before
+  Apply. "+ From library" on the actions and traits adds a row filled from the library.
+- **Apply (action)**: the recalculation ability starts on the row's own; when one is chosen, "DC n" and "+n to hit" are
+  computed with it, the row takes it as its attack ability and its bonus is computed (no override); with none, the
+  source's ability, override and bonus are copied as they were. **Apply (trait)**: the name is copied as it is; the
+  ability list starts on "no recalculation"; the attack bonus is the computed one only when the source had one or its
+  text has "+n to hit", else 0. Both use the monster's **effective proficiency bonus** (its own, else its challenge
+  rating's; 1.x used the challenge rating's for traits), and the monster's name and scores as edited, saved or not. The
+  source monster's name is replaced **as a whole word** (1.x also changed "Rat" inside "separate").
+- **Generate** uses the row's attack ability and bonus (an override included); it asks before replacing a description
+  that is not empty. Its text does not start with the action's name (the stat block prints the name before it: 1.x
+  gave "Bite. Bite. ..."); "The Tarrasque" is not written "The The Tarrasque"; an action without dice says "3 (1d6)",
+  not "0 (1d6)". The rest is 1.x's wording, pinned by tests.
+- Order of work: manager filters and ticks → stat block and export/import → libraries and Generate → review fixes.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.
