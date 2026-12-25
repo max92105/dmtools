@@ -1,7 +1,7 @@
 using DMTools.Core.Loot;
-using DMTools.Core.Tests.Fakes;
 using DMTools.Domain.Loot;
 using DMTools.Domain.Spells;
+using DMTools.TestKit.Fakes;
 
 namespace DMTools.Core.Tests.Loot;
 

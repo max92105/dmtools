@@ -180,7 +180,7 @@ public sealed class TreasureRoller(ILootCatalog catalog, IDiceRoller dice)
             return items;
         }
 
-        lines.Add($"    ({tableName} not found — run the database tool)");
+        lines.Add($"    ({tableName} is not among the loot tables: renamed or deleted?)");
         return [new RolledLoot { Name = $"Roll on Magic Item Table {magic.Type}", Quantity = rolls }];
     }
 

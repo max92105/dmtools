@@ -1,5 +1,5 @@
 using DMTools.Core.Loot;
-using DMTools.Core.Tests.Fakes;
+using DMTools.TestKit.Fakes;
 
 namespace DMTools.Core.Tests.Loot;
 

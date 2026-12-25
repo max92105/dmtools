@@ -21,6 +21,14 @@
   <SolidColorBrush x:Key="DangerBrush" Color="#DD7766" />
   <SolidColorBrush x:Key="DangerLineBrush" Color="#66CC4433" />
 
+  <!-- The colours of the item rarities, as DM Tools 1.x shows them (RarityBrushConverter). -->
+  <SolidColorBrush x:Key="RarityCommonBrush" Color="#D8D0C4" />
+  <SolidColorBrush x:Key="RarityUncommonBrush" Color="#6CC25A" />
+  <SolidColorBrush x:Key="RarityRareBrush" Color="#5C9BE6" />
+  <SolidColorBrush x:Key="RarityVeryRareBrush" Color="#B07AE6" />
+  <SolidColorBrush x:Key="RarityLegendaryBrush" Color="#F0A030" />
+  <SolidColorBrush x:Key="RarityArtifactBrush" Color="#E0604C" />
+
   <FontFamily x:Key="BookFont">avares://DMTools.App/Assets/Fonts#Gelasio</FontFamily>
   <!-- Symbols (arrows, crosses) the book font does not draw, and the few texts that were Segoe UI. -->
   <FontFamily x:Key="UiFont">fonts:Inter#Inter</FontFamily>

@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loot="using:DMTools.Presentation.Loot"
+             x:Class="DMTools.App.Views.Loot.ItemEditorView"
+             x:DataType="loot:ItemEditorViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="24,12,24,16" MaxWidth="980" HorizontalAlignment="Left">
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" HotKey="{OnPlatform Ctrl+S, macOS=Cmd+S}"
+              ToolTip.Tip="Save (Ctrl+S, or Cmd+S on a Mac)" />
+      <TextBlock Classes="faint" VerticalAlignment="Center" Text="Unsaved changes" IsVisible="{Binding IsDirty}" />
+    </StackPanel>
+
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding Problems}" Margin="0,0,0,8">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Classes="problem" Text="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <DockPanel Grid.Row="2">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*,*">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="NAME" />
+          <TextBox x:Name="NameBox" Text="{Binding ItemName}" AutomationProperties.Name="Name" />
+        </StackPanel>
+        <!-- Suggestions, never a choice made for the user: an editable list could put a stored text in its own case. -->
+        <StackPanel Grid.Column="1" Classes="field" ToolTip.Tip="Pick a category or type a new one">
+          <TextBlock Classes="label" Text="CATEGORY" />
+          <AutoCompleteBox Text="{Binding Category, Mode=TwoWay}" ItemsSource="{Binding CategoryChoices}" FilterMode="StartsWith"
+                           MinimumPrefixLength="0" AutomationProperties.Name="Category" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Classes="field" Margin="0,0,0,10">
+          <TextBlock Classes="label" Text="RARITY" />
+          <ComboBox ItemsSource="{Binding RarityChoices}" SelectedItem="{Binding Rarity}" HorizontalAlignment="Stretch" AutomationProperties.Name="Rarity" />
+        </StackPanel>
+      </Grid>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*">
+        <StackPanel Classes="field" ToolTip.Tip="Book code (DMG, XGE...) or anything you like, e.g. Homebrew">
+          <TextBlock Classes="label" Text="SOURCE" />
+          <AutoCompleteBox Text="{Binding Source, Mode=TwoWay}" ItemsSource="{Binding SourceChoices}" FilterMode="StartsWith"
+                           MinimumPrefixLength="0" AutomationProperties.Name="Source" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Classes="field" ToolTip.Tip="Leave empty if unknown">
+          <TextBlock Classes="label" Text="VALUE (GP)" />
+          <TextBox Text="{Binding ValueText}" AutomationProperties.Name="Value in gold pieces" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Classes="field" Margin="0,0,0,10" ToolTip.Tip="Leave empty if unknown">
+          <TextBlock Classes="label" Text="WEIGHT (LB)" />
+          <TextBox Text="{Binding WeightText}" AutomationProperties.Name="Weight in pounds" />
+        </StackPanel>
+      </Grid>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+        <CheckBox Content="Requires attunement" IsChecked="{Binding RequiresAttunement}" VerticalAlignment="Bottom" Margin="0,0,16,4" />
+        <StackPanel Grid.Column="1" Classes="field" Margin="0" IsEnabled="{Binding RequiresAttunement}"
+                    ToolTip.Tip="Optional, e.g. 'by a wizard' or 'by a creature of good alignment'">
+          <TextBlock Classes="label" Text="ATTUNEMENT RESTRICTION" />
+          <TextBox Text="{Binding AttunementNote}" AutomationProperties.Name="Attunement restriction" />
+        </StackPanel>
+      </Grid>
+      <StackPanel DockPanel.Dock="Top" Classes="field" Margin="0,0,0,10">
+        <TextBlock Classes="label" Text="PROPERTIES  (damage, AC, charges... optional)" />
+        <TextBox Classes="multiline" Text="{Binding Properties}" MinHeight="56" AutomationProperties.Name="Properties" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Top" Classes="label" Text="DESCRIPTION" />
+      <TextBox Classes="multiline" Text="{Binding Description}" VerticalContentAlignment="Top" AutomationProperties.Name="Description" />
+    </DockPanel>
+  </Grid>
+</UserControl>

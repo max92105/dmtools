@@ -4,6 +4,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DMTools.Core\DMTools.Core.csproj" />
+    <ProjectReference Include="..\DMTools.TestKit\DMTools.TestKit.csproj" />
   </ItemGroup>
 
   <ItemGroup>

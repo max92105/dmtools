@@ -1,5 +1,7 @@
+using DMTools.Core.Loot;
 using DMTools.Core.Monsters;
 using DMTools.Presentation.Books;
+using DMTools.Presentation.Loot;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Notices;
 using DMTools.Presentation.Shell;
@@ -23,6 +25,8 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<ShellViewModel>();
         services.AddTransient<MonsterArchive>();
         services.AddTransient<BookPdfExport>();
+        services.AddSingleton<LootSession>();
+        services.AddSingleton<IDiceRoller, RandomDiceRoller>();
         return services;
     }
 }

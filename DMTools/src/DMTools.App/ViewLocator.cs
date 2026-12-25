@@ -5,12 +5,14 @@ using DMTools.App.Views.Classes;
 using DMTools.App.Views.Configuration;
 using DMTools.App.Views.Feats;
 using DMTools.App.Views.HouseRules;
+using DMTools.App.Views.Loot;
 using DMTools.App.Views.Monsters;
 using DMTools.App.Views.Races;
 using DMTools.Presentation.Classes;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Feats;
 using DMTools.Presentation.HouseRules;
+using DMTools.Presentation.Loot;
 using DMTools.Presentation.MainMenu;
 using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Monsters.Editor;
@@ -40,6 +42,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(RaceTraitEditorViewModel)] = () => new RaceTraitEditorView(),
         [typeof(ClassesViewModel)] = () => new ClassesView(),
         [typeof(ClassEditorViewModel)] = () => new ClassEditorView(),
+        [typeof(LootGeneratorViewModel)] = () => new LootGeneratorView(),
+        [typeof(ItemEditorViewModel)] = () => new ItemEditorView(),
     };
 
     /// <summary>The view models that have a view.</summary>

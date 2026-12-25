@@ -18,7 +18,11 @@ public sealed class LootCatalog(
 
     public Item? FindItemNamed(string name) => items.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
 
-    public LootTable? FindTableNamed(string name) => tables.FirstOrDefault(table => string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase));
+    // A table of the Dungeon Master's Guide first: a table of the user's with the same name never takes its place.
+    public LootTable? FindTableNamed(string name) =>
+        tables.Where(table => string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(table => table.Source == LootTable.DungeonMastersGuideSource ? 0 : 1)
+            .FirstOrDefault();
 
     public IReadOnlyList<LootTableEntry> EntriesOf(Guid tableId) => entriesOf(tableId);
 }

@@ -1,9 +1,9 @@
 using DMTools.Core.Loot;
 
-namespace DMTools.Core.Tests.Fakes;
+namespace DMTools.TestKit.Fakes;
 
 /// <summary>Dice that give the values a test lists, in order; sort keys count up unless listed.</summary>
-internal sealed class ScriptedDice(params int[] rolls) : IDiceRoller
+public sealed class ScriptedDice(params int[] rolls) : IDiceRoller
 {
     private readonly Queue<int> _rolls = new(rolls);
     private readonly Queue<int> _indexes = new();

@@ -4,6 +4,7 @@ using DMTools.Presentation.Classes;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Feats;
 using DMTools.Presentation.HouseRules;
+using DMTools.Presentation.Loot;
 using DMTools.Presentation.Monsters;
 using DMTools.Presentation.Navigation;
 using DMTools.Presentation.Races;
@@ -24,7 +25,7 @@ public sealed class MainMenuViewModel(INavigationService navigation) : PageViewM
         new("Initiative Manager"),
         new("PC Manager"),
         new("Encounter Builder"),
-        new("Loot Generator"),
+        new("Loot Generator", new AsyncRelayCommand(() => navigation.NavigateToAsync<LootGeneratorViewModel>())),
         new("Races", new AsyncRelayCommand(() => navigation.NavigateToAsync<RacesViewModel>())),
         new("Classes", new AsyncRelayCommand(() => navigation.NavigateToAsync<ClassesViewModel>())),
         new("Feats", new AsyncRelayCommand(() => navigation.NavigateToAsync<FeatListViewModel>())),

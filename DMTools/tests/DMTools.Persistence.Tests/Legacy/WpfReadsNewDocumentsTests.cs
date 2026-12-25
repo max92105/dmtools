@@ -6,6 +6,7 @@ using DMTools.Domain.Classes;
 using DMTools.Domain.Combat;
 using DMTools.Domain.Feats;
 using DMTools.Domain.HouseRules;
+using DMTools.Domain.Loot;
 using DMTools.Domain.Monsters;
 using DMTools.Domain.Races;
 using DMTools.Persistence.Repositories;
@@ -146,6 +147,18 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
         Data.Objects.ClassFeature feature = Assert.Single(read.Features);
         Assert.Equal((3, "Spirit Guide", true), (feature.Level, feature.Name, feature.GainsSubclassFeature));
         Assert.Equal(("Test Circle", "Circle"), (subclass.Name, subclass.ShortName));
+    }
+
+    [Fact]
+    public void An_item_saved_by_the_new_code_reads_in_the_WPF_loot_generator()
+    {
+        var item = new Item { Name = "Test Lucky Coin", Category = "Wondrous Item", Rarity = "Uncommon", IsMagic = true, Source = "Homebrew", ValueGp = 12.5m, Weight = 0.075m };
+        new ItemRepository(_connection).Save(item);
+
+        Data.Objects.Item read = LootGeneratorDataController.LoadItems().Single(found => found.Id == item.Id);
+
+        Assert.Equal(("Test Lucky Coin", "Uncommon", true, 12.5m, 0.075m), (read.Name, read.Rarity, read.IsMagic, read.ValueGp, read.Weight));
+        Assert.True(string.IsNullOrEmpty(read.AttunementNote));
     }
 
     public void Dispose() => _file.Dispose();

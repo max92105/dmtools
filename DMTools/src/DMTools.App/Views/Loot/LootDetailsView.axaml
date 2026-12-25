@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loot="using:DMTools.Presentation.Loot"
+             xmlns:converters="using:DMTools.App.Converters"
+             x:Class="DMTools.App.Views.Loot.LootDetailsView"
+             x:DataType="loot:LootGeneratorViewModel">
+  <!-- What is chosen in a list: an item, a rolled scroll's spell, or a short message. -->
+  <Border Classes="card">
+    <Panel>
+      <TextBlock Classes="faint" Text="{Binding Details.Message}" TextWrapping="Wrap" IsVisible="{Binding !Details.HasEntry}" />
+      <DockPanel IsVisible="{Binding Details.HasEntry}">
+        <StackPanel DockPanel.Dock="Top" Spacing="2">
+          <SelectableTextBlock Text="{Binding Details.Heading}" FontSize="19" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Details.RarityLine}" FontStyle="Italic" TextWrapping="Wrap"
+                     Foreground="{Binding Details.Rarity, Converter={x:Static converters:RarityBrushConverter.Instance}}" />
+          <TextBlock Classes="faint" Text="{Binding Details.Meta}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0"
+                      IsVisible="{Binding Details.Item, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Button Classes="ghost" Content="Edit" Command="{Binding EditItemCommand}" />
+            <Button Classes="ghost" Content="Copy as homebrew" Command="{Binding CopyItemCommand}" ToolTip.Tip="Start a new homebrew item from this one" />
+            <Button Classes="danger" Content="Delete" Command="{Binding DeleteItemCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <ScrollViewer Margin="0,10,0,0">
+          <StackPanel Spacing="8">
+            <SelectableTextBlock Text="{Binding Details.Properties}" TextWrapping="Wrap" FontStyle="Italic"
+                                 IsVisible="{Binding Details.Properties, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <SelectableTextBlock Text="{Binding Details.Description}" TextWrapping="Wrap" FontSize="14" LineHeight="21" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </Border>
+</UserControl>

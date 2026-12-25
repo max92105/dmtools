@@ -14,7 +14,7 @@ public interface ILootCatalog
     /// <summary>The first item with this name, ignoring case.</summary>
     Item? FindItemNamed(string name);
 
-    /// <summary>The first loot table with this name, ignoring case.</summary>
+    /// <summary>The loot table with this name, ignoring case: the Dungeon Master's Guide's when there are several.</summary>
     LootTable? FindTableNamed(string name);
 
     /// <summary>The lines of a table, in order.</summary>

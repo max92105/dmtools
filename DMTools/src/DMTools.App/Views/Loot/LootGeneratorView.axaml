@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loot="using:DMTools.Presentation.Loot"
+             xmlns:views="using:DMTools.App.Views.Loot"
+             x:Class="DMTools.App.Views.Loot.LootGeneratorView"
+             x:DataType="loot:LootGeneratorViewModel">
+  <Grid ColumnDefinitions="*,430" Margin="24,8,16,16">
+    <TabControl SelectedIndex="{Binding Mode}" Margin="0,0,16,0">
+      <TabItem Header="ITEMS">
+        <views:ItemsTab />
+      </TabItem>
+    </TabControl>
+
+    <!-- The details over the rolled loot, a splitter between them. -->
+    <Grid Grid.Column="1" RowDefinitions="*,Auto,*">
+      <views:LootDetailsView />
+      <GridSplitter Grid.Row="1" Height="8" Background="Transparent" ResizeDirection="Rows" />
+      <views:RolledLootView Grid.Row="2" DataContext="{Binding Rolled}" />
+    </Grid>
+  </Grid>
+</UserControl>
