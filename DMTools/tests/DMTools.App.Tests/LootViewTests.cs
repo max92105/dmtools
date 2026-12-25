@@ -1,5 +1,9 @@
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using DMTools.App.Views;
@@ -32,6 +36,32 @@ public sealed class LootViewTests(HeadlessSession session)
     });
 
     [Fact]
+    public Task A_weight_typed_then_Roll_clicked_at_once_is_saved_before_the_roll() => session.RunAsync(() =>
+    {
+        var loot = new InMemoryLootStore();
+        var table = new LootTable { Name = "Pockets" };
+        loot.SaveTable(table);
+        loot.SaveEntry(new LootTableEntry { LootTableId = table.Id, Name = "Copper ring", Weight = 1, SortOrder = 0 });
+        loot.SaveEntry(new LootTableEntry { LootTableId = table.Id, Name = "Silver ring", Weight = 1, SortOrder = 1 });
+        using ServiceProvider services = TestWindows.Services(loot: loot);
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        window.Button("Loot Generator").Command!.Execute(null);
+        TestWindows.Settle();
+        var page = (LootGeneratorViewModel)((ShellViewModel)window.DataContext!).Navigation.CurrentPage!;
+        page.Mode = LootGeneratorViewModel.TablesMode;
+        TestWindows.Settle();
+
+        TextBox weight = window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Weight of Copper ring");
+        weight.Focus();
+        weight.Text = "0";
+        Click(window, window.Button("⚄ Roll"));
+
+        Assert.Equal(0, loot.GetEntries(table.Id)[0].Weight);
+        Assert.Equal("Silver ring", Assert.Single(page.Rolled.Rows).Name);
+        window.Close();
+    });
+
+    [Fact]
     public Task The_item_editor_opens_from_the_details() => session.RunAsync(() =>
     {
         var loot = new InMemoryLootStore();
@@ -51,4 +81,13 @@ public sealed class LootViewTests(HeadlessSession session)
         Assert.False(editor.IsDirty);
         window.Close();
     });
+
+    /// <summary>A real click: the pointer goes down and up on the button, as a mouse does (the focus moves to it first).</summary>
+    private static void Click(MainWindow window, Button button)
+    {
+        Point center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        TestWindows.Settle();
+    }
 }

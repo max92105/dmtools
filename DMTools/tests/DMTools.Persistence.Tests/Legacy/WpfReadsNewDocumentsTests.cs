@@ -161,5 +161,22 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
         Assert.True(string.IsNullOrEmpty(read.AttunementNote));
     }
 
+    [Fact]
+    public void A_loot_table_and_its_lines_saved_by_the_new_code_read_in_the_WPF_loot_generator()
+    {
+        var repository = new LootTableRepository(_connection);
+        var table = new LootTable { Name = "Test Pockets" };
+        repository.SaveTable(table);
+        repository.SaveEntry(new LootTableEntry { LootTableId = table.Id, Name = "3d6*10 gp", Weight = 2, Quantity = "1d4", SortOrder = 1 });
+        repository.SaveEntry(new LootTableEntry { LootTableId = table.Id, Name = "Copper ring", SortOrder = 0 });
+
+        Data.Objects.LootTable read = LootGeneratorDataController.LoadTables().Single(found => found.Id == table.Id);
+        List<Data.Objects.LootTableEntry> lines = LootGeneratorDataController.LoadEntries(table.Id);
+
+        Assert.Equal("Test Pockets", read.Name);
+        Assert.True(string.IsNullOrEmpty(read.Source));
+        Assert.Equal([("Copper ring", 1, "1"), ("3d6*10 gp", 2, "1d4")], lines.Select(line => (line.Name, line.Weight, line.Quantity)));
+    }
+
     public void Dispose() => _file.Dispose();
 }

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loot="using:DMTools.Presentation.Loot"
              xmlns:converters="using:DMTools.App.Converters"
+             xmlns:domain="using:DMTools.Domain.Loot"
              x:Class="DMTools.App.Views.Loot.LootDetailsView"
              x:DataType="loot:LootGeneratorViewModel">
   <!-- What is chosen in a list: an item, a rolled scroll's spell, or a short message. -->
@@ -21,6 +22,19 @@
             <Button Classes="danger" Content="Delete" Command="{Binding DeleteItemCommand}" />
           </StackPanel>
         </StackPanel>
+        <!-- An item of the list can go into a table. -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0" IsVisible="{Binding Details.CanAddToTable}">
+          <TextBlock Classes="label" Text="ADD TO" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <ComboBox Grid.Column="1" ItemsSource="{Binding TablesPanel.Tables}" SelectedItem="{Binding AddToTarget}" HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Add to table">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="domain:LootTable">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Grid.Column="2" Classes="ghost" Content="+ Add" Command="{Binding AddToTableCommand}" Margin="6,0,0,0" AutomationProperties.Name="Add to the table" />
+        </Grid>
         <ScrollViewer Margin="0,10,0,0">
           <StackPanel Spacing="8">
             <SelectableTextBlock Text="{Binding Details.Properties}" TextWrapping="Wrap" FontStyle="Italic"

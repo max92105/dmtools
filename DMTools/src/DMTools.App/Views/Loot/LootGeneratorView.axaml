@@ -9,6 +9,9 @@
       <TabItem Header="ITEMS">
         <views:ItemsTab />
       </TabItem>
+      <TabItem Header="LOOT TABLES">
+        <views:TablesTab />
+      </TabItem>
     </TabControl>
 
     <!-- The details over the rolled loot, a splitter between them. -->

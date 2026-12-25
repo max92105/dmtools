@@ -59,8 +59,18 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         Library = LootLibrary.Empty;
         ItemList = new ItemListPanel(time);
         Rolled = new RolledLootPanel(session, clipboard, notices);
+        TablesPanel = new LootTablesPanel(tables, dialogs);
         ItemList.Chosen += (_, item) => ShowItemOfTheList(item);
         Rolled.Chosen += (_, row) => ShowRolled(row);
+        TablesPanel.Chosen += (_, line) => ShowLine(line);
+        TablesPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LootTablesPanel.SelectedTable))
+            {
+                RollTableCommand.NotifyCanExecuteChanged();
+                AddToTarget = TablesPanel.SelectedTable ?? AddToTarget;
+            }
+        };
         Details.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(LootDetails.Item))
@@ -68,6 +78,11 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
                 EditItemCommand.NotifyCanExecuteChanged();
                 CopyItemCommand.NotifyCanExecuteChanged();
                 DeleteItemCommand.NotifyCanExecuteChanged();
+            }
+
+            if (e.PropertyName is nameof(LootDetails.Item) or nameof(LootDetails.CanAddToTable))
+            {
+                AddToTableCommand.NotifyCanExecuteChanged();
             }
         };
         RandomCountText = "3";
@@ -84,6 +99,13 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
 
     public ItemListPanel ItemList { get; }
 
+    public LootTablesPanel TablesPanel { get; }
+
+    /// <summary>The table "ADD TO" adds the item of the list to: the table shown, else the first of the user's.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddToTableCommand))]
+    public partial LootTable? AddToTarget { get; set; }
+
     public LootDetails Details { get; } = new();
 
     public RolledLootPanel Rolled { get; }
@@ -93,6 +115,14 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
     public partial string RandomCountText { get; set; }
 
     public override void OnShown() => Reload();
+
+    partial void OnModeChanged(int value)
+    {
+        if (value == TablesMode)
+        {
+            TablesPanel.ChooseFirstWhenNone();
+        }
+    }
 
     public void Dispose()
     {
@@ -148,6 +178,46 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         Reload();
     }
 
+    private bool CanAddToTable() => Details.CanAddToTable && Details.Item is not null;
+
+    /// <summary>Adds the item chosen in the list to the "ADD TO" table, last (also a double click on the item).</summary>
+    [RelayCommand(CanExecute = nameof(CanAddToTable))]
+    private async Task AddToTableAsync()
+    {
+        if (AddToTarget is not { } table)
+        {
+            await _dialogs.ShowMessageAsync("No loot table", "Create a loot table first (LOOT TABLES tab, + New Table).");
+            return;
+        }
+
+        Item item = Details.Item!;
+        TablesPanel.AddLine(table, item.Name, item);
+        _notices.Show($"{item.Name} added to {table.Name}.");
+    }
+
+    private bool HasTableChosen() => TablesPanel.SelectedTable is not null;
+
+    /// <summary>Rolls on the lines of the table chosen, as they are now in the database.</summary>
+    [RelayCommand(CanExecute = nameof(HasTableChosen))]
+    private void RollTable()
+    {
+        LootTable table = TablesPanel.SelectedTable!;
+        IReadOnlyList<LootTableEntry> lines = _tables.GetEntries(table.Id);
+        int rolls = TablesPanel.TakeRollCount();
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        List<string> log = [$"{LootText.Counted(rolls, "roll")} on {table.Name}"];
+        List<RolledLoot> loot = NewRoller().RollEntries(lines, rolls, log);
+        _session.AppendLog(log);
+        _session.Add(loot);
+    }
+
+    /// <summary>A roller for one roll (it keeps a table's lines while it rolls), on the library read last.</summary>
+    private TreasureRoller NewRoller() => new(new LootCatalog(Library.Items, Library.Spells, Library.Tables, _tables.GetEntries), _dice);
+
     private void ShowAfterSave(Guid itemId) => _itemToShow = itemId;
 
     /// <summary>Reads everything again: nothing the page holds is older than the database.</summary>
@@ -155,6 +225,11 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
     {
         Library = new LootLibrary(_items.GetAll(), _spells.GetAll(), _tables.GetTables(), _treasureTables.GetAll());
         ItemList.Load(Library.Items);
+        TablesPanel.Load(Library);
+        AddToTarget = Library.Tables.FirstOrDefault(table => table.Id == AddToTarget?.Id)
+            ?? TablesPanel.SelectedTable
+            ?? Library.Tables.FirstOrDefault(table => table.IsUserMade())
+            ?? (Library.Tables.Count > 0 ? Library.Tables[0] : null);
         if (_itemToShow is { } saved)
         {
             _itemToShow = null;
@@ -170,12 +245,14 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
     private void ShowItemOfTheList(Item item)
     {
         Rolled.SelectedRow = null;
+        TablesPanel.Unselect();
         Details.ShowItem(item, canAddToTable: true);
     }
 
     private void ShowRolled(RolledLootRow row)
     {
         ItemList.Unselect();
+        TablesPanel.Unselect();
         RolledLoot loot = row.Kept.Loot;
         if (loot.Spell is { } spell)
         {
@@ -189,6 +266,13 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         {
             ShowLibraryItem(loot.Item?.Id ?? Guid.Empty, canAddToTable: false, loot.Name);
         }
+    }
+
+    private void ShowLine(TableLineRow line)
+    {
+        ItemList.Unselect();
+        Rolled.SelectedRow = null;
+        ShowLibraryItem(line.ItemId, canAddToTable: false, line.Name);
     }
 
     /// <summary>The item as read last; a name only when it is not (or no longer) in the library.</summary>
