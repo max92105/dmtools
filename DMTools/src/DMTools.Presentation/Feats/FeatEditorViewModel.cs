@@ -54,7 +54,14 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
         _dialogs = dialogs;
         _notices = notices;
         Preview = new LivePreview(time, DrawPreview);
-        FeatName = Source = Prerequisite = AbilityIncrease = Description = AbilityHint = "";
+        Description.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FormattedText.Text))
+            {
+                OnFieldChanged();
+            }
+        };
+        FeatName = Source = Prerequisite = AbilityIncrease = AbilityHint = "";
         SourceChoices = [SourceKinds.Homebrew];
         Checks = PrintChecks.None;
         _loading = false;
@@ -77,15 +84,8 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
     [ObservableProperty]
     public partial string AbilityIncrease { get; set; }
 
-    [ObservableProperty]
-    public partial string Description { get; set; }
-
-    /// <summary>Where the description's selection starts (the formatting buttons work on it).</summary>
-    [ObservableProperty]
-    public partial int DescriptionSelectionStart { get; set; }
-
-    [ObservableProperty]
-    public partial int DescriptionSelectionEnd { get; set; }
+    /// <summary>The description and its formatting buttons.</summary>
+    public FormattedText Description { get; } = new();
 
     /// <summary>Every source of the feats, with "Homebrew".</summary>
     [ObservableProperty]
@@ -140,10 +140,9 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (!_loading && e.PropertyName is nameof(FeatName) or nameof(Source) or nameof(Prerequisite) or nameof(AbilityIncrease) or nameof(Description))
+        if (e.PropertyName is nameof(FeatName) or nameof(Source) or nameof(Prerequisite) or nameof(AbilityIncrease))
         {
-            Refresh();
-            Preview.DrawSoon();
+            OnFieldChanged();
         }
     }
 
@@ -153,31 +152,15 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
     private async Task SaveAsync() => await SaveNowAsync();
 
     [RelayCommand]
-    private void ToggleBullets() => Apply(TextEdits.ToggleBullets(DescriptionAsEdited()));
-
-    [RelayCommand]
-    private void InsertOptions() => Apply(TextEdits.InsertOptions(DescriptionAsEdited()));
-
-    [RelayCommand]
-    private void InsertTable() => Apply(TextEdits.InsertTable(DescriptionAsEdited()));
-
-    [RelayCommand]
-    private void AddNote() => Apply(TextEdits.AppendNote(DescriptionAsEdited()));
-
-    [RelayCommand]
     private void ToggleGuide() => IsGuideVisible = !IsGuideVisible;
 
-    private EditedText DescriptionAsEdited()
+    private void OnFieldChanged()
     {
-        int start = Math.Min(DescriptionSelectionStart, DescriptionSelectionEnd);
-        return new EditedText(Description, start, Math.Abs(DescriptionSelectionEnd - DescriptionSelectionStart));
-    }
-
-    private void Apply(EditedText edited)
-    {
-        Description = edited.Text;
-        DescriptionSelectionStart = edited.SelectionStart;
-        DescriptionSelectionEnd = edited.SelectionEnd;
+        if (!_loading)
+        {
+            Refresh();
+            Preview.DrawSoon();
+        }
     }
 
     private void Load(Feat feat, IEnumerable<string> sources, bool isNew, Action<Guid>? onSaved, bool isUnsavedCopy = false)
@@ -196,7 +179,7 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
             Source = feat.Source;
             Prerequisite = feat.Prerequisite;
             AbilityIncrease = feat.AbilityIncrease;
-            Description = feat.Description;
+            Description.Text = feat.Description;
         }
         finally
         {
@@ -231,20 +214,18 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
     private Feat AsSaved()
     {
         Feat feat = Copies.Of(_loaded);
-        feat.Name = Tidied(FeatName, _loaded.Name, EntryTextCleaner.Name);
-        feat.Source = Tidied(Source, _loaded.Source, text => text.Trim()) is { Length: > 0 } source ? source : SourceKinds.Homebrew;
-        feat.Prerequisite = Tidied(Prerequisite, _loaded.Prerequisite, EntryTextCleaner.Prerequisite);
-        feat.AbilityIncrease = Tidied(AbilityIncrease, _loaded.AbilityIncrease, EntryTextCleaner.AbilityIncrease);
-        feat.Description = Tidied(Description, _loaded.Description, EntryTextCleaner.Description);
+        feat.Name = EntryTidying.IfChanged(FeatName, _loaded.Name, EntryTextCleaner.Name);
+        feat.Source = EntryTidying.IfChanged(Source, _loaded.Source, text => text.Trim()) is { Length: > 0 } source ? source : SourceKinds.Homebrew;
+        feat.Prerequisite = EntryTidying.IfChanged(Prerequisite, _loaded.Prerequisite, EntryTextCleaner.Prerequisite);
+        feat.AbilityIncrease = EntryTidying.IfChanged(AbilityIncrease, _loaded.AbilityIncrease, EntryTextCleaner.AbilityIncrease);
+        feat.Description = EntryTidying.IfChanged(Description.Text, _loaded.Description, EntryTextCleaner.Description);
         return feat;
     }
-
-    private static string Tidied(string typed, string loaded, Func<string, string> tidy) => typed == loaded ? loaded : tidy(typed);
 
     private void Refresh()
     {
         Feat feat = AsSaved();
-        IsDirty = (FeatName, Source, Prerequisite, AbilityIncrease, Description)
+        IsDirty = (FeatName, Source, Prerequisite, AbilityIncrease, Description.Text)
             != (_loaded.Name, _loaded.Source, _loaded.Prerequisite, _loaded.AbilityIncrease, _loaded.Description)
             || _isUnsavedCopy;
         Checks = new PrintChecks(

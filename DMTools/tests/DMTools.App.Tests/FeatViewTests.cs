@@ -15,7 +15,7 @@ namespace DMTools.App.Tests;
 
 public sealed class FeatViewTests(HeadlessSession session)
 {
-    private static readonly string[] FormattingButtons = ["• Bullet", "Options", "Table", "Note"];
+    private static readonly string[] FormattingButtons = ["• Bullet", "Options", "Table", "Note", "*Italic*"];
 
     [Fact]
     public Task The_feats_page_lists_the_feats_and_shows_the_selected_one() => session.RunAsync(() =>
@@ -97,7 +97,7 @@ public sealed class FeatViewTests(HeadlessSession session)
         TestWindows.Settle();
         window.Button("Edit").Command!.Execute(null);
         TestWindows.Settle();
-        TextBox description = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "DescriptionBox");
+        TextBox description = window.GetVisualDescendants().OfType<FormattedTextBox>().Single().TextBox;
 
         description.SelectionStart = 8;
         description.SelectionEnd = 15;

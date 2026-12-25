@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DMTools.App.Controls.GuidePanel"
+             x:Name="View">
+  <!-- How to write an entry so it prints properly: a title and short lines. -->
+  <Border Classes="card" Padding="12,8">
+    <StackPanel Spacing="4">
+      <TextBlock Classes="label" Text="{Binding #View.Title}" />
+      <ItemsControl ItemsSource="{Binding #View.Lines}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,3" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Border>
+</UserControl>

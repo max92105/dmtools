@@ -76,6 +76,24 @@ public sealed class TextEditsTests
     }
 
     [Fact]
+    public void Italics_wrap_the_selection_and_unwrap_it_when_it_already_is()
+    {
+        EditedText italic = TextEdits.Italicize(new EditedText("cast misty step", 5, 10));
+        Assert.Equal(("cast *misty step*", 6, 10), (italic.Text, italic.SelectionStart, italic.SelectionLength));
+
+        EditedText plain = TextEdits.Italicize(italic);
+        Assert.Equal(("cast misty step", 5, 10), (plain.Text, plain.SelectionStart, plain.SelectionLength));
+    }
+
+    [Fact]
+    public void Italics_without_a_selection_leave_the_caret_between_the_asterisks()
+    {
+        EditedText italic = TextEdits.Italicize(new EditedText("cast ", 5, 0));
+
+        Assert.Equal(("cast **", 6), (italic.Text, italic.SelectionStart));
+    }
+
+    [Fact]
     public void A_note_in_an_empty_text_is_the_whole_text() =>
         Assert.Equal("Note: ", TextEdits.AppendNote(new EditedText("", 0, 0)).Text);
 }

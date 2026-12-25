@@ -18,7 +18,7 @@ public sealed class FeatEditorViewModelTests
         Assert.Equal(("New Feat", "Homebrew"), (editor.Title, editor.Source));
         Assert.False(editor.IsDirty);
 
-        editor.Description = "You brew potions.";
+        editor.Description.Text = "You brew potions.";
 
         Assert.True(editor.IsDirty);
         Assert.Equal([FeatEditorViewModel.NoName], editor.Checks.Blocking);
@@ -35,7 +35,7 @@ public sealed class FeatEditorViewModelTests
         editor.FeatName = "  Potion   Brewer ";
         editor.Prerequisite = "Prerequisite: Level 4.";
         editor.AbilityIncrease = "+ 1 Wisdom";
-        editor.Description = "- You brew potions .\n\n\n- You know herbs.";
+        editor.Description.Text = "- You brew potions .\n\n\n- You know herbs.";
         editor.Source = "";
         feats.Dialogs.Confirmations.Enqueue(true);
         await editor.SaveCommand.ExecuteAsync(null);
@@ -72,7 +72,7 @@ public sealed class FeatEditorViewModelTests
         await feats.List.NewFeatCommand.ExecuteAsync(null);
         FeatEditorViewModel editor = feats.Editor;
         editor.FeatName = "Runner";
-        editor.Description = "Your speed increases by 10 ft.";
+        editor.Description.Text = "Your speed increases by 10 ft.";
 
         Assert.Contains(editor.Checks.Asked, problem => problem.Contains("30 feet", StringComparison.Ordinal));
         Assert.False(editor.Checks.IsReadyToPrint);
@@ -90,7 +90,7 @@ public sealed class FeatEditorViewModelTests
         using var feats = new FeatsHarness();
         await feats.List.NewFeatCommand.ExecuteAsync(null);
         feats.Editor.FeatName = "Runner";
-        feats.Editor.Description = "Your speed increases by 10 ft.";
+        feats.Editor.Description.Text = "Your speed increases by 10 ft.";
         feats.Dialogs.UnsavedChangesAnswers.Enqueue(UnsavedChangesAnswer.Save);
         feats.Dialogs.Confirmations.Enqueue(false);
 
@@ -149,14 +149,14 @@ public sealed class FeatEditorViewModelTests
         using var feats = new FeatsHarness(Feat("Alert", description: "First\nSecond"));
         await feats.List.EditCommand.ExecuteAsync(null);
         FeatEditorViewModel editor = feats.Editor;
-        editor.DescriptionSelectionStart = 0;
-        editor.DescriptionSelectionEnd = 12;
+        editor.Description.SelectionStart = 0;
+        editor.Description.SelectionEnd = 12;
 
-        editor.ToggleBulletsCommand.Execute(null);
-        Assert.Equal("• First\n• Second", editor.Description);
+        editor.Description.ToggleBulletsCommand.Execute(null);
+        Assert.Equal("• First\n• Second", editor.Description.Text);
 
-        editor.AddNoteCommand.Execute(null);
-        Assert.Equal("• First\n• Second\n\nNote: ", editor.Description);
-        Assert.Equal(editor.Description.Length, editor.DescriptionSelectionStart);
+        editor.Description.AddNoteCommand.Execute(null);
+        Assert.Equal("• First\n• Second\n\nNote: ", editor.Description.Text);
+        Assert.Equal(editor.Description.Text.Length, editor.Description.SelectionStart);
     }
 }

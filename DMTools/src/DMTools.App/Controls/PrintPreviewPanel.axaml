@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Controls.PrintPreviewPanel"
+             x:Name="View">
+  <!-- An entry as the PDF prints it, and what may not print as meant (PrintChecks). -->
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="label" Text="PRINT PREVIEW" />
+    <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,8,0,0" Padding="12,8">
+      <StackPanel Spacing="4">
+        <TextBlock Text="✓ Ready to print" Foreground="{StaticResource AmberBrush}" IsVisible="{Binding #View.Checks.IsReadyToPrint}" />
+        <ItemsControl ItemsSource="{Binding #View.Checks.Listed}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,3" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="faint" FontSize="12" Text="{Binding #View.Note}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+    <Border BorderBrush="{StaticResource AmberLineBrush}" BorderThickness="1">
+      <controls:HtmlPreview Html="{Binding #View.Html}" />
+    </Border>
+  </DockPanel>
+</UserControl>

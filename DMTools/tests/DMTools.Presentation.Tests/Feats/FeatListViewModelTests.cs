@@ -142,7 +142,7 @@ public sealed class FeatListViewModelTests
 
         await feats.List.NewFeatCommand.ExecuteAsync(null);
         feats.Editor.FeatName = "Brewer";
-        feats.Editor.Description = "You brew potions.";
+        feats.Editor.Description.Text = "You brew potions.";
         await feats.Editor.SaveCommand.ExecuteAsync(null);
         await feats.Navigation.GoBackAsync();
 

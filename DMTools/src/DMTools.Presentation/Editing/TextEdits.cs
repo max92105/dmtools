@@ -13,7 +13,7 @@ public sealed record EditedText(string Text, int SelectionStart, int SelectionLe
 
 /// <summary>
 /// What the formatting buttons of the description boxes do, on the text and the selection of the box: bullets, lines
-/// inserted on lines of their own, a note at the end. The text's lines are separated by "\n" (the boxes write it).
+/// inserted on lines of their own, a note at the end, italics. The text's lines are separated by "\n" (the boxes write it).
 /// </summary>
 public static class TextEdits
 {
@@ -22,6 +22,7 @@ public static class TextEdits
     private const string OptionsLeadIn = "Choose one of the following:";
     private const string TableTitle = "Table Title";
     private const string NoteStart = "Note: ";
+    private const char Asterisk = '*';
 
     /// <summary>
     /// Starts the selected lines (or the caret's line) with "• "; when they all have a bullet, takes it away. Blank lines
@@ -60,6 +61,25 @@ public static class TextEdits
         string text = edited.Text.TrimEnd();
         string result = (text.Length == 0 ? "" : text + "\n\n") + NoteStart;
         return new EditedText(result, result.Length, 0);
+    }
+
+    /// <summary>
+    /// Puts the selection between asterisks, which print it in italics (*misty step*); takes them away when it already is
+    /// between two. Without a selection, writes the two asterisks with the caret between them.
+    /// </summary>
+    public static EditedText Italicize(EditedText edited)
+    {
+        ArgumentNullException.ThrowIfNull(edited);
+        string text = edited.Text;
+        int start = Math.Clamp(edited.SelectionStart, 0, text.Length);
+        int end = Math.Clamp(edited.SelectionEnd, start, text.Length);
+        bool isItalic = start > 0 && end < text.Length && text[start - 1] == Asterisk && text[end] == Asterisk && end > start;
+        if (isItalic)
+        {
+            return new EditedText(text[..(start - 1)] + text[start..end] + text[(end + 1)..], start - 1, end - start);
+        }
+
+        return new EditedText(text[..start] + Asterisk + text[start..end] + Asterisk + text[end..], start + 1, end - start);
     }
 
     private static string ToggledLine(string line, bool removeBullet)
