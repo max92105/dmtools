@@ -1,125 +1,127 @@
-// Not yet brought to the standards (phase 7, file by file): this line goes when it is.
-#nullable disable
-#pragma warning disable
-
-using DMTools.Migrations.FiveETools.Mapping;
-using DMTools.Domain;
 using DMTools.Domain.Classes;
-using DMTools.Domain.Feats;
-using DMTools.Domain.HouseRules;
-using DMTools.Domain.Loot;
-using DMTools.Domain.Monsters;
-using DMTools.Domain.Races;
-using DMTools.Domain.Rules;
-using DMTools.Domain.Spells;
-using DMTools.Migrations;
+using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.Persistence.Documents;
-using Microsoft.Extensions.Logging;
-using DMTools.Migrations.FiveETools;
 using LiteDB;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
-namespace DMTools.Migrations.FiveETools.Migrations
+namespace DMTools.Migrations.FiveETools.Migrations;
+
+/// <summary>
+/// Gives the text of the 5e.tools classes and subclasses (imported by 1794787500) the layout of the book, for the
+/// PDF export: "## " / "### " headings in the class lore, "Sidebar: " boxes, "&gt; " quotes and *spell names*
+/// (FiveEToolsText.RenderBook). The first import flattened all of these into plain lines.
+/// A text is replaced only while it is still exactly as 1794787500 imported it: text edited in DM Tools is kept.
+/// </summary>
+public sealed partial class KeepClassBookLayout : Migration
 {
-    /// <summary>
-    /// Gives the text of the 5e.tools classes and subclasses (imported by 1794787500) the layout of the book, for the
-    /// PDF export: "## " / "### " headings in the class lore, "Sidebar: " boxes, "&gt; " quotes and *spell names*
-    /// (FiveEToolsText.RenderBook). The first import flattened all of these into plain lines.
-    /// A text is replaced only while it is still exactly as 1794787500 imported it: text edited in DM Tools is kept.
-    /// </summary>
-    public class KeepClassBookLayout : Migration
+    public override long Version => 1794788000;
+
+    public override string Description => "Classes: keep the book layout of their text (headings, sidebars, quotes)";
+
+    public override void Up(ILiteDatabase database, ILogger logger)
     {
-        public override long Version => 1794788000;
-        public override string Description => "Classes: keep the book layout of their text (headings, sidebars, quotes)";
-
-        public override void Up(ILiteDatabase db, ILogger logger) => Convert(db, toBookText: true);
-
-
-        private static void Convert(ILiteDatabase db, bool toBookText)
+        ArgumentNullException.ThrowIfNull(database);
+        List<CharacterClass> classes = [.. database.CharacterClasses().FindAll()];
+        if (!classes.Any(characterClass => characterClass.Source != "Homebrew"))
         {
-            var classesCol = db.GetCollection<CharacterClass>("classes");
-            var subclassesCol = db.GetCollection<Subclass>("subclasses");
-            var classes = classesCol.FindAll().ToList();
-            var subclasses = subclassesCol.FindAll().ToList();
-            if (classes.Count(c => c.Source != "Homebrew") == 0)
-            {
-                Console.WriteLine("  No imported classes — nothing to do.");
-                return;
-            }
-
-            string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
-            var counter = new Counter();
-
-            foreach (string file in Directory.GetFiles(folder, "class-*.json").OrderBy(f => f))
-            {
-                var json = JObject.Parse(File.ReadAllText(file));
-                foreach (var c in ((json["class"] as JArray) ?? new JArray()).OfType<JObject>())
-                {
-                    CharacterClass plain, book;
-                    try { plain = FiveEToolsClassMapper.MapClass(c, bookText: false); book = FiveEToolsClassMapper.MapClass(c, bookText: true); }
-                    catch (Exception ex) { Console.WriteLine($"  {c["name"]} ({c["source"]}) skipped: {ex.Message}"); continue; }
-                    var from = toBookText ? plain : book;
-                    var to = toBookText ? book : plain;
-
-                    var stored = classes.FirstOrDefault(x => x.Name == plain.Name && x.Source == plain.Source);
-                    if (stored == null) continue;
-
-                    bool changed = Replace(stored.Description, from.Description, to.Description, v => stored.Description = v, counter);
-                    changed |= ReplaceFeatures(stored.Features, from.Features, to.Features, counter, features => stored.Features = features);
-                    if (changed) classesCol.Update(stored);
-
-                    foreach (var s in ((c["subclasses"] as JArray) ?? new JArray()).OfType<JObject>())
-                    {
-                        Subclass plainSub, bookSub;
-                        try { plainSub = FiveEToolsClassMapper.MapSubclass(s, plain, bookText: false); bookSub = FiveEToolsClassMapper.MapSubclass(s, plain, bookText: true); }
-                        catch (Exception ex) { Console.WriteLine($"  {c["name"]}: {s["name"]} ({s["source"]}) skipped: {ex.Message}"); continue; }
-                        var fromSub = toBookText ? plainSub : bookSub;
-                        var toSub = toBookText ? bookSub : plainSub;
-
-                        var storedSub = subclasses.FirstOrDefault(x => x.ClassId == stored.Id && x.Name == plainSub.Name && x.Source == plainSub.Source);
-                        if (storedSub == null) continue;
-
-                        bool subChanged = Replace(storedSub.Description, fromSub.Description, toSub.Description, v => storedSub.Description = v, counter);
-                        subChanged |= ReplaceFeatures(storedSub.Features, fromSub.Features, toSub.Features, counter, features => storedSub.Features = features);
-                        if (subChanged) subclassesCol.Update(storedSub);
-                    }
-                }
-            }
-
-            Console.WriteLine($"  {counter.Updated} texts updated, {counter.Same} already right, {counter.Kept} edited in DM Tools and kept as they are.");
+            LogNothingToDo(logger);
+            return;
         }
 
-        /// <summary>The features are matched one by one, as the import added them (same level and name, in the same order).</summary>
-        private static bool ReplaceFeatures(IReadOnlyList<ClassFeature> stored, IReadOnlyList<ClassFeature> from, IReadOnlyList<ClassFeature> to, Counter counter, Action<IReadOnlyList<ClassFeature>> set)
+        var stored = new StoredClasses(database, classes, [.. database.Subclasses().FindAll()]);
+        var texts = new ImportedTextReplacer();
+        string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
+        foreach (JObject fiveEToolsClass in Directory.GetFiles(folder, "class-*.json").Order(StringComparer.Ordinal)
+            .SelectMany(file => FiveEToolsText.ArrayOf(JObject.Parse(File.ReadAllText(file))["class"]).OfType<JObject>()))
         {
-            bool changed = false;
-            var updated = stored.ToList();
-            int n = Math.Min(stored.Count, Math.Min(from.Count, to.Count));
-            for (int i = 0; i < n; i++)
-            {
-                var feature = stored[i];
-                int index = i;
-                if (feature.Level != from[i].Level || feature.Name != from[i].Name) { counter.Kept++; continue; }
-                changed |= Replace(feature.Description, from[i].Description, to[i].Description, v => updated[index] = feature with { Description = v }, counter);
-            }
-            if (changed) set(updated);
-            return changed;
+            UpdateClass(fiveEToolsClass, stored, texts, logger);
         }
 
-        private static bool Replace(string stored, string from, string to, Action<string> set, Counter counter)
+        LogDone(logger, texts.Updated, texts.Same, texts.Kept);
+    }
+
+    private static void UpdateClass(JObject fiveEToolsClass, StoredClasses stored, ImportedTextReplacer texts, ILogger logger)
+    {
+        PlainAndBook<CharacterClass>? mapped = SkipBadEntry.Map(
+            () => new PlainAndBook<CharacterClass>(FiveEToolsClassMapper.MapClass(fiveEToolsClass, bookText: false), FiveEToolsClassMapper.MapClass(fiveEToolsClass, bookText: true)),
+            reason => LogClassSkipped(logger, (string?)fiveEToolsClass["name"], (string?)fiveEToolsClass["source"], reason));
+        CharacterClass? storedClass = mapped == null ? null : stored.Class(mapped.Plain);
+        if (mapped == null || storedClass == null)
         {
-            string s = stored ?? "", f = from ?? "", t = to ?? "";
-            if (s == t) { counter.Same++; return false; }
-            if (s != f) { counter.Kept++; return false; }
-            set(t);
-            counter.Updated++;
-            return true;
+            return;
         }
 
-        private class Counter { public int Updated, Same, Kept; }
+        if (ReplaceTexts(storedClass, mapped, texts))
+        {
+            stored.Update(storedClass);
+        }
+
+        foreach (JObject fiveEToolsSubclass in FiveEToolsText.ArrayOf(fiveEToolsClass["subclasses"]).OfType<JObject>())
+        {
+            UpdateSubclass(fiveEToolsSubclass, mapped.Plain, storedClass, stored, texts, logger);
+        }
+    }
+
+    private static void UpdateSubclass(
+        JObject fiveEToolsSubclass, CharacterClass plainClass, CharacterClass storedClass, StoredClasses stored, ImportedTextReplacer texts, ILogger logger)
+    {
+        PlainAndBook<Subclass>? mapped = SkipBadEntry.Map(
+            () => new PlainAndBook<Subclass>(
+                FiveEToolsClassMapper.MapSubclass(fiveEToolsSubclass, plainClass, bookText: false),
+                FiveEToolsClassMapper.MapSubclass(fiveEToolsSubclass, plainClass, bookText: true)),
+            reason => LogSubclassSkipped(logger, plainClass.Name, (string?)fiveEToolsSubclass["name"], (string?)fiveEToolsSubclass["source"], reason));
+        Subclass? storedSubclass = mapped == null ? null : stored.Subclass(storedClass, mapped.Plain);
+        if (mapped != null && storedSubclass != null && ReplaceTexts(storedSubclass, mapped, texts))
+        {
+            stored.Update(storedSubclass);
+        }
+    }
+
+    private static bool ReplaceTexts(CharacterClass stored, PlainAndBook<CharacterClass> mapped, ImportedTextReplacer texts)
+    {
+        bool descriptionReplaced = texts.TryReplace(stored.Description, mapped.Plain.Description, mapped.Book.Description, out string? description);
+        bool featuresReplaced = texts.TryReplaceFeatures(stored.Features, mapped.Plain.Features, mapped.Book.Features, out List<ClassFeature>? features);
+        stored.Description = description ?? stored.Description;
+        stored.Features = features ?? stored.Features;
+        return descriptionReplaced || featuresReplaced;
+    }
+
+    private static bool ReplaceTexts(Subclass stored, PlainAndBook<Subclass> mapped, ImportedTextReplacer texts)
+    {
+        bool descriptionReplaced = texts.TryReplace(stored.Description, mapped.Plain.Description, mapped.Book.Description, out string? description);
+        bool featuresReplaced = texts.TryReplaceFeatures(stored.Features, mapped.Plain.Features, mapped.Book.Features, out List<ClassFeature>? features);
+        stored.Description = description ?? stored.Description;
+        stored.Features = features ?? stored.Features;
+        return descriptionReplaced || featuresReplaced;
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "No imported classes: nothing to do")]
+    private static partial void LogNothingToDo(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) skipped: {Reason}")]
+    private static partial void LogClassSkipped(ILogger logger, string? name, string? source, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{ClassName}: {Name} ({Source}) skipped: {Reason}")]
+    private static partial void LogSubclassSkipped(ILogger logger, string className, string? name, string? source, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Updated} texts updated, {Same} already right, {Kept} edited in DM Tools and kept as they are")]
+    private static partial void LogDone(ILogger logger, int updated, int same, int kept);
+
+    /// <summary>A class or subclass mapped twice: with the plain text of the first import, and with the book's layout.</summary>
+    private sealed record PlainAndBook<T>(T Plain, T Book);
+
+    /// <summary>The classes and subclasses of the database, found by name and source as the import wrote them.</summary>
+    private sealed class StoredClasses(ILiteDatabase database, List<CharacterClass> classes, List<Subclass> subclasses)
+    {
+        public CharacterClass? Class(CharacterClass imported) =>
+            classes.FirstOrDefault(stored => stored.Name == imported.Name && stored.Source == imported.Source);
+
+        public Subclass? Subclass(CharacterClass storedClass, Subclass imported) =>
+            subclasses.FirstOrDefault(stored => stored.ClassId == storedClass.Id && stored.Name == imported.Name && stored.Source == imported.Source);
+
+        public void Update(CharacterClass characterClass) => database.CharacterClasses().Update(characterClass);
+
+        public void Update(Subclass subclass) => database.Subclasses().Update(subclass);
     }
 }
