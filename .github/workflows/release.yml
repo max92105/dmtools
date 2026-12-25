@@ -49,7 +49,7 @@ jobs:
         with:
           global-json-file: DMTools/global.json
       - name: Build and test
-        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release
+        run: dotnet test --solution DMTools.slnx -c Release
       # Both processors on the Apple Silicon runner, one after the other; the Apple Silicon one is started from its bundle.
       - name: Build and check the packages
         run: |
@@ -81,7 +81,7 @@ jobs:
         with:
           global-json-file: DMTools/global.json
       - name: Build and test
-        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release
+        run: dotnet test --solution DMTools.slnx -c Release
       # mksquashfs, with which Velopack makes the AppImage on Linux.
       - name: Install squashfs-tools
         run: sudo apt-get update && sudo apt-get install -y squashfs-tools

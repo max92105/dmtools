@@ -30,15 +30,14 @@ jobs:
         with:
           global-json-file: DMTools/global.json
 
-      # Windows: the whole solution, including the WPF application.
-      - name: Build and test (Windows, whole solution)
-        if: runner.os == 'Windows'
+      # The whole solution on each system. The PDF tests print with the Edge or Chrome of the runner images.
+      - name: Build and test
         run: dotnet test --solution DMTools.slnx -c Release --coverage --coverage-output-format cobertura
 
       # Skips the folders still under the old standards: the same list as IsLegacyCode in DMTools/Directory.Build.props.
       - name: Check code style (new code)
         if: runner.os == 'Windows' && !cancelled()
-        run: dotnet format DMTools.slnx --verify-no-changes --exclude src/DMTools.Migrations.FiveETools legacy
+        run: dotnet format DMTools.slnx --verify-no-changes --exclude src/DMTools.Migrations.FiveETools
 
       # The Windows installer (build/Pack.ps1), on main and pull requests, so a broken packaging shows before a release.
       # Not uploaded: releases come from release.yml. The macOS packages: package-macos.yml.
@@ -46,12 +45,6 @@ jobs:
         if: runner.os == 'Windows' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
         shell: pwsh
         run: ./build/Pack.ps1 -Runtime win-x64
-
-      # Linux and macOS: every project but the WPF application (DMTools.CrossPlatform.slnf). The PDF tests print with the
-      # Chrome of the runner images.
-      - name: Build and test (cross-platform projects)
-        if: runner.os != 'Windows'
-        run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release --coverage --coverage-output-format cobertura
 
       - name: Upload test results and coverage
         if: always()

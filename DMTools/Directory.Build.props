@@ -15,15 +15,11 @@
 
   <!--
     Code written before the rewrite builds as before, without the new standards, until the phase that rewrites it
-    removes its folder from this list. The folder, not the project name: WPF compiles XAML through a temporary
-    project with another name (DMTools_xxxxx_wpftmp) in the same folder.
+    removes its folder from this list.
   -->
   <PropertyGroup>
     <ProjectFolderName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ProjectFolderName>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Data'">true</IsLegacyCode>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'Controllers'">true</IsLegacyCode>
     <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Migrations.FiveETools'">true</IsLegacyCode>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Wpf'">true</IsLegacyCode>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(IsLegacyCode)' == 'true'">

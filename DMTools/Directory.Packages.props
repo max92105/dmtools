@@ -36,8 +36,6 @@
   </ItemGroup>
 
   <ItemGroup Label="Legacy WPF application">
-    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    <PackageVersion Include="Notifications.Wpf" Version="0.1.1" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

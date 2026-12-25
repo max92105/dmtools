@@ -2,13 +2,11 @@
 
   <!--
     The database layer on real files: the repositories on temporary databases, the mapping on every document of the
-    shipped database and of a user database written by DM Tools 1.x's own data code (legacy/Controllers, until it is
-    deleted with the WPF app), and the initializer.
+    shipped database and of a user database as the WPF app's data code wrote it (TestKit/Databases), and the initializer.
   -->
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DMTools.Persistence\DMTools.Persistence.csproj" />
-    <ProjectReference Include="..\..\legacy\Controllers\Controllers.csproj" />
   </ItemGroup>
 
   <ItemGroup>

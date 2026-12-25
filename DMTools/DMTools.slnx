@@ -3,7 +3,6 @@
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
-    <File Path="DMTools.CrossPlatform.slnf" />
     <File Path="global.json" />
     <File Path="nuget.config" />
   </Folder>
@@ -20,11 +19,6 @@
     <Project Path="src/DMTools.Migrations/DMTools.Migrations.csproj" />
     <Project Path="src/DMTools.Persistence/DMTools.Persistence.csproj" />
     <Project Path="src/DMTools.Presentation/DMTools.Presentation.csproj" />
-  </Folder>
-  <Folder Name="/legacy/">
-    <Project Path="legacy/Controllers/Controllers.csproj" />
-    <Project Path="legacy/Data/Data.csproj" />
-    <Project Path="legacy/DMTools.Wpf/DMTools.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DMTools.App.Tests/DMTools.App.Tests.csproj" />

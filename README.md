@@ -14,9 +14,8 @@ run `git lfs pull` after cloning).
 
 ```bash
 cd DMTools
-dotnet build DMTools.slnx                              # Windows: everything, including the WPF application
-dotnet test --solution DMTools.slnx                    # Windows: every test
-dotnet test --solution DMTools.CrossPlatform.slnf      # Linux / macOS: everything but the WPF application
+dotnet build DMTools.slnx
+dotnet test --solution DMTools.slnx
 ```
 
 ## The new app (preview)

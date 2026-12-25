@@ -1,7 +1,6 @@
 <Project>
   <!--
-    The solution's settings, then what the test projects share. A test project is a folder named *.Tests (the folder,
-    not the project name, which WPF changes for its temporary XAML build).
+    The solution's settings, then what the test projects share. A test project is a folder named *.Tests.
   -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
