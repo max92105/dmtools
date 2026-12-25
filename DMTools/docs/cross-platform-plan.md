@@ -937,7 +937,7 @@ class preview). Each enables its own button of the main menu and is reviewed and
   column wide, scaled to the pane's width by a script in the head, which the preview's body swaps keep).
 - Domain `Sources/SourceKind` and `SourceKinds` (official, homebrew, Unearthed Arcana, tweets and streams; "Homebrew").
 - 5.2c: `ClassChapter.InPrintOrder(class, subclasses)` (PHB, other books, homebrew, Unearthed Arcana, tweets; moved from
-  the WPF page); `ClassBook.LoreBlocks`, `BasicsBlocks`, `FeatureBlocks`, `SubclassTableBlock` (the pieces the class
+  the WPF page); `ClassBook.ClassPreviewBlocks`, `SubclassPreviewBlocks`, `ClassTableBlock`, `FeaturePreviewBlocks` (the pieces the class
   editor previews, from the code that prints them); `Classes/ClassTableRows` (level, proficiency bonus, feature names,
   the columns' values padded to 20, a missing value empty: LiteDB gives null for an empty list item).
 
@@ -988,7 +988,7 @@ class preview). Each enables its own button of the main menu and is reviewed and
 
 **App**: the views; the form dialog window; `SourceFilterView`; 5.2c: `BookTextView` (book text with the app's controls),
 `ClassTableGrid` (built in code only when the columns change, never on a value edit; plain text on the Classes page,
-text boxes in the editor, with compiled bindings; Enter, Up and Down move within a column, Tab along the row; not the
+text boxes in the editor, each writing its cell as it is typed; Enter, Up and Down move within a column, Tab along the row; not the
 deprecated DataGrid).
 
 **Tests**: Core (the preview page, print order, class table rows, the preview pieces); view models (feat filters with the
@@ -1039,6 +1039,106 @@ screen opens on the shipped data, an editor's main flow, the class table grid ed
   through the real view that a trait saved twice keeps its race, of a search cleared for a saved trait, of the book order
   across races; one text-changed event instead of three handlers. Not done: one toolbar control for the editors' Save,
   Guide and problems rows (five views lay them out alike; kept in each view for now).
+
+**5.2c delivered (2026-12-24)**, with these choices made on the way:
+- Checked on this PC on the owner's data, looking only: the Classes page (classes, subclasses, the details with the
+  class table), a subclass and a class in the editor on its three tabs, each with its preview; every shipped class and
+  subclass opens unchanged (tests, and the review through the real view: 245 entries).
+- The Classes page draws book text with the app's controls (`BookTextView`, italics from `BookText.Runs`) and class
+  tables built in code (`ClassTableGrid`, `EditableClassTableGrid`).
+- The class editor's long texts (description, starting equipment, multiclassing, each feature) have the formatting
+  buttons and the wording hints; the preview beside the tabs shows the open tab's part.
+- An untouched table and features are saved as they were; once one changed, they are saved as typed, trimmed.
+- Independent review: no critical issue. Fixed: the spellcasting ability and caster progression boxes are suggestion
+  boxes (an editable list put a stored "wisdom" in its own case: the class opened as changed), with a test through the
+  real view; the features are put in level order when the level box is left; Enter and Delete in the classes list act
+  on the class; the grid is built once for many changes and lets go of the columns it watched; the spell slot headers
+  say their group again on the Classes page; equipment and multiclassing have the buttons and the hints; a feature's
+  text is trimmed on save; tests for typed hit dice, a cleared short name, a homebrew subclass copy, the classes list's
+  keys.
+- **Step 5.2 is complete** (Feats, Races, Classes; the book export on the three).
+
+#### Step 5.3 detailed design (2026-12-24, revised after the devil's-advocate review): Loot Generator
+
+**Today's screen** (read in the WPF code): one page with three modes and two panels always shown on the right:
+- **Items**: a filter sidebar (search in names, and in descriptions from 3 letters; rarity chips: Common, Uncommon, Rare,
+  Very Rare, Legendary, Artifact, Varies, Mundane, any number ticked; category; attunement: Any, Requires, No
+  attunement; source; "Magic items only", ticked by default; Clear Filters), the count, the list (name, rarity,
+  "· attunement"), "Roll random" N (1–100) distinct items among those listed, "+ New Homebrew Item". A double click adds
+  the item to the table chosen under the details.
+- **Loot tables**: the tables (the user's own first), a name box (Enter or leaving it renames), "+ New Table" ("New loot
+  table", selected, its name ready to type), Delete (asks); the selected table's lines (entry, weight, quantity as a
+  number or dice, chance in %, remove), each edit saved when the field is left (a quantity that is not dice becomes
+  "1", a weight below 0 becomes 0); "+ Add" an entry by name (linked to the item of that name when there is one; coins
+  "3d6*10 gp" and "Spell Scroll (2nd Level)" are rolled as such); "Roll" N times.
+- **Treasure**: the DMG tables (Individual or Hoard; the challenge rating band, kept when the kind changes; N creatures
+  or hoards), coins (dice and coin, Enter rolls; "Enter a number or dice, e.g. 150, 2d6, 4d6*100."), a spell scroll
+  (level, class list "Any class" or a class, N scrolls); "no treasure tables / no spells yet" messages.
+- **Details** (right, top): the item selected in a list (rarity and attunement, category, source, value, weight,
+  properties, description; Edit, Copy as homebrew, Delete ("Loot tables that contain it keep the line, as a name-only
+  entry"); "ADD TO" a table, only from the Items list), the spell of a rolled scroll (level and school, scroll, classes,
+  source, casting time, range, components, duration, description), a rolled coin ("1,250 gp (gold pieces) — worth
+  1,250 gp."), or "X — not in the item list (no details)."
+- **Rolled loot** (right, bottom): identical results merged (same coin; same spell on the same scroll; same item or name
+  and value), coins on top in pp, gp, ep, sp, cp order; quantity, name, rarity, value; the total ("3 items · coins worth
+  1,250 gp · known value 2,050 gp"); Clear; Copy (as text). The **roll log** (every die rolled) shows in Treasure mode
+  with Clear.
+- The item editor (a window): name, category (choices, "Wondrous Item" for a new item), rarity (the list, with an
+  unusual imported one kept; "Uncommon" for a new item), source ("Homebrew" for a new item), value (gp) and weight (lb)
+  (empty or a number ≥ 0, "12.5" or "12,5"), requires attunement and its restriction, properties, description. Save:
+  magic unless Mundane; an empty category is "Other".
+
+**Decided with the owner (2026-12-24)**
+- **The rolled loot and the roll log stay while DM Tools is open** (a new feature: in 1.x a new visit from the main menu
+  started empty), never saved to the database. They live in `LootSession` (one for the app), as plain records (the
+  rolled result and its quantity, the log's lines), never as view models or items: the page builds its rows from them.
+- **The DMG tables warn before a rename or a delete**: hoard treasure rolls find "DMG Magic Item Table A"... by name, and
+  a deleted DMG table never comes back (the migration that adds them skips when one is there). The question says so;
+  the user may go on (as 1.x allowed). The hoard roll looks for the DMG table first (`Source` "DMG"), so a table of the
+  user's with the same name never takes its place.
+
+**Decided (my choices, after the devil's-advocate review)**
+- One page, the three modes as tabs in its header (as today's toggles), the details and the rolled loot on the right
+  with a splitter between them.
+- **Nothing old is written back**: the page reads the library, the tables, the spells and the treasure tables once each
+  time it is shown (one snapshot given to every part), and the current table's lines again after any item change; the
+  details find an item by its id in the library read last (a rolled item that was deleted shows as a name only, without
+  Edit, Copy or Delete). A table line saves the line read from the database with only its changed field.
+- The item editor is a page (leave guard); no print preview (items are not exported); only the fields the user changed
+  are trimmed; value and weight are read with "." or "," as the decimal mark and nothing as a thousands mark ("12,5" and
+  "12.5" are 12.5, in every language), shown with up to four decimals (a sling bullet's 0.075 lb stays 0.075); "magic"
+  is computed again only when the rarity changes; "Unknown (Magic)" is among the rarities.
+- Table lines are saved when a value is committed and differs (the view model decides, not a focus event): a weight that
+  is not a whole number goes back to the one before, below 0 becomes 0; a quantity that is not dice becomes "1". A new
+  line goes last (largest order + 1); a line added by name is linked to the first item with that name (ignoring case).
+- One `TreasureRoller` per roll (it keeps a table's lines while it rolls), with the app's `IDiceRoller` (one random
+  roller for the app; scripted dice in the tests, moved to the test kit).
+- The parts never hold each other: the page gives them the snapshot, hears their selections (the last one chosen is shown
+  in the details, the other lists' selections cleared), and does what needs several (add to a table, edit, copy, delete
+  an item, which refresh the library and the current table).
+- 1.x's details kept: the item rows (rarity in its colour, category, attunement, source; value on the right as
+  "#,0.## gp"), the rarity colours (one theme style: Common #D8D0C4, Uncommon #6CC25A, Rare #5C9BE6, Very Rare #B07AE6,
+  Legendary #F0A030, Artifact #E0604C, others faint; the rarity shown only for a magic item), the defaults (roll random
+  3, table rolls 1, coins "3d6*10" gp, scroll 1st level, counts 1, clamped to 1–100 and the box shows the clamped
+  number), Enter adds a line by name and rolls coins, opening the tables selects the first, "ADD TO" proposes the table
+  shown or the first of the user's, "Create a loot table first", the "added to"/"saved" notices, a pause of 200 ms
+  before the items are filtered, an empty name puts the table's name back, a new table's name is selected for typing,
+  the table's source ("DMG table") and description under its name, the Copy text of the rolled loot as today. The
+  "run the database tool" messages become "No items yet: the database has none." (the database ships with them).
+
+**Presentation** (`Loot/`): `LootGeneratorViewModel` (the page), `LootLibrary` (the snapshot), `ItemFilters` and
+`ItemListPanel`, `LootTablesPanel` with `TableLineRow`, `TreasurePanel`, `LootDetails`, `RolledLootPanel` (rows built
+from `LootSession`), `LootSession`, `ItemEditorViewModel`; Domain `Loot/Rarities` (the list, in 1.x's order).
+
+**App**: `LootGeneratorView` (and a view per part as the page grows), `ItemEditorView`, the rarity colour style.
+
+**Tests**: as above, and: an item renamed or deleted while a table is shown (its lines show the new name or a name only,
+and a weight edit after it keeps that), a rolled item deleted (no Edit), a DMG table renamed (the question; the hoard
+still rolls on the DMG table), a user table named like a DMG table, value and weight in English and French, 0.075 lb,
+a weight typed and Roll pressed at once (the roll uses it, headless).
+
+**Delivered in four commits** (green at each, after the devil's-advocate review: the screen is about 1,300 lines of WPF):
+items, details and rolled loot (with the session) → item editor → loot tables → treasure and the roll log → review fixes.
 
 ### Phase 6: macOS and Linux packages
 
