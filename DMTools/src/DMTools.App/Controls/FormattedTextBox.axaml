@@ -5,25 +5,25 @@
              x:DataType="editing:FormattedText"
              x:Name="View">
   <!-- A long text and its formatting buttons (FormattedText). The buttons do not take the focus (the box keeps its
-       selection, which they work on): their keys reach them. -->
+       selection, which they work on). Their keys are on the box (FormattedTextBox.axaml.cs). -->
   <DockPanel>
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
       <TextBlock Classes="label" Text="{Binding #View.Label}" VerticalAlignment="Bottom" TextWrapping="Wrap" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
         <Button Classes="ghost" Content="• Bullet" Command="{Binding ToggleBulletsCommand}" Focusable="False"
-                IsVisible="{Binding #View.ShowsLayoutButtons}" HotKey="{OnPlatform Ctrl+B, macOS=Cmd+B}"
+                IsVisible="{Binding #View.ShowsLayoutButtons}"
                 ToolTip.Tip="Turn the selected lines into options (• ), or back into plain lines (Ctrl+B, or Cmd+B on a Mac)" />
         <Button Classes="ghost" Content="Options" Command="{Binding InsertOptionsCommand}" Focusable="False"
-                IsVisible="{Binding #View.ShowsLayoutButtons}" HotKey="{OnPlatform Ctrl+Shift+O, macOS=Cmd+Shift+O}"
+                IsVisible="{Binding #View.ShowsLayoutButtons}"
                 ToolTip.Tip="Insert a list of options: a line ending with ':' then one '• ' line per option (Ctrl+Shift+O)" />
         <Button Classes="ghost" Content="Table" Command="{Binding InsertTableCommand}" Focusable="False"
-                IsVisible="{Binding #View.ShowsLayoutButtons}" HotKey="{OnPlatform Ctrl+Shift+T, macOS=Cmd+Shift+T}"
+                IsVisible="{Binding #View.ShowsLayoutButtons}"
                 ToolTip.Tip="Insert a table: a title line, then rows with cells separated by  | (Ctrl+Shift+T)" />
         <Button Classes="ghost" Content="Note" Command="{Binding AddNoteCommand}" Focusable="False"
-                IsVisible="{Binding #View.ShowsLayoutButtons}" HotKey="{OnPlatform Ctrl+Shift+N, macOS=Cmd+Shift+N}"
+                IsVisible="{Binding #View.ShowsLayoutButtons}"
                 ToolTip.Tip="Add a Note sidebar (the green box) at the end (Ctrl+Shift+N)" />
         <Button Classes="ghost" Content="*Italic*" Command="{Binding ItalicizeCommand}" Focusable="False"
-                HotKey="{OnPlatform Ctrl+I, macOS=Cmd+I}"
+               
                 ToolTip.Tip="Put the selection between asterisks: it prints in italics, as spell names do (Ctrl+I)" />
       </StackPanel>
     </Grid>

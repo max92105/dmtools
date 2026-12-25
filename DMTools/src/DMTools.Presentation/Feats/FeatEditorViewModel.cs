@@ -54,13 +54,7 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
         _dialogs = dialogs;
         _notices = notices;
         Preview = new LivePreview(time, DrawPreview);
-        Description.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(FormattedText.Text))
-            {
-                OnFieldChanged();
-            }
-        };
+        Description.TextChanged += (_, _) => OnFieldChanged();
         FeatName = Source = Prerequisite = AbilityIncrease = AbilityHint = "";
         SourceChoices = [SourceKinds.Homebrew];
         Checks = PrintChecks.None;

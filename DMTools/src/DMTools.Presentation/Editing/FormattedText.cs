@@ -11,6 +11,9 @@ public sealed partial class FormattedText : ObservableObject
 {
     public FormattedText() => Text = "";
 
+    /// <summary>The text changed (typed, or by a button).</summary>
+    public event EventHandler? TextChanged;
+
     /// <summary>Lines separated by "\n" (the app's multi-line boxes write it).</summary>
     [ObservableProperty]
     public partial string Text { get; set; }
@@ -20,6 +23,8 @@ public sealed partial class FormattedText : ObservableObject
 
     [ObservableProperty]
     public partial int SelectionEnd { get; set; }
+
+    partial void OnTextChanged(string value) => TextChanged?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
     private void ToggleBullets() => Apply(TextEdits.ToggleBullets(AsEdited()));

@@ -94,6 +94,21 @@ public sealed class TextEditsTests
     }
 
     [Fact]
+    public void Italics_selected_with_their_asterisks_or_around_the_caret_are_taken_away()
+    {
+        Assert.Equal(new EditedText("cast misty step", 5, 10), TextEdits.Italicize(new EditedText("cast *misty step*", 5, 12)));
+        Assert.Equal(new EditedText("cast ", 5, 0), TextEdits.Italicize(TextEdits.Italicize(new EditedText("cast ", 5, 0))));
+    }
+
+    [Fact]
+    public void Italics_never_span_two_lines()
+    {
+        var edited = new EditedText("one\ntwo", 0, 7);
+
+        Assert.Same(edited, TextEdits.Italicize(edited));
+    }
+
+    [Fact]
     public void A_note_in_an_empty_text_is_the_whole_text() =>
         Assert.Equal("Note: ", TextEdits.AppendNote(new EditedText("", 0, 0)).Text);
 }

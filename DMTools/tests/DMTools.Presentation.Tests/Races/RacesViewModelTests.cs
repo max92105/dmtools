@@ -176,6 +176,47 @@ public sealed class RacesViewModelTests
     }
 
     [Fact]
+    public async Task A_race_without_traits_offers_no_scope_in_the_export()
+    {
+        using var folder = TemporaryFolder.Create();
+        using var races = new RacesHarness();
+        races.ShowRace("Dwarf");
+        races.Dialogs.FormAnswers.Enqueue(_ => false);
+
+        await races.Page.ExportPdfCommand.ExecuteAsync(null);
+
+        Assert.False(((BookExportForm)races.Dialogs.Forms.Single()).HasScope);
+    }
+
+    [Fact]
+    public async Task A_saved_trait_hidden_by_the_search_clears_it_on_return()
+    {
+        using var races = new RacesHarness();
+        races.Page.SearchText = "hit point";
+        races.Page.SelectedTrait = races.Page.Traits[0];
+
+        await races.Page.EditTraitCommand.ExecuteAsync(null);
+        races.TraitEditor.Effect.Text = "You are hardy.";
+        await races.TraitEditor.SaveCommand.ExecuteAsync(null);
+        await races.Navigation.GoBackAsync();
+
+        Assert.Equal("", races.Page.SearchText);
+        Assert.Equal("Tough", races.Page.SelectedTrait?.Name);
+    }
+
+    [Fact]
+    public void The_book_order_while_searching_follows_the_list_of_races()
+    {
+        using var races = new RacesHarness();
+        races.Races.SaveTrait(RacesHarness.Trait("Stout", RacesHarness.Dwarf, 1, 0));
+
+        races.Page.OnShown();
+        races.Page.SearchText = "t";
+
+        Assert.Equal(["Tough", "Lucky", "Darkvision", "Trance", "Frail", "Stout"], races.Page.Traits.Select(row => row.Name));
+    }
+
+    [Fact]
     public async Task Without_traits_the_export_says_there_is_nothing_to_export()
     {
         using var races = new RacesHarness(new InMemoryRaceRepository());

@@ -1012,7 +1012,8 @@ screen opens on the shipped data, an editor's main flow, the class table grid ed
 - The web view preview replaces the body of the page and keeps its attributes (the sheet's class and zoom).
 - Multi-line boxes write "\n" on every system (the formatting buttons and the stored texts count on it).
 - The formatting buttons do not take the focus (the box keeps its selection) and have keys: Ctrl+B (bullets),
-  Ctrl+Shift+O (options), Ctrl+Shift+T (table), Ctrl+Shift+N (note); Cmd on a Mac.
+  Ctrl+Shift+O (options), Ctrl+Shift+T (table), Ctrl+Shift+N (note); Cmd on a Mac. Since 5.2b the keys work only while
+  the box has the focus (a button's key ran from any field, even hidden).
 - A missing browser says the same in the export and in the system check (`PdfEngineNotFoundException.DefaultMessage`).
 - The Enter, double click and Delete keys of the list pages are written once (`ListKeys`).
 - Independent review: no critical issue. Fixed: the editor's source list is set before the source, and a test through
@@ -1021,6 +1022,23 @@ screen opens on the shipped data, an editor's main flow, the class table grid ed
   file deleted); only ".pdf" counts as the extension ("Feats vol. 2"); a browser that cannot be started is a message;
   deleting the last feat of the chosen source starts the list from the top; smaller ones (shared message, one source
   list, constructor order).
+
+**5.2b delivered (2026-12-24)**, with these choices made on the way:
+- Checked on this PC on the owner's data, looking only: the Races page (9 races and the common traits, drawbacks in
+  red), a race and a trait in their editors with their previews.
+- The three book editors share one description box (`FormattedText` and `FormattedTextBox`: the buttons and their
+  keys), the preview with its checks (`PrintPreviewPanel`), the guide (`GuidePanel`) and the tidying rule
+  (`EntryTidying`). A new *Italic* button puts the selection between asterisks (spell names); a trait's effect, printed in
+  one table cell, has only that one.
+- Race texts are tidied by the feat cleaner, as in 1.x. The race editor never asks before saving; the trait editor asks
+  about bullets and points out an effect on several lines (joined on save).
+- Independent review: no critical issue. Fixed: the formatting keys are bound on the box (they ran from the name box,
+  and the hidden layout buttons' keys worked in the trait editor), with tests through the real view; italics taken away
+  when selected with their asterisks or around the caret, never across lines; "1+1" is not a cost and "+2" for 2 is no
+  change; no scope box for a race without traits; trait names sorted by the computer's language, as in 1.x; tests
+  through the real view that a trait saved twice keeps its race, of a search cleared for a saved trait, of the book order
+  across races; one text-changed event instead of three handlers. Not done: one toolbar control for the editors' Save,
+  Guide and problems rows (five views lay them out alike; kept in each view for now).
 
 ### Phase 6: macOS and Linux packages
 

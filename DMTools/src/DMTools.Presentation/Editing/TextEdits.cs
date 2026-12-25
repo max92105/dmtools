@@ -65,7 +65,8 @@ public static class TextEdits
 
     /// <summary>
     /// Puts the selection between asterisks, which print it in italics (*misty step*); takes them away when it already is
-    /// between two. Without a selection, writes the two asterisks with the caret between them.
+    /// between two, or holds them. Without a selection, writes the two asterisks with the caret between them (or takes away
+    /// two around the caret). Italics stay on one line: a selection over several lines is left as it is.
     /// </summary>
     public static EditedText Italicize(EditedText edited)
     {
@@ -73,13 +74,23 @@ public static class TextEdits
         string text = edited.Text;
         int start = Math.Clamp(edited.SelectionStart, 0, text.Length);
         int end = Math.Clamp(edited.SelectionEnd, start, text.Length);
-        bool isItalic = start > 0 && end < text.Length && text[start - 1] == Asterisk && text[end] == Asterisk && end > start;
-        if (isItalic)
+        string selected = text[start..end];
+        if (selected.Contains('\n', StringComparison.Ordinal))
         {
-            return new EditedText(text[..(start - 1)] + text[start..end] + text[(end + 1)..], start - 1, end - start);
+            return edited;
         }
 
-        return new EditedText(text[..start] + Asterisk + text[start..end] + Asterisk + text[end..], start + 1, end - start);
+        if (start > 0 && end < text.Length && text[start - 1] == Asterisk && text[end] == Asterisk)
+        {
+            return new EditedText(text[..(start - 1)] + selected + text[(end + 1)..], start - 1, end - start);
+        }
+
+        if (selected.Length >= 2 && selected[0] == Asterisk && selected[^1] == Asterisk)
+        {
+            return new EditedText(text[..start] + selected[1..^1] + text[end..], start, selected.Length - 2);
+        }
+
+        return new EditedText(text[..start] + Asterisk + selected + Asterisk + text[end..], start + 1, end - start);
     }
 
     private static string ToggledLine(string line, bool removeBullet)

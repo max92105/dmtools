@@ -53,13 +53,7 @@ public sealed partial class RaceTraitEditorViewModel : PageViewModel, INavigatio
         _dialogs = dialogs;
         _notices = notices;
         Preview = new LivePreview(time, DrawPreview);
-        Effect.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(FormattedText.Text))
-            {
-                OnFieldChanged();
-            }
-        };
+        Effect.TextChanged += (_, _) => OnFieldChanged();
         TraitName = CostText = "";
         RaceChoices = [RaceChoice.Common];
         SelectedRace = RaceChoice.Common;
@@ -134,9 +128,9 @@ public sealed partial class RaceTraitEditorViewModel : PageViewModel, INavigatio
     [RelayCommand]
     private void ToggleGuide() => IsGuideVisible = !IsGuideVisible;
 
-    /// <summary>"3", "+3", "-2" and "−2" (a typographic minus).</summary>
+    /// <summary>"3", "+3", "-2" and "−2" (a typographic minus); "1+1" is not a cost.</summary>
     private static bool TryParseCost(string text, out int cost) =>
-        int.TryParse(text.Trim().Replace("+", "", StringComparison.Ordinal).Replace('\u2212', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out cost);
+        int.TryParse(text.Trim().Replace('\u2212', '-'), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out cost);
 
     private static string CostTextOf(int cost) => cost.ToString(CultureInfo.InvariantCulture);
 
@@ -214,7 +208,9 @@ public sealed partial class RaceTraitEditorViewModel : PageViewModel, INavigatio
     private void Refresh()
     {
         RaceTrait trait = AsSaved();
-        IsDirty = (TraitName, CostText, SelectedRace.Id, Effect.Text) != (_loaded.Name, CostTextOf(_loaded.Cost), _loaded.RaceId, _loaded.Description);
+        // "+2" or "02" for a cost of 2 is no change.
+        bool costChanged = TryParseCost(CostText, out int cost) ? cost != _loaded.Cost : CostText != CostTextOf(_loaded.Cost);
+        IsDirty = costChanged || (TraitName, SelectedRace.Id, Effect.Text) != (_loaded.Name, _loaded.RaceId, _loaded.Description);
         Checks = ChecksOf(trait);
         SaveCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(Title));

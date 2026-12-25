@@ -45,13 +45,7 @@ public sealed partial class RaceEditorViewModel : PageViewModel, INavigationGuar
         _dialogs = dialogs;
         _notices = notices;
         Preview = new LivePreview(time, DrawPreview);
-        Description.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(FormattedText.Text))
-            {
-                OnFieldChanged();
-            }
-        };
+        Description.TextChanged += (_, _) => OnFieldChanged();
         RaceName = "";
         Checks = PrintChecks.None;
         _loading = false;
@@ -126,7 +120,7 @@ public sealed partial class RaceEditorViewModel : PageViewModel, INavigationGuar
     {
         _loaded = race;
         _onSaved = onSaved;
-        _traits = [.. _races.GetTraits().Where(trait => trait.RaceId == race.Id && !trait.IsCommon())];
+        _traits = [.. _races.GetTraits().Where(trait => trait.RaceId == race.Id)];
         _loading = true;
         try
         {

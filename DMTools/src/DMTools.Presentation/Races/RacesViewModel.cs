@@ -210,7 +210,8 @@ public sealed partial class RacesViewModel : PageViewModel, INavigationGuard
             (exporter, choice, path, cancellation) => exporter.ExportRacesAsync(Sections(choice.IsScoped ? selected.Id : null), choice.Options, path, cancellation))
         {
             Intro = DefaultIntro,
-            ScopeLabel = selected.IsCommon ? "Only the common traits" : $"Only the {selected.Name} traits",
+            // Only a race that has traits to print can be the only one printed.
+            ScopeLabel = selected.TraitCount == 0 ? null : selected.IsCommon ? "Only the common traits" : $"Only the {selected.Name} traits",
             FileName = choice => choice.IsScoped && !selected.IsCommon ? selected.Name + " Traits" : choice.Options.Title,
             DoneNotice = choice => CountOf(Sections(choice.IsScoped ? selected.Id : null).Sum(section => section.Traits.Count)) + " exported.",
         });
@@ -288,12 +289,12 @@ public sealed partial class RacesViewModel : PageViewModel, INavigationGuard
     {
         if (Order == TraitOrder.Name)
         {
-            return traits.OrderBy(trait => trait.Name, StringComparer.OrdinalIgnoreCase);
+            return traits.OrderBy(trait => trait.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
         if (Order == TraitOrder.Cost)
         {
-            return traits.OrderBy(trait => trait.Cost).ThenBy(trait => trait.Name, StringComparer.OrdinalIgnoreCase);
+            return traits.OrderBy(trait => trait.Cost).ThenBy(trait => trait.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
         // Book order: the races in the list's order (the common traits first), each in its own order.

@@ -69,15 +69,17 @@ public sealed class RaceEditorTests
         Assert.Equal(cost, races.Races.GetTraits().Single(trait => trait.Name == "Odd").Cost);
     }
 
-    [Fact]
-    public async Task A_cost_that_is_not_a_number_stops_the_save()
+    [Theory]
+    [InlineData("two")]
+    [InlineData("1+1")]
+    public async Task A_cost_that_is_not_a_number_stops_the_save(string typed)
     {
         using var races = new RacesHarness();
         await races.Page.NewTraitCommand.ExecuteAsync(null);
         RaceTraitEditorViewModel editor = races.TraitEditor;
         editor.TraitName = "Odd";
 
-        editor.CostText = "two";
+        editor.CostText = typed;
 
         Assert.Contains(RaceTraitEditorViewModel.CostNotANumber, editor.Checks.Blocking);
         Assert.False(editor.SaveCommand.CanExecute(null));
@@ -113,6 +115,19 @@ public sealed class RaceEditorTests
         await editor.SaveCommand.ExecuteAsync(null);
 
         Assert.DoesNotContain(races.Races.GetTraits(), trait => trait.Name == "Choice");
+    }
+
+    [Fact]
+    public async Task The_same_cost_written_otherwise_is_no_change()
+    {
+        using var races = new RacesHarness();
+        races.ShowRace("Elf");
+        races.Page.SelectedTrait = races.Page.Traits[0];
+        await races.Page.EditTraitCommand.ExecuteAsync(null);
+
+        races.TraitEditor.CostText = "+2";
+
+        Assert.False(races.TraitEditor.IsDirty);
     }
 
     [Fact]

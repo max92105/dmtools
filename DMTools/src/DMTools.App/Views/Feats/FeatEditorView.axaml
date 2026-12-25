@@ -51,7 +51,7 @@
 
       <controls:GuidePanel DockPanel.Dock="Bottom" Margin="0,8,0,0" IsVisible="{Binding IsGuideVisible}"
                            Title="HOW TO WRITE A FEAT" Lines="{x:Static feats:FeatEditorViewModel.Guide}" />
-      <controls:FormattedTextBox x:Name="DescriptionBox" DataContext="{Binding Description}" Label="DESCRIPTION" />
+      <controls:FormattedTextBox DataContext="{Binding Description}" Label="DESCRIPTION" />
     </DockPanel>
 
     <controls:PrintPreviewPanel Grid.Row="2" Grid.Column="1" Html="{Binding Preview.Html}" Checks="{Binding Checks}"
