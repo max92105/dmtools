@@ -19,8 +19,8 @@ openSUSE Leap 16, Arch. It is one file, an AppImage: nothing is installed in the
 
 | Distribution | Command |
 |---|---|
-| Ubuntu 24.04 and later, Linux Mint 22 | `sudo apt install libfuse2t64` |
-| Debian, Ubuntu 22.04 | `sudo apt install libfuse2` |
+| Ubuntu 24.04 and later, Linux Mint 22, Debian 13 | `sudo apt install libfuse2t64` |
+| Ubuntu 22.04, Linux Mint 21 | `sudo apt install libfuse2` |
 | Fedora | `sudo dnf install fuse-libs` |
 | Arch | `sudo pacman -S fuse2` |
 | openSUSE | `sudo zypper install libfuse2` |

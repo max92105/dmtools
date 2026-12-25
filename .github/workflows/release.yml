@@ -82,6 +82,9 @@ jobs:
           global-json-file: DMTools/global.json
       - name: Build and test
         run: dotnet test --solution DMTools.CrossPlatform.slnf -c Release
+      # mksquashfs, with which Velopack makes the AppImage on Linux.
+      - name: Install squashfs-tools
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools
       - name: Build the AppImage
         run: ./build/Pack.ps1 -Runtime linux-x64 -Version ('${{ github.ref_name }}'.TrimStart('v'))
       - uses: actions/upload-artifact@v4

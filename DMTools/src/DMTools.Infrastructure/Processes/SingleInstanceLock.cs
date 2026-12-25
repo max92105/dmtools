@@ -38,7 +38,8 @@ public sealed class SingleInstanceLock : IDisposable
     }
 
     /// <summary>
-    /// Whether the WPF app (which takes no lock) is running: a <c>DMTools</c> program run from another file than this one.
+    /// Whether the WPF app (which takes no lock) is running in this Windows session: a <c>DMTools</c> program run from
+    /// another file than this one.
     /// Only on Windows, where it exists; another copy of this app, or Velopack running it to install or update, is the same
     /// file and is left to the lock.
     /// </summary>
@@ -53,7 +54,9 @@ public sealed class SingleInstanceLock : IDisposable
         Process[] windowsApps = Process.GetProcessesByName(WindowsAppProcessName);
         try
         {
-            return windowsApps.Any(process => process.Id != current.Id && !IsSameProgram(process, Environment.ProcessPath));
+            // Another Windows user's DM Tools works on that user's own folder and lock: it is no concern here.
+            return windowsApps.Any(process => process.Id != current.Id && process.SessionId == current.SessionId
+                && !IsSameProgram(process, Environment.ProcessPath));
         }
         finally
         {

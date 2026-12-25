@@ -35,7 +35,9 @@ $ErrorActionPreference = 'Stop'
 # system and processor has its own channel (Windows keeps the default "win" of the copies installed since phase 3).
 $PackId = 'DMToolsApp'
 $AppTitle = 'DM Tools'
-$BundleId = 'app.dmtools.DMToolsApp'
+$BundleId = 'io.github.max92105.dmtools'
+# The macOS app's name in Applications, the Finder and Launchpad (Velopack would name it after the packId).
+$MacBundleName = 'DM Tools.app'
 $Channels = @{ 'win-x64' = 'win'; 'osx-arm64' = 'osx-arm64'; 'osx-x64' = 'osx-x64'; 'linux-x64' = 'linux-x64' }
 
 $SolutionFolder = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -44,6 +46,7 @@ $WindowsIcon = Join-Path $SolutionFolder 'src/DMTools.App/Assets/DMTools.ico'
 $PngIcon = Join-Path $SolutionFolder 'build/icons/DMTools.png'
 $PublishFolder = Join-Path $SolutionFolder "artifacts/publish/$Runtime"
 $InstallerFolder = Join-Path $SolutionFolder "artifacts/installer/$Runtime"
+$BundleFolder = Join-Path $SolutionFolder "artifacts/bundle/$Runtime"
 $IsWindowsRuntime = $Runtime.StartsWith('win-')
 $IsMacRuntime = $Runtime.StartsWith('osx-')
 $IsLinuxRuntime = $Runtime.StartsWith('linux-')
@@ -51,9 +54,10 @@ $MainExecutable = if ($IsWindowsRuntime) { 'DMTools.exe' } else { 'DMTools' }
 # Not installed: debugging symbols (vpk's default) and the code documentation of DM Tools' own assemblies.
 $Excluded = '.*\.pdb|DMTools(\..+)?\.xml'
 
+# The tool's output goes to the console, never into a function's return value.
 function Invoke-Tool {
     param([string] $Command, [string[]] $Arguments)
-    & $Command @Arguments
+    & $Command @Arguments | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "'$Command $($Arguments -join ' ')' failed (exit code $LASTEXITCODE)." }
 }
 
@@ -117,13 +121,20 @@ function Assert-PublishedDatabase {
     }
 }
 
-# Apple Silicon runs no program without a signature. Without an Apple Developer identity, every program file gets an
-# ad-hoc one: the friend opens the package once with "Open Anyway", then the app runs.
-function Set-MacAdHocSignatures {
-    $programs = Get-ChildItem $PublishFolder -File -Recurse | Where-Object { (& file -b $_.FullName) -match 'Mach-O' }
-    foreach ($program in $programs) {
-        Invoke-Tool codesign @('--force', '--sign', '-', $program.FullName)
-    }
+# The macOS app bundle, named "DM Tools.app", ad-hoc signed as a whole: without an Apple Developer identity Velopack signs
+# nothing, and Apple Silicon runs no program without a signature. The friend opens the package once with "Open Anyway",
+# then the app runs.
+function New-MacBundle {
+    param([string] $ReleaseVersion)
+    Clear-Folder $BundleFolder
+    Invoke-Tool dotnet (@('vpk', 'bundle', '--skip-updates') + (Get-CommonArguments $ReleaseVersion $PublishFolder $BundleFolder) +
+        @('--icon', (New-MacIcon), '--bundleId', $BundleId, '--exclude', $Excluded))
+    $made = @(Get-ChildItem $BundleFolder -Directory -Filter '*.app')
+    if ($made.Count -ne 1) { throw "Expected one .app bundle in $BundleFolder, found $($made.Count)." }
+    $bundle = Join-Path $BundleFolder $MacBundleName
+    Move-Item $made[0].FullName $bundle
+    Invoke-Tool codesign @('--force', '--deep', '--sign', '-', $bundle)
+    return $bundle
 }
 
 # The macOS icon (.icns), made from the PNG with the tools every Mac has.
@@ -142,9 +153,17 @@ function New-MacIcon {
 }
 
 function Get-SystemArguments {
-    if ($IsWindowsRuntime) { return @('--icon', $WindowsIcon, '--framework', 'webview2', '--noPortable') }
-    if ($IsMacRuntime) { return @('--icon', (New-MacIcon), '--bundleId', $BundleId, '--noPortable') }
-    return @('--icon', $PngIcon, '--categories', 'Game')
+    if ($IsWindowsRuntime) { return @('--icon', $WindowsIcon, '--framework', 'webview2', '--noPortable', '--exclude', $Excluded) }
+    if ($IsMacRuntime) { return @('--noPortable') }
+    return @('--icon', $PngIcon, '--categories', 'Game', '--exclude', $Excluded)
+}
+
+# What every vpk command of this script is given: the app, its version, the folders.
+function Get-CommonArguments {
+    param([string] $ReleaseVersion, [string] $From, [string] $To)
+    return @('--packId', $PackId, '--packVersion', $ReleaseVersion, '--packDir', $From, '--runtime', $Runtime,
+        '--channel', $Channels[$Runtime], '--mainExe', $MainExecutable, '--packTitle', $AppTitle, '--packAuthors', $AppTitle,
+        '--outputDir', $To)
 }
 
 # vpk packs for the system it runs on; another system's package is asked for by name ("[linux]").
@@ -161,10 +180,10 @@ function New-Package {
     # Emptied first: vpk refuses a version that is not newer than a release already in its output folder.
     Clear-Folder $InstallerFolder
     Invoke-Tool dotnet @('tool', 'restore')
-    $arguments = @('vpk') + (Get-VpkDirective) + @('pack', '--skip-updates',
-        '--packId', $PackId, '--packVersion', $ReleaseVersion, '--packDir', $PublishFolder, '--runtime', $Runtime,
-        '--channel', $Channels[$Runtime], '--mainExe', $MainExecutable, '--packTitle', $AppTitle, '--packAuthors', $AppTitle,
-        '--outputDir', $InstallerFolder, '--exclude', $Excluded) + (Get-SystemArguments)
+    # On macOS the package is made from the signed bundle (a folder ending in .app keeps its name in the package).
+    $from = if ($IsMacRuntime) { New-MacBundle $ReleaseVersion } else { $PublishFolder }
+    $arguments = @('vpk') + (Get-VpkDirective) + @('pack', '--skip-updates') +
+        (Get-CommonArguments $ReleaseVersion $from $InstallerFolder) + (Get-SystemArguments)
     Invoke-Tool dotnet $arguments
 }
 
@@ -175,7 +194,6 @@ try {
     Assert-VpkMatchesVelopack
     Publish-Application $releaseVersion
     Assert-PublishedDatabase
-    if ($IsMacRuntime) { Set-MacAdHocSignatures }
     New-Package $releaseVersion
 
     foreach ($file in Get-ChildItem $InstallerFolder -File) {

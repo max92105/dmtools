@@ -91,10 +91,11 @@ jobs:
         with:
           global-json-file: DMTools/global.json
 
-      # A screen (Xvfb), the libraries Avalonia needs, and WebKitGTK for the preview.
+      # A screen (Xvfb), the libraries Avalonia needs, WebKitGTK for the preview, and mksquashfs (squashfs-tools), with which
+      # Velopack makes the AppImage on Linux.
       - name: Install the Linux desktop libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0
+        run: sudo apt-get update && sudo apt-get install -y xvfb imagemagick libice6 libsm6 libfontconfig1 libwebkit2gtk-4.1-0 squashfs-tools
 
       - name: Build the app
         if: runner.os != 'Linux'

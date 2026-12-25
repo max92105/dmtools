@@ -1570,7 +1570,7 @@ packing and CI → the PDF engine download → guides → review fixes.
 - **An older app never opens a newer database**: the initializer refuses a database that has migrations it does not
   know (a newer DM Tools updated it), with a message naming what to install, the database left as it is. On Linux and
   macOS nothing stops a friend from running an old copy.
-- **macOS**: the bundle id is `io.github.max92105.dmtools` (frozen once released); the app gets its own macOS menu
+- **macOS**: the bundle id is `io.github.max92105.dmtools` (frozen once released), the app "DM Tools.app"; the app gets its own macOS menu
   ("About DM Tools", Quit) instead of Avalonia's. CI expands the `.pkg`, prints the generated `Info.plist`, checks the
   main program's signature, and runs the app from the bundle (`--smoke`) on the Apple Silicon runner; the guide gives a
   last-resort Terminal line (`xattr`) for "damaged". The minimum macOS is 15, the oldest .NET 10 supports (its support list,
@@ -1591,6 +1591,31 @@ packing and CI → the PDF engine download → guides → review fixes.
 - **Verified on this PC** (added): two launches of the new app at once; the book font. The Linux AppImage packed by CI is
   run once the owner has pushed.
 - Left for later: a larger icon (the owner is asked; the placeholder is accepted knowingly until then).
+
+**Delivered (2026-12-25)**, with these choices made on the way:
+- Committed in two parts and the review fixes: the app, the pack script and the CI; the guides.
+- Checked on this PC: a WPF installer (`1.2.0-test.1`, built before the change) updated by the new app's (`test.2`):
+  same `DMTools.exe`, the desktop and Start menu shortcuts unchanged, the user's database opened (looking only; the new
+  app wrote its newest-migration mark, a one-time addition the WPF app ignores); two launches at once gave one main
+  window and "Another DM Tools is already open"; uninstall removed the install folder, shortcuts and Apps entry and
+  kept the data. The Linux AppImage packed here ran in WSL Ubuntu (WSLg, no FUSE: `--appimage-extract-and-run`) and its
+  smoke run showed the stat block through WebKitGTK. The Windows installer is about 66 MB (the WPF one was 89 MB), the
+  AppImage 57 MB.
+- The macOS packages are made and checked by CI only (nobody here has a Mac): `build/Test-MacPackage.ps1` expands the
+  `.pkg`, prints the `Info.plist`, verifies the bundle's signature (`--deep --strict`) and starts the Apple Silicon app
+  from it. The first CI run and the friend's try confirm them; the guide says "to confirm".
+- The macOS minimum is 15 (.NET 10's support list); D7 and the guides corrected.
+- The icon of macOS and Linux is the 32 px one upscaled (the owner is asked for a larger image).
+- The WPF app still opens a database a newer app marked (it only warns): only the owner's PC has it, and phase 7
+  deletes it.
+- Independent review fixed: the AppImage needs `mksquashfs` on Linux (`squashfs-tools` installed in CI; Windows uses
+  the copy in vpk); the Gatekeeper assessment's exit code would have failed both macOS jobs; the bundle itself was never
+  signed (Velopack signs nothing without an identity) and was named after the packId: the script now builds the bundle,
+  names it "DM Tools.app", ad-hoc signs it whole and packs it; the bundle id is the revised one
+  (`io.github.max92105.dmtools`); another Windows session's DM Tools no longer blocks this one; the Debian 13 FUSE
+  package; the release dry run renamed files. Found on the way: the scripts' tool output went into their functions'
+  return values (a macOS icon path would have been an array).
+
 
 
 

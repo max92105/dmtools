@@ -31,33 +31,50 @@ $Installers = @(
 )
 $Guides = @('INSTALL-Windows.md', 'INSTALL-Windows.fr.md', 'INSTALL-macOS.md', 'INSTALL-macOS.fr.md', 'INSTALL-Linux.md', 'INSTALL-Linux.fr.md')
 
+# Every file of the release: its path and the name it is published under. Everything is checked before anything moves.
 function Get-ReleaseFiles {
-    $files = [System.Collections.Generic.List[string]]::new()
+    $files = [System.Collections.Generic.List[object]]::new()
     foreach ($installer in $Installers) {
         $folder = Join-Path $Packages $installer.Runtime
         $setup = @(Get-ChildItem $folder -Filter $installer.Pattern -ErrorAction SilentlyContinue)
         if ($setup.Count -ne 1) { throw "Expected one $($installer.Pattern) in $folder, found $($setup.Count)." }
         if (-not (Test-Path (Join-Path $folder $installer.ReleaseList))) { throw "$folder has no $($installer.ReleaseList)." }
-        $friendly = Join-Path $folder $installer.FriendlyName
-        Move-Item $setup[0].FullName $friendly -Force
-        $files.AddRange([string[]]@(Get-ChildItem $folder -File | ForEach-Object FullName))
+        foreach ($file in Get-ChildItem $folder -File) {
+            $name = if ($file.FullName -eq $setup[0].FullName) { $installer.FriendlyName } else { $file.Name }
+            $files.Add([pscustomobject]@{ Path = $file.FullName; Name = $name })
+        }
     }
 
-    foreach ($guide in $Guides) { $files.Add((Join-Path $SolutionFolder "build/$guide")) }
-    $duplicates = @($files | Group-Object { Split-Path $_ -Leaf } | Where-Object Count -gt 1 | ForEach-Object Name)
+    foreach ($guide in $Guides) { $files.Add([pscustomobject]@{ Path = (Join-Path $SolutionFolder "build/$guide"); Name = $guide }) }
+    $duplicates = @($files | Group-Object Name | Where-Object Count -gt 1 | ForEach-Object Name)
     if ($duplicates.Count -gt 0) { throw "Two files of the release have the same name: $($duplicates -join ', ')." }
     return $files
 }
 
+# The installers take their friendly names (in their folders) just before the release is made.
+function Rename-Installers {
+    param($Files)
+    foreach ($file in $Files) {
+        if ((Split-Path $file.Path -Leaf) -ne $file.Name) {
+            $renamed = Join-Path (Split-Path $file.Path) $file.Name
+            Move-Item $file.Path $renamed -Force
+            $file.Path = $renamed
+        }
+    }
+}
+
 $version = $Tag.TrimStart('v')
 $files = Get-ReleaseFiles
-$files | ForEach-Object { Write-Host "  $(Split-Path $_ -Leaf)" }
+$files | ForEach-Object { Write-Host "  $($_.Name)" }
 if ($DryRun) {
-    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above."
+    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above (nothing was renamed)."
     return
 }
 
+Rename-Installers $files
+$paths = @($files | ForEach-Object Path)
+
 # A version with a label (1.2.0-beta.1) is marked as a pre-release.
 $prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
-gh release create $Tag --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @files
+gh release create $Tag --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @paths
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }
