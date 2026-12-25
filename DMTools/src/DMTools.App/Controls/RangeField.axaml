@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="DMTools.App.Controls.RangeField"
+             x:Name="Field">
+  <!-- A filter's from–to: its label and two boxes, written once for every manager. -->
+  <StackPanel Classes="field">
+    <TextBlock Classes="label" Text="{Binding #Field.Label}" />
+    <Grid ColumnDefinitions="*,Auto,*">
+      <TextBox Text="{Binding #Field.From}" AutomationProperties.Name="{Binding #Field.Label, StringFormat='{}{0} from'}" />
+      <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
+      <TextBox Grid.Column="2" Text="{Binding #Field.To}" AutomationProperties.Name="{Binding #Field.Label, StringFormat='{}{0} to'}" />
+    </Grid>
+  </StackPanel>
+</UserControl>

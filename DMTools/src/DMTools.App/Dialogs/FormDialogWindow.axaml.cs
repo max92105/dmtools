@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using DMTools.App.Views.Books;
+using DMTools.App.Views.Characters;
 using DMTools.App.Views.Monsters;
 using DMTools.Domain.Monsters;
 using DMTools.Presentation.Books;
+using DMTools.Presentation.Characters;
 using DMTools.Presentation.Dialogs;
 using DMTools.Presentation.Monsters.Library;
 
@@ -20,6 +22,7 @@ internal sealed partial class FormDialogWindow : Window
         [typeof(BookExportForm)] = () => new BookExportFormView(),
         [typeof(PartLibraryForm<MonsterAction>)] = () => new PartLibraryFormView(),
         [typeof(PartLibraryForm<MonsterTrait>)] = () => new PartLibraryFormView(),
+        [typeof(PcEditorForm)] = () => new PcEditorFormView(),
     };
 
     public FormDialogWindow()

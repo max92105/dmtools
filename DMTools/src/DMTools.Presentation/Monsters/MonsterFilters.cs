@@ -1,9 +1,8 @@
 using System.ComponentModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DMTools.Domain.Monsters;
-using DMTools.Domain.Rules;
+using DMTools.Presentation.Filtering;
 using DMTools.Presentation.Threading;
 
 namespace DMTools.Presentation.Monsters;
@@ -130,9 +129,9 @@ public sealed partial class MonsterFilters : ObservableObject, IDisposable
             && Contains(monster.Subtype, Subtype)
             && Contains(monster.Alignment, Alignment == All ? "" : Alignment)
             && Is(monster.Type, Type) && Is(monster.Size, Size) && Is(monster.Source, Source)
-            && InRange(monster.ChallengeRating, CrFrom, CrTo, ChallengeRatings.TryParse)
-            && InRange(monster.HitPoints, HpFrom, HpTo, TryParseWhole)
-            && InRange(monster.ArmorClass, AcFrom, AcTo, TryParseWhole);
+            && TypedRange.Contains(monster.ChallengeRating, CrFrom, CrTo, TypedRange.ChallengeRating)
+            && TypedRange.Contains(monster.HitPoints, HpFrom, HpTo, TypedRange.Whole)
+            && TypedRange.Contains(monster.ArmorClass, AcFrom, AcTo, TypedRange.Whole);
     }
 
     public void Dispose() => _typed.Dispose();
@@ -173,15 +172,6 @@ public sealed partial class MonsterFilters : ObservableObject, IDisposable
         OnChanged();
     }
 
-    private delegate bool Parser(string typed, out decimal value);
-
-    private static bool TryParseWhole(string typed, out decimal value)
-    {
-        bool isNumber = int.TryParse(typed.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int whole);
-        value = whole;
-        return isNumber;
-    }
-
     private static List<string> Found(IEnumerable<string> values, string chosen, StringComparer comparer, out string kept)
     {
         List<string> found = [All, .. values.Where(value => value.Length > 0).Distinct(comparer).Order(comparer)];
@@ -199,31 +189,13 @@ public sealed partial class MonsterFilters : ObservableObject, IDisposable
 
     private static bool Is(string value, string chosen) => chosen == All || value.Equals(chosen, StringComparison.OrdinalIgnoreCase);
 
-    private static bool InRange(decimal value, string from, string to, Parser parse) =>
-        (from.Trim().Length == 0 || !parse(from, out decimal low) || value >= low)
-        && (to.Trim().Length == 0 || !parse(to, out decimal high) || value <= high);
-
     private void OnChanged()
     {
-        RangeProblem = Problem();
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    private string Problem()
-    {
-        (string Text, Parser Parse)[] ranges =
+        RangeProblem = TypedRange.Problem(
         [
-            (CrFrom, ChallengeRatings.TryParse), (CrTo, ChallengeRatings.TryParse),
-            (HpFrom, TryParseWhole), (HpTo, TryParseWhole), (AcFrom, TryParseWhole), (AcTo, TryParseWhole),
-        ];
-        foreach ((string text, Parser parse) in ranges)
-        {
-            if (text.Trim().Length > 0 && !parse(text, out _))
-            {
-                return $"\u201C{text.Trim()}\u201D is not a number: that limit is not applied.";
-            }
-        }
-
-        return "";
+            (CrFrom, TypedRange.ChallengeRating), (CrTo, TypedRange.ChallengeRating),
+            (HpFrom, TypedRange.Whole), (HpTo, TypedRange.Whole), (AcFrom, TypedRange.Whole), (AcTo, TypedRange.Whole),
+        ]);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 }

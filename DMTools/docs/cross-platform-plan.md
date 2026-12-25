@@ -1260,6 +1260,111 @@ review):
   back. Smaller: "Nothing was imported" written twice; the stat block drawn again on each filtering of the same monster;
   Generate with absurd dice; a double click on a tick box or the scroll bar opened a monster or applied a part.
 
+#### Step 5.5 detailed design (2026-12-25, revised after the devil's-advocate review): PC Manager and PC editor, Encounter Builder, Load Encounter
+
+The owner is away (2026-12-25 night: "try to finish all step 5"): the decisions below are my choices, for the owner's
+review, written so each can be undone.
+
+**Today's screens** (read in the WPF code):
+- **PC Manager**: a filter sidebar (name by part of the text; level, armor class, initiative, passive perception and
+  max HP each from–to, applied as typed; Clear Filters), the player characters as cards (name; level, AC, initiative,
+  passive perception, max HP), "New PC", "Edit Selected", a double click edits. A filter that is not a number is
+  silently ignored.
+- **PC edition window** (modal): name (required), level (1–20), armor class, initiative bonus, passive perception, max HP
+  (0 or more); every number checked on Save with a message; Delete (asks first) for a saved one; Cancel.
+- **Encounter Builder**: the monsters (search by name, challenge rating from–to, type among the monster types), the
+  monster chosen, a quantity and "Add" (a monster already in the encounter gets the quantity added); the current
+  encounter (name, its lines "Goblin ×3" with ×, Clear, Save, "▶ Run Encounter"); the saved encounters (Load, Delete
+  with a question). Save needs a name and a monster; it replaces the encounter loaded, or makes a new one after Clear.
+  Run hands the lines to the Initiative Manager. Loading another encounter drops unsaved changes without asking.
+- **Load Encounter window** (opened from the Initiative Manager): the saved encounters, a search box, Load (or a double
+  click), Cancel.
+
+**Decided (my choices, for the owner's review)**
+- **PC Manager** is a page as 1.x: filters on the left, the cards, New, Edit (also a double click and Enter). The
+  filters apply at once (there are a few characters, not thousands); a range that is not a number is pointed out, as
+  in the Monster Manager. The ranges are written once for both managers (`Filtering/TypedRange`: whole numbers and
+  challenge ratings, the problem text).
+- **The PC editor is a page** (as the monster, feat and race editors), not a window: the same Save, Delete (asks
+  first), unsaved changes guard when leaving, "Aria saved." notice, problems listed under the title (a name is
+  required). The numbers are number boxes with 1.x's limits and the WPF app's 16-bit ones: level 1–20, armor class
+  0–99, initiative bonus −20 to +40, passive perception 0–99, max HP 0–9,999; so no message is needed for them.
+- **Encounter Builder** is a page in three columns as 1.x. The monster filters are the Monster Manager's
+  (`MonsterFilters`, its name, type and challenge rating shown); the list shows name, type, CR and source. Add puts the
+  monster chosen with the quantity (1–99) into the encounter, merging with its line; a double click or Enter on a
+  monster adds one. A line's quantity can be changed in place (1–99) or the line removed. The saved encounters list
+  loads with Load or a double click; Delete asks first.
+- **The current encounter is an editor**: leaving the page, loading another encounter or Clear with unsaved changes
+  asks (save, discard, stay), as every editor; 1.x dropped them silently. Save keeps 1.x's rule (it replaces the
+  encounter loaded; after Clear it makes a new one) and its two messages ("Please enter an encounter name.", "Add at
+  least one monster to the encounter."), shown as the page's problems instead of message boxes. "Saved encounters"
+  shows the new name at once.
+- **A monster deleted since the encounter was saved** keeps its line, marked "(deleted)", from the name kept with it;
+  Run leaves it out and says so.
+- **Run Encounter** comes with the Initiative Manager (step 5.6): it hands the lines to it (`PendingEncounter`, a
+  singleton holding monster ids and quantities, read once by the Initiative Manager).
+- **Load Encounter** is a form dialog (`LoadEncounterForm`: search, list, double click loads), made now and used by the
+  Initiative Manager in 5.6.
+- Lines are kept in the order they were added while editing; a loaded encounter's lines come by monster name (the
+  database does not keep their order, and 1.x showed them as found).
+
+**Core**: none needed (an encounter is a name and lines; the filters are the manager's).
+
+**Presentation**: `Filtering/TypedRange`; `Characters/PcFilters`, `PcListViewModel`, `PcCard`, `PcEditorViewModel`;
+`Encounters/EncounterBuilderViewModel`, `EncounterLine`, `PendingEncounter`, `LoadEncounterForm`.
+
+**App**: PC Manager and PC editor views, Encounter Builder view, Load Encounter form view; the main menu enables PC
+Manager and Encounter Builder.
+
+**Tests**: the ranges (whole, CR, problem text), PC filters (each, Clear, a bad range), the PC list (New, Edit, the list
+read again on coming back), the PC editor (fields, name required, limits, Save, Delete asks, unsaved changes), the
+encounter builder (filters, Add and merge, quantity, remove, Save rules and messages, Save replaces / Clear makes new,
+Load and Delete, unsaved changes asked on Load / Clear / leaving, a deleted monster's line), Load Encounter form
+(search, choose), the WPF app reads a PC and an encounter saved by the new code, headless (PC Manager → editor → save;
+the builder adds a monster and saves).
+
+**Order of work** (one commit each): PC Manager and editor → Encounter Builder and Load Encounter → review fixes.
+
+**Revised after the devil's-advocate review** (these replace what they contradict above; my choices, for the owner's
+review):
+- **The PC editor is a form dialog** (`PcEditorForm`), not a page: 1.x opens the same window from the Initiative
+  Manager, and a DM fixing an armor class mid-fight should not leave the fight. Save is the accepting button (disabled
+  while the name is empty, the problem shown in the form), Cancel drops the changes; no unsaved-changes question. Delete
+  moves to the PC Manager (a button and the Delete key, asking first), as on the Feats page. Step 5.6 opens the same form.
+- **Numbers**: the boxes take what 1.x took (level 1–20, armor class, initiative and passive perception any 16-bit
+  number, max HP 0–32,767), so a stored number is never changed by opening a character; the repository refuses a
+  number that does not fit 16 bits (the WPF app could not read the characters any more). A new character has 1.x's
+  numbers (level 1, armor class 10, initiative +0, max HP 10, passive perception 10), an empty name, and opens the
+  dialog with the name to type.
+- **Filters**: the ranges' reading and message are written once (`Filtering/TypedRange`), used by both managers (the
+  Monster Manager's own copies go). PC filters apply at once (a few characters); monster filters keep their pause
+  (nearly 2,000 monsters).
+- **The current encounter is a scratch pad kept while DM Tools is open** (`EncounterSession`, as the rolled loot):
+  leaving the page never asks and never loses it. Loading another encounter, or Clear, asks only when the current one
+  has changes not saved ("Drop the changes to Ambush?"). Run will never ask and runs what is shown, saved or not, as 1.x.
+- **Core `Encounters/EncounterDraft`**: the lines (monster, name, quantity), Add (merging with the monster's line),
+  quantity, remove, whether it differs from what was loaded or saved, and the entries to save. Quantities are 1–999
+  (1.x had no limit; a merge stops at 999 and says so); a stored quantity is kept as it is.
+- **Lines keep their order**: entries get a `SortOrder` (an extra field the WPF app ignores; one it saves again comes
+  back by name). Old entries come by name.
+- **A line shows the monster's current name** (a renamed monster shows its new name, and the encounter does not count
+  as changed); a monster deleted since keeps its line, marked "(deleted)" with the name kept ("Unknown monster" when
+  none was kept); it is saved as it is, and Run (5.6) leaves it out and says so.
+- **Save / Save as new**: Save replaces the encounter loaded (a new one after Clear); "Save as new" keeps the loaded
+  one and makes another. Another encounter with the same name is pointed out, not refused. Deleting the encounter loaded
+  clears the current one, as 1.x.
+- Add, a double click and Enter on a monster all add the quantity typed, which goes back to 1 after.
+- **No `PendingEncounter`**: 5.6's Initiative Manager takes the encounter when Run opens it (the navigation's prepare
+  step, as editors are opened). **Load Encounter moves to 5.6**; the saved-encounters list (search by name, by name) is
+  written once (`SavedEncounterList`) and the 5.6 dialog uses it.
+- Left for later: summaries of each saved encounter, relinking a deleted monster's line to a monster of the same name.
+
+**Tests (added)**: the repository refuses a character number that does not fit; a character opens unchanged; a new one
+has 1.x's numbers; entries without `SortOrder` come by name; the WPF app reads an encounter with `SortOrder` and a
+deleted monster's line; Save twice after Clear makes one encounter; Save as new keeps the loaded one; a renamed
+monster's line shows the new name without changes; a stored quantity above 999 is kept; a merge stops at 999; Add
+resets the quantity; the session keeps the encounter across leaving the page.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.

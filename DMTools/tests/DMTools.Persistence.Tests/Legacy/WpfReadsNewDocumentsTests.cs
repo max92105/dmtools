@@ -2,6 +2,7 @@ using Controllers.Controllers;
 using Controllers.Factories;
 using Data.Constants;
 using DMTools.Domain;
+using DMTools.Domain.Characters;
 using DMTools.Domain.Classes;
 using DMTools.Domain.Combat;
 using DMTools.Domain.Feats;
@@ -90,6 +91,17 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
 
         Assert.True(entry.ItsTurn);
         Assert.True(entry.IsProne);
+    }
+
+    [Fact]
+    public void A_player_character_saved_by_the_new_code_reads_in_the_WPF_pc_manager()
+    {
+        var character = new PlayerCharacter { Name = "Aria", Level = 5, ArmorClass = 16, InitiativeBonus = -2, PassivePerception = 14, MaxHp = 38 };
+        new PlayerCharacterRepository(_connection).Save(character);
+
+        Data.Objects.PlayerCharacter read = new PlayerCharacterFactory().GetObjects().Single(found => found.Id == character.Id);
+
+        Assert.Equal(("Aria", 5, 16, -2, 14, 38), (read.Name, (int)read.Level, (int)read.ArmorClass, (int)read.InitiativeBonus, (int)read.PassivePerception, (int)read.MaxHp));
     }
 
     [Fact]

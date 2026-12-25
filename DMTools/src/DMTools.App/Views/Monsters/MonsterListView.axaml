@@ -32,30 +32,10 @@
           <TextBlock Classes="label" Text="SOURCE" />
           <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" HorizontalAlignment="Stretch" AutomationProperties.Name="Source" />
         </StackPanel>
-        <StackPanel Classes="field" ToolTip.Tip="From – to; a challenge rating can be written 1/4">
-          <TextBlock Classes="label" Text="CHALLENGE RATING" />
-          <Grid ColumnDefinitions="*,Auto,*">
-            <TextBox Text="{Binding CrFrom}" AutomationProperties.Name="Challenge rating from" />
-            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
-            <TextBox Grid.Column="2" Text="{Binding CrTo}" AutomationProperties.Name="Challenge rating to" />
-          </Grid>
-        </StackPanel>
-        <StackPanel Classes="field">
-          <TextBlock Classes="label" Text="HIT POINTS" />
-          <Grid ColumnDefinitions="*,Auto,*">
-            <TextBox Text="{Binding HpFrom}" AutomationProperties.Name="Hit points from" />
-            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
-            <TextBox Grid.Column="2" Text="{Binding HpTo}" AutomationProperties.Name="Hit points to" />
-          </Grid>
-        </StackPanel>
-        <StackPanel Classes="field">
-          <TextBlock Classes="label" Text="ARMOR CLASS" />
-          <Grid ColumnDefinitions="*,Auto,*">
-            <TextBox Text="{Binding AcFrom}" AutomationProperties.Name="Armor class from" />
-            <TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center" Margin="6,0" />
-            <TextBox Grid.Column="2" Text="{Binding AcTo}" AutomationProperties.Name="Armor class to" />
-          </Grid>
-        </StackPanel>
+        <controls:RangeField Label="CHALLENGE RATING" From="{Binding CrFrom}" To="{Binding CrTo}"
+                             ToolTip.Tip="From – to; a challenge rating can be written 1/4" />
+        <controls:RangeField Label="HIT POINTS" From="{Binding HpFrom}" To="{Binding HpTo}" />
+        <controls:RangeField Label="ARMOR CLASS" From="{Binding AcFrom}" To="{Binding AcTo}" />
         <TextBlock Classes="problem" Text="{Binding RangeProblem}" TextWrapping="Wrap" Margin="0,0,0,8"
                    IsVisible="{Binding RangeProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <Button Classes="ghost" Content="Clear Filters" Command="{Binding ClearCommand}" />

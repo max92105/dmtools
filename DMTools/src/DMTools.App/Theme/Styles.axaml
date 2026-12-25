@@ -121,6 +121,12 @@
     <Setter Property="Spacing" Value="2" />
     <Setter Property="Margin" Value="0,0,12,10" />
   </Style>
+  <!-- A number on a card ("LEVEL 5"): its label above it. -->
+  <Style Selector="StackPanel.stat">
+    <Setter Property="Spacing" Value="0" />
+    <Setter Property="Margin" Value="16,0,0,0" />
+    <Setter Property="MinWidth" Value="70" />
+  </Style>
   <Style Selector="NumericUpDown">
     <Setter Property="FormatString" Value="0" />
     <Setter Property="Increment" Value="1" />

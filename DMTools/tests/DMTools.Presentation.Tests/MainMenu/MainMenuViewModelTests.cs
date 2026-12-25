@@ -18,10 +18,10 @@ public sealed class MainMenuViewModelTests
     {
         var menu = new MainMenuViewModel(new NavigationService(new ServiceCollection().BuildServiceProvider()));
 
-        MainMenuEntry pcs = menu.Entries.Single(entry => entry.Title == "PC Manager");
+        MainMenuEntry initiative = menu.Entries.Single(entry => entry.Title == "Initiative Manager");
 
-        Assert.False(pcs.IsAvailable);
-        Assert.Equal(MainMenuEntry.StillInWindowsApp, pcs.Hint);
+        Assert.False(initiative.IsAvailable);
+        Assert.Equal(MainMenuEntry.StillInWindowsApp, initiative.Hint);
     }
 
     [Fact]

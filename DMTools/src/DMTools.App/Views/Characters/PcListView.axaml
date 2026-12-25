@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:characters="using:DMTools.Presentation.Characters"
+             xmlns:domain="using:DMTools.Domain.Characters"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Characters.PcListView"
+             x:DataType="characters:PcListViewModel">
+  <Grid ColumnDefinitions="220,*" Margin="24,12,24,16">
+    <!-- Filters, as in DM Tools 1.x. -->
+    <ScrollViewer Margin="0,0,16,0">
+      <StackPanel DataContext="{Binding Filters}" x:DataType="characters:PcFilters">
+        <StackPanel Classes="field">
+          <TextBlock Classes="label" Text="NAME" />
+          <TextBox Text="{Binding Name}" AutomationProperties.Name="Search" />
+        </StackPanel>
+        <controls:RangeField Label="LEVEL" From="{Binding LevelFrom}" To="{Binding LevelTo}" />
+        <controls:RangeField Label="ARMOR CLASS" From="{Binding AcFrom}" To="{Binding AcTo}" />
+        <controls:RangeField Label="INITIATIVE" From="{Binding InitiativeFrom}" To="{Binding InitiativeTo}" />
+        <controls:RangeField Label="PASSIVE PERCEPTION" From="{Binding PerceptionFrom}" To="{Binding PerceptionTo}" />
+        <controls:RangeField Label="MAX HP" From="{Binding HpFrom}" To="{Binding HpTo}" />
+        <TextBlock Classes="problem" Text="{Binding RangeProblem}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   IsVisible="{Binding RangeProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button Classes="ghost" Content="Clear Filters" Command="{Binding ClearCommand}" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- The characters. Double click or Enter opens the one chosen (PcListView.axaml.cs). -->
+    <DockPanel Grid.Column="1">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+        <TextBlock Classes="faint" Text="{Binding CountText}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="ghost" Content="Delete" Command="{Binding DeleteCommand}" Margin="0,0,6,0"
+                ToolTip.Tip="Delete the character chosen (Delete key)" />
+        <Button Grid.Column="2" Classes="amber" Content="+ New PC" Command="{Binding NewCharacterCommand}" />
+      </Grid>
+      <ListBox x:Name="CharacterList" ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="domain:PlayerCharacter">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4">
+              <TextBlock Text="{Binding Name}" FontSize="16" Foreground="{StaticResource AmberBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <StackPanel Grid.Column="1" Classes="stat">
+                <TextBlock Classes="label" Text="LEVEL" />
+                <TextBlock Text="{Binding Level}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Classes="stat">
+                <TextBlock Classes="label" Text="ARMOR CLASS" />
+                <TextBlock Text="{Binding ArmorClass}" />
+              </StackPanel>
+              <StackPanel Grid.Column="3" Classes="stat">
+                <TextBlock Classes="label" Text="INITIATIVE" />
+                <TextBlock Text="{Binding InitiativeBonus, StringFormat='{}{0:+0;-0;+0}'}" />
+              </StackPanel>
+              <StackPanel Grid.Column="4" Classes="stat">
+                <TextBlock Classes="label" Text="PASSIVE PERC." />
+                <TextBlock Text="{Binding PassivePerception}" />
+              </StackPanel>
+              <StackPanel Grid.Column="5" Classes="stat">
+                <TextBlock Classes="label" Text="MAX HP" />
+                <TextBlock Text="{Binding MaxHp}" />
+              </StackPanel>
+              <Button Grid.Column="6" Classes="ghost" Content="Edit" VerticalAlignment="Center" Margin="12,0,0,0"
+                      Command="{Binding $parent[ListBox].((characters:PcListViewModel)DataContext).OpenCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using DMTools.Core;
+using DMTools.Presentation.Characters;
 using DMTools.Presentation.Classes;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Feats;
@@ -23,7 +24,7 @@ public sealed class MainMenuViewModel(INavigationService navigation) : PageViewM
     [
         new("Monster Manager", new AsyncRelayCommand(() => navigation.NavigateToAsync<MonsterListViewModel>())),
         new("Initiative Manager"),
-        new("PC Manager"),
+        new("PC Manager", new AsyncRelayCommand(() => navigation.NavigateToAsync<PcListViewModel>())),
         new("Encounter Builder"),
         new("Loot Generator", new AsyncRelayCommand(() => navigation.NavigateToAsync<LootGeneratorViewModel>())),
         new("Races", new AsyncRelayCommand(() => navigation.NavigateToAsync<RacesViewModel>())),

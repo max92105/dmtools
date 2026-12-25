@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using DMTools.App.Views;
+using DMTools.App.Views.Characters;
 using DMTools.App.Views.Classes;
 using DMTools.App.Views.Configuration;
 using DMTools.App.Views.Feats;
@@ -8,6 +9,7 @@ using DMTools.App.Views.HouseRules;
 using DMTools.App.Views.Loot;
 using DMTools.App.Views.Monsters;
 using DMTools.App.Views.Races;
+using DMTools.Presentation.Characters;
 using DMTools.Presentation.Classes;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Feats;
@@ -32,6 +34,7 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(MainMenuViewModel)] = () => new MainMenuView(),
         [typeof(MonsterListViewModel)] = () => new MonsterListView(),
         [typeof(MonsterEditorViewModel)] = () => new MonsterEditorView(),
+        [typeof(PcListViewModel)] = () => new PcListView(),
         [typeof(ConfigurationViewModel)] = () => new ConfigurationView(),
         [typeof(HouseRulesViewModel)] = () => new HouseRulesView(),
         [typeof(HouseRuleEditorViewModel)] = () => new HouseRuleEditorView(),

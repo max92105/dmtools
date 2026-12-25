@@ -28,7 +28,7 @@ public sealed class MainWindowTests(HeadlessSession session)
 
         Button[] enabled = [.. window.Buttons().Where(button => button.Classes.Contains("menu") && button.IsEffectivelyEnabled)];
 
-        Assert.Equal(["Monster Manager", "Loot Generator", "Races", "Classes", "Feats", "House Rules", "Configuration"], enabled.Select(button => (string)button.Content!));
+        Assert.Equal(["Monster Manager", "PC Manager", "Loot Generator", "Races", "Classes", "Feats", "House Rules", "Configuration"], enabled.Select(button => (string)button.Content!));
         window.Close();
     });
 

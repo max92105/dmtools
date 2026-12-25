@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:characters="using:DMTools.Presentation.Characters"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Characters.PcEditorFormView"
+             x:DataType="characters:PcEditorForm">
+  <StackPanel>
+    <StackPanel Classes="field">
+      <TextBlock Classes="label" Text="NAME" />
+      <TextBox x:Name="NameBox" Text="{Binding CharacterName}" PlaceholderText="Aria" AutomationProperties.Name="Name" />
+      <TextBlock Classes="problem" Text="{Binding Problem}" IsVisible="{Binding !CanAccept}" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,16,*">
+      <StackPanel Classes="field">
+        <TextBlock Classes="label" Text="LEVEL (1–20)" />
+        <controls:WholeNumberBox Value="{Binding Level}" Minimum="1" Maximum="20" AutomationProperties.Name="Level" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Classes="field">
+        <TextBlock Classes="label" Text="ARMOR CLASS" />
+        <controls:WholeNumberBox Value="{Binding ArmorClass}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Armor class" />
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="*,16,*">
+      <StackPanel Classes="field">
+        <TextBlock Classes="label" Text="INITIATIVE BONUS" />
+        <controls:WholeNumberBox Value="{Binding InitiativeBonus}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Initiative bonus" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Classes="field">
+        <TextBlock Classes="label" Text="PASSIVE PERCEPTION" />
+        <controls:WholeNumberBox Value="{Binding PassivePerception}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Passive perception" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Classes="field">
+      <TextBlock Classes="label" Text="MAX HP" />
+      <controls:WholeNumberBox Value="{Binding MaxHp}" Minimum="0" Maximum="32767" AutomationProperties.Name="Max HP" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

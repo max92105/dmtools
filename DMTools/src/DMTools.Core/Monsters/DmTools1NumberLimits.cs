@@ -1,31 +1,47 @@
+using DMTools.Domain.Characters;
 using DMTools.Domain.Monsters;
 
 namespace DMTools.Core.Monsters;
 
 /// <summary>
-/// The numbers of a stat block that DM Tools 1.x keeps in 16 bits (up to 32,767): its archives write them that way,
-/// and the WPF app, which shares the database until it is replaced, cannot read a larger one.
+/// The numbers of a stat block or a player character that DM Tools 1.x keeps in 16 bits (up to 32,767): its archives
+/// write them that way, and the WPF app, which shares the database until it is replaced, cannot read a larger one.
 /// </summary>
 public static class DmTools1NumberLimits
 {
     /// <summary>What does not fit, in plain words ("Goblin: hit points (40000)"); empty when everything fits.</summary>
     public static IReadOnlyList<string> Problems(MonsterStatBlock statBlock)
     {
-        string name = statBlock.Monster.Name;
-        return [.. Numbers(statBlock)
-            .Where(number => number.Value is < short.MinValue or > short.MaxValue)
-            .Select(number => $"{name}: {number.What} ({number.Value})")];
+        ArgumentNullException.ThrowIfNull(statBlock);
+        return ProblemsOf(statBlock.Monster.Name, Numbers(statBlock));
     }
 
     /// <exception cref="ArgumentException">A number does not fit.</exception>
-    public static void EnsureFits(MonsterStatBlock statBlock)
+    public static void EnsureFits(MonsterStatBlock statBlock) => ThrowIfAny(Problems(statBlock), nameof(statBlock));
+
+    /// <exception cref="ArgumentException">A number does not fit.</exception>
+    public static void EnsureFits(PlayerCharacter character)
     {
-        IReadOnlyList<string> problems = Problems(statBlock);
+        ArgumentNullException.ThrowIfNull(character);
+        ThrowIfAny(ProblemsOf(character.Name, Numbers(character)), nameof(character));
+    }
+
+    private static List<string> ProblemsOf(string name, IEnumerable<(string What, int Value)> numbers) =>
+        [.. numbers.Where(number => number.Value is < short.MinValue or > short.MaxValue).Select(number => $"{name}: {number.What} ({number.Value})")];
+
+    private static void ThrowIfAny(IReadOnlyList<string> problems, string parameterName)
+    {
         if (problems.Count > 0)
         {
-            throw new ArgumentException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems), nameof(statBlock));
+            throw new ArgumentException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems), parameterName);
         }
     }
+
+    private static IEnumerable<(string What, int Value)> Numbers(PlayerCharacter character) =>
+    [
+        ("level", character.Level), ("armor class", character.ArmorClass), ("initiative bonus", character.InitiativeBonus),
+        ("max HP", character.MaxHp), ("passive perception", character.PassivePerception),
+    ];
 
     private static IEnumerable<(string What, int Value)> Numbers(MonsterStatBlock statBlock)
     {
