@@ -16,8 +16,9 @@ public sealed record DetailText(IReadOnlyList<BookBlock> Blocks, bool IsAside = 
 
 /// <summary>A class table: the header cells, then one row per level.</summary>
 /// <param name="Headers">"Level", "Proficiency Bonus", "Features", then the columns' names.</param>
+/// <param name="Groups">For each header, the group it is part of ("Spell Slots per Spell Level"); empty for none.</param>
 /// <param name="Rows">The levels, 1 to 20.</param>
-public sealed record DetailTable(IReadOnlyList<string> Headers, IReadOnlyList<ClassTableRow> Rows);
+public sealed record DetailTable(IReadOnlyList<string> Headers, IReadOnlyList<string> Groups, IReadOnlyList<ClassTableRow> Rows);
 
 /// <summary>A feature, with the level it is gained at.</summary>
 /// <param name="Level">"3rd level".</param>

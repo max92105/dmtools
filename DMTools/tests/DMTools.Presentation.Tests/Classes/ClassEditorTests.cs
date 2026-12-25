@@ -122,9 +122,68 @@ public sealed class ClassEditorTests
         editor.AddFeatureCommand.Execute(null);
         Assert.Equal((2, ClassEditorViewModel.NewFeatureName), (editor.SelectedFeature!.Level, editor.Features[2].Name));
 
+        // Typed, a level moves its feature only once the level box is left (the view sorts then).
         editor.Features[0].Level = 25;
+        Assert.Equal(("Rage", 20), (editor.Features[0].Name, editor.Features[0].Level));
+        editor.SortFeaturesCommand.Execute(null);
         Assert.Equal("Rage", editor.Features[^1].Name);
-        Assert.Equal(20, editor.Features[^1].Level);
+    }
+
+    [Theory]
+    [InlineData("10", 10)]
+    [InlineData("d 12", 12)]
+    [InlineData("abc", 0)]
+    public async Task The_hit_die_is_the_number_typed(string typed, int hitDie)
+    {
+        using var classes = new ClassesHarness();
+        await classes.Page.EditCommand.ExecuteAsync(null);
+
+        classes.Editor.HitDie = typed;
+        await classes.Editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(hitDie, classes.Repository.GetClasses().Single(found => found.Id == ClassesHarness.Barbarian.Id).HitDie);
+    }
+
+    [Fact]
+    public async Task Clearing_the_short_name_of_a_subclass_makes_it_its_name()
+    {
+        using var classes = new ClassesHarness();
+        classes.ShowSubclass("Path of the Zealot");
+        await classes.Page.EditCommand.ExecuteAsync(null);
+
+        classes.Editor.ShortName = "Zealot";
+        await classes.Editor.SaveCommand.ExecuteAsync(null);
+        classes.Editor.ShortName = " ";
+        await classes.Editor.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("Path of the Zealot", classes.Repository.GetSubclasses().Single(found => found.Id == ClassesHarness.Zealot.Id).ShortName);
+    }
+
+    [Fact]
+    public async Task A_homebrew_copy_of_a_subclass_is_a_new_homebrew_subclass_of_the_same_class()
+    {
+        using var classes = new ClassesHarness();
+        classes.ShowSubclass("Path of the Zealot");
+
+        await classes.Page.CopyAsHomebrewCommand.ExecuteAsync(null);
+        Assert.Equal("New Homebrew Subclass (from Path of the Zealot)", classes.Editor.Title);
+        await classes.Editor.SaveCommand.ExecuteAsync(null);
+
+        List<Subclass> zealots = [.. classes.Repository.GetSubclasses().Where(found => found.Name == "Path of the Zealot")];
+        Assert.Equal(2, zealots.Count);
+        Assert.Equal(["Homebrew", "XGE"], zealots.Select(found => found.Source).Order());
+        Assert.All(zealots, found => Assert.Equal(ClassesHarness.Barbarian.Id, found.ClassId));
+    }
+
+    [Fact]
+    public async Task The_equipment_and_multiclassing_texts_have_wording_hints()
+    {
+        using var classes = new ClassesHarness();
+        await classes.Page.EditCommand.ExecuteAsync(null);
+
+        classes.Editor.Multiclassing.Text = "Requirements: Str 13";
+
+        Assert.Contains(classes.Editor.Checks.Shown, hint => hint.Contains("ability names in full", StringComparison.Ordinal));
     }
 
     [Fact]

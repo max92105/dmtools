@@ -74,6 +74,31 @@ public sealed class ClassesViewModelTests
     }
 
     [Fact]
+    public async Task Deleting_or_editing_from_the_classes_list_acts_on_the_class_even_with_a_subclass_shown()
+    {
+        using var classes = new ClassesHarness();
+        classes.ShowSubclass("Path of the Zealot");
+        classes.Dialogs.Confirmations.Enqueue(false);
+
+        await classes.Page.DeleteClassCommand.ExecuteAsync(null);
+        Assert.Contains(classes.Dialogs.Asked, question => question.StartsWith("Delete the class \"Barbarian\"", StringComparison.Ordinal));
+
+        await classes.Page.EditClassCommand.ExecuteAsync(null);
+        Assert.Equal("Barbarian", classes.Editor.EntryName);
+    }
+
+    [Fact]
+    public void A_spell_slot_header_says_its_group()
+    {
+        using var classes = new ClassesHarness();
+        classes.ShowClass("Wizard");
+
+        DetailTable table = classes.Page.Details.OfType<DetailTable>().Single();
+
+        Assert.Equal(table.Headers.Count, table.Groups.Count);
+    }
+
+    [Fact]
     public async Task Deleting_the_subclass_shown_keeps_its_class_shown()
     {
         using var classes = new ClassesHarness();

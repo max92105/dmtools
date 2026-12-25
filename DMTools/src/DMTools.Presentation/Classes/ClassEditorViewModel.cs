@@ -30,7 +30,7 @@ public sealed partial class ClassEditorViewModel : PageViewModel, INavigationGua
     [
         nameof(EntryName), nameof(ShortName), nameof(Source), nameof(HitDie), nameof(SubclassTitle), nameof(SavingThrows),
         nameof(ArmorProficiencies), nameof(WeaponProficiencies), nameof(ToolProficiencies), nameof(Skills),
-        nameof(SpellcastingAbility), nameof(CasterProgression), nameof(StartingEquipment), nameof(Multiclassing), nameof(SelectedClass),
+        nameof(SpellcastingAbility), nameof(CasterProgression), nameof(SelectedClass),
     ];
 
     private readonly ICharacterClassRepository _classes;
@@ -66,9 +66,13 @@ public sealed partial class ClassEditorViewModel : PageViewModel, INavigationGua
         Preview = new LivePreview(time, DrawPreview);
         Table = new ClassTableEditor(dialogs);
         Table.Changed += (_, _) => OnEdited();
-        Description.TextChanged += (_, _) => OnEdited();
+        foreach (FormattedText text in new[] { Description, StartingEquipment, Multiclassing })
+        {
+            text.TextChanged += (_, _) => OnEdited();
+        }
+
         EntryName = ShortName = Source = HitDie = SubclassTitle = SavingThrows = ArmorProficiencies = WeaponProficiencies = "";
-        ToolProficiencies = Skills = SpellcastingAbility = CasterProgression = StartingEquipment = Multiclassing = "";
+        ToolProficiencies = Skills = SpellcastingAbility = CasterProgression = "";
         ClassChoices = [];
         SourceChoices = [SourceKinds.Homebrew];
         Checks = PrintChecks.None;
@@ -195,17 +199,11 @@ public sealed partial class ClassEditorViewModel : PageViewModel, INavigationGua
     private FeatureRow Watched(FeatureRow row)
     {
         row.Changed += (_, _) => OnEdited();
-        row.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(FeatureRow.Level))
-            {
-                SortFeatures();
-            }
-        };
         return row;
     }
 
-    /// <summary>Keeps the list in level order; the features of a level keep their order.</summary>
+    /// <summary>Puts the list in level order (the features of a level keep their order): when a level box is left, not at each key.</summary>
+    [RelayCommand]
     private void SortFeatures()
     {
         List<FeatureRow> sorted = [.. Features.Select((row, index) => (row, index)).OrderBy(item => item.row.Level).ThenBy(item => item.index).Select(item => item.row)];
@@ -238,8 +236,8 @@ public sealed partial class ClassEditorViewModel : PageViewModel, INavigationGua
             Skills = characterClass.Skills;
             SpellcastingAbility = characterClass.SpellcastingAbility;
             CasterProgression = characterClass.CasterProgression;
-            StartingEquipment = characterClass.StartingEquipment;
-            Multiclassing = characterClass.Multiclassing;
+            StartingEquipment.Text = characterClass.StartingEquipment;
+            Multiclassing.Text = characterClass.Multiclassing;
             Description.Text = characterClass.Description;
             LoadTableAndFeatures(characterClass.Columns, characterClass.Features);
         });

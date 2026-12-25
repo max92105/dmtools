@@ -84,7 +84,9 @@ public static class ClassDetails
     }
 
     private static DetailTable Table(IReadOnlyList<ClassTableColumn> columns, IReadOnlyList<ClassFeature> features) =>
-        new(["Level", "Proficiency Bonus", "Features", .. columns.Select(column => column.Name)], ClassTableRows.Of(columns, features));
+        new(["Level", "Proficiency Bonus", "Features", .. columns.Select(column => column.Name)],
+            ["", "", "", .. columns.Select(column => column.Group)],
+            ClassTableRows.Of(columns, features));
 
     private static void AddSpellcasting(List<object> blocks, string ability, string progression)
     {

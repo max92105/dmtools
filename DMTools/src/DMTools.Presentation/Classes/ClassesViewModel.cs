@@ -71,7 +71,7 @@ public sealed partial class ClassesViewModel : PageViewModel, INavigationGuard
     public partial IReadOnlyList<CharacterClass> ClassList { get; private set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(NewSubclassCommand), nameof(EditCommand), nameof(CopyAsHomebrewCommand), nameof(DeleteCommand), nameof(ExportPdfCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NewSubclassCommand), nameof(EditCommand), nameof(EditClassCommand), nameof(CopyAsHomebrewCommand), nameof(DeleteCommand), nameof(DeleteClassCommand), nameof(ExportPdfCommand))]
     public partial CharacterClass? SelectedClass { get; set; }
 
     /// <summary>The selected class's subclasses the source boxes keep (while searching by subclass, the matching ones).</summary>
@@ -138,6 +138,22 @@ public sealed partial class ClassesViewModel : PageViewModel, INavigationGuard
         {
             ShowSelection();
         }
+    }
+
+    /// <summary>Edits the class chosen in the classes list, even while one of its subclasses is shown (Enter in that list).</summary>
+    [RelayCommand(CanExecute = nameof(HasClass))]
+    private async Task EditClassAsync()
+    {
+        SelectedSubclass = null;
+        await EditAsync();
+    }
+
+    /// <summary>Deletes the class chosen in the classes list, even while one of its subclasses is shown (Delete in that list).</summary>
+    [RelayCommand(CanExecute = nameof(HasClass))]
+    private async Task DeleteClassAsync()
+    {
+        SelectedSubclass = null;
+        await DeleteAsync();
     }
 
     /// <summary>Shows the selected class again while one of its subclasses is shown (choosing the class again in the list).</summary>

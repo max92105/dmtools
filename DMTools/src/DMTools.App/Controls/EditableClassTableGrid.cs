@@ -5,13 +5,14 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using DMTools.Presentation.Classes;
 
 namespace DMTools.App.Controls;
 
 /// <summary>
-/// The class table of the class editor: a row per level, a text box per value. Built again only when the columns change
-/// (never on a value edit, so the focus stays). Enter, Up and Down move within a column; Tab moves along the row.
+/// The class table of the class editor: a row per level, a text box per value. Built again only when the columns change,
+/// once for many changes (never on a value edit, so the focus stays); a value is written to its cell as it is typed. Enter, Up and Down move within a column; Tab moves along the row.
 /// </summary>
 internal sealed class EditableClassTableGrid : Border
 {
@@ -19,6 +20,10 @@ internal sealed class EditableClassTableGrid : Border
         AvaloniaProperty.Register<EditableClassTableGrid, ClassTableEditor?>(nameof(Editor));
 
     private TextBox[,] _boxes = new TextBox[0, 0];
+    private bool _isRebuildPending;
+
+    /// <summary>The columns whose renaming rebuilds the grid.</summary>
+    private readonly HashSet<TableColumn> _watched = [];
 
     public EditableClassTableGrid() => HorizontalAlignment = HorizontalAlignment.Left;
 
@@ -39,7 +44,7 @@ internal sealed class EditableClassTableGrid : Border
         if (change.OldValue is ClassTableEditor old)
         {
             old.Columns.CollectionChanged -= OnColumnsChanged;
-            Watch(old.Columns, watch: false);
+            Watch([.. _watched], watch: false);
         }
 
         if (change.NewValue is ClassTableEditor editor)
@@ -48,14 +53,21 @@ internal sealed class EditableClassTableGrid : Border
             Watch(editor.Columns, watch: true);
         }
 
-        Rebuild();
+        RebuildSoon();
     }
 
     private void OnColumnsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        // A reset (Clear) gives no old items: every column watched is let go, then the ones there now are watched again.
+        if (e.Action == NotifyCollectionChangedAction.Reset && sender is IEnumerable<TableColumn> columns)
+        {
+            Watch([.. _watched], watch: false);
+            Watch(columns, watch: true);
+        }
+
         Watch(e.OldItems?.OfType<TableColumn>() ?? [], watch: false);
         Watch(e.NewItems?.OfType<TableColumn>() ?? [], watch: true);
-        Rebuild();
+        RebuildSoon();
     }
 
     private void Watch(IEnumerable<TableColumn> columns, bool watch)
@@ -63,9 +75,11 @@ internal sealed class EditableClassTableGrid : Border
         foreach (TableColumn column in columns)
         {
             column.PropertyChanged -= OnColumnRenamed;
+            _watched.Remove(column);
             if (watch)
             {
                 column.PropertyChanged += OnColumnRenamed;
+                _watched.Add(column);
             }
         }
     }
@@ -74,8 +88,24 @@ internal sealed class EditableClassTableGrid : Border
     {
         if (e.PropertyName == nameof(TableColumn.Name))
         {
-            Rebuild();
+            RebuildSoon();
         }
+    }
+
+    // Once for many changes in a row (loading a class, adding the spell slots).
+    private void RebuildSoon()
+    {
+        if (_isRebuildPending)
+        {
+            return;
+        }
+
+        _isRebuildPending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _isRebuildPending = false;
+            Rebuild();
+        });
     }
 
     private void Rebuild()

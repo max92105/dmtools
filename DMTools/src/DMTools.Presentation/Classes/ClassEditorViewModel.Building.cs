@@ -40,8 +40,8 @@ public sealed partial class ClassEditorViewModel
         Skills,
         SpellcastingAbility,
         CasterProgression,
-        StartingEquipment,
-        Multiclassing,
+        StartingEquipment = StartingEquipment.Text,
+        Multiclassing = Multiclassing.Text,
         ClassId = SelectedClass?.Id,
         Description = Description.Text,
         Columns = ColumnsAsTyped(),
@@ -72,11 +72,10 @@ public sealed partial class ClassEditorViewModel
         saved.Skills = EntryTidying.IfChanged(Skills, loaded.Skills, Trimmed);
         saved.SpellcastingAbility = EntryTidying.IfChanged(SpellcastingAbility, loaded.SpellcastingAbility, Trimmed);
         saved.CasterProgression = EntryTidying.IfChanged(CasterProgression, loaded.CasterProgression, Trimmed);
-        saved.StartingEquipment = EntryTidying.IfChanged(StartingEquipment, loaded.StartingEquipment, Trimmed);
-        saved.Multiclassing = EntryTidying.IfChanged(Multiclassing, loaded.Multiclassing, Trimmed);
+        saved.StartingEquipment = EntryTidying.IfChanged(StartingEquipment.Text, loaded.StartingEquipment, Trimmed);
+        saved.Multiclassing = EntryTidying.IfChanged(Multiclassing.Text, loaded.Multiclassing, Trimmed);
         saved.Description = EntryTidying.IfChanged(Description.Text, loaded.Description, Trimmed);
-        saved.Columns = ColumnsAsTyped() == _loadedColumns ? loaded.Columns : Table.ToColumns(trim: true);
-        saved.Features = FeaturesAsTyped() == _loadedFeatures ? loaded.Features : [.. Features.Select(row => row.ToFeature())];
+        (saved.Columns, saved.Features) = TableAndFeaturesAsSaved(loaded.Columns, loaded.Features);
         return saved;
     }
 
@@ -97,10 +96,15 @@ public sealed partial class ClassEditorViewModel
         saved.SpellcastingAbility = EntryTidying.IfChanged(SpellcastingAbility, loaded.SpellcastingAbility, Trimmed);
         saved.CasterProgression = EntryTidying.IfChanged(CasterProgression, loaded.CasterProgression, Trimmed);
         saved.Description = EntryTidying.IfChanged(Description.Text, loaded.Description, Trimmed);
-        saved.Columns = ColumnsAsTyped() == _loadedColumns ? loaded.Columns : Table.ToColumns(trim: true);
-        saved.Features = FeaturesAsTyped() == _loadedFeatures ? loaded.Features : [.. Features.Select(row => row.ToFeature())];
+        (saved.Columns, saved.Features) = TableAndFeaturesAsSaved(loaded.Columns, loaded.Features);
         return saved;
     }
+
+    /// <summary>The table and the features as typed when they changed (names and values trimmed); as loaded otherwise.</summary>
+    private (IReadOnlyList<ClassTableColumn> Columns, IReadOnlyList<ClassFeature> Features) TableAndFeaturesAsSaved(
+        IReadOnlyList<ClassTableColumn> loadedColumns, IReadOnlyList<ClassFeature> loadedFeatures) =>
+        (ColumnsAsTyped() == _loadedColumns ? loadedColumns : Table.ToColumns(trim: true),
+            FeaturesAsTyped() == _loadedFeatures ? loadedFeatures : [.. Features.Select(row => row.ToFeature())]);
 
     private string SourceAsSaved(string loaded) =>
         EntryTidying.IfChanged(Source, loaded, Trimmed) is { Length: > 0 } source ? source : SourceKinds.Homebrew;
@@ -127,7 +131,7 @@ public sealed partial class ClassEditorViewModel
             blocking.Add(NoClassChosen);
         }
 
-        List<string> hints = [.. StyleHints.Check(Description.Text)];
+        List<string> hints = [.. new[] { Description, StartingEquipment, Multiclassing }.SelectMany(text => StyleHints.Check(text.Text))];
         if (SelectedTab == FeaturesTab && SelectedFeature is { } feature)
         {
             hints.AddRange(StyleHints.Check(feature.Description.Text).Select(hint => feature.Name.Trim() + ": " + hint));

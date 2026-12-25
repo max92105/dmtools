@@ -38,7 +38,8 @@ internal sealed class ClassTableGrid : Border
         Grid grid = TableCells.Grid(table.Headers.Count, table.Rows.Count + 1);
         for (int column = 0; column < table.Headers.Count; column++)
         {
-            TableCells.AddHeader(grid, column, table.Headers[column]);
+            string group = column < table.Groups.Count ? table.Groups[column] : "";
+            TableCells.AddHeader(grid, column, table.Headers[column], group.Length > 0 ? group : null);
         }
 
         for (int index = 0; index < table.Rows.Count; index++)

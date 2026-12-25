@@ -87,27 +87,22 @@
             <Grid ColumnDefinitions="*,*">
               <StackPanel Classes="field">
                 <TextBlock Classes="label" Text="SPELLCASTING ABILITY  (empty if no spellcasting)" />
-                <ComboBox IsEditable="True" Text="{Binding SpellcastingAbility}" ItemsSource="{x:Static classes:ClassEditorViewModel.AbilityChoices}"
-                          HorizontalAlignment="Stretch" AutomationProperties.Name="Spellcasting ability" />
+                <!-- Suggestions, never a choice made for the user: an editable list would put a stored "wisdom" in its own case. -->
+                <AutoCompleteBox Text="{Binding SpellcastingAbility, Mode=TwoWay}" ItemsSource="{x:Static classes:ClassEditorViewModel.AbilityChoices}"
+                                 FilterMode="StartsWith" MinimumPrefixLength="0" AutomationProperties.Name="Spellcasting ability" />
               </StackPanel>
               <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
                 <TextBlock Classes="label" Text="CASTER PROGRESSION" />
-                <ComboBox IsEditable="True" Text="{Binding CasterProgression}" ItemsSource="{x:Static classes:ClassEditorViewModel.ProgressionChoices}"
-                          HorizontalAlignment="Stretch" AutomationProperties.Name="Caster progression"
-                          ToolTip.Tip="Full (wizard), 1/2 (paladin), 1/3 (eldritch knight), Pact (warlock)" />
+                <AutoCompleteBox Text="{Binding CasterProgression, Mode=TwoWay}" ItemsSource="{x:Static classes:ClassEditorViewModel.ProgressionChoices}"
+                                 FilterMode="StartsWith" MinimumPrefixLength="0" AutomationProperties.Name="Caster progression"
+                                 ToolTip.Tip="Full (wizard), 1/2 (paladin), 1/3 (eldritch knight), Pact (warlock)" />
               </StackPanel>
             </Grid>
 
-            <Grid ColumnDefinitions="*,*" IsVisible="{Binding !IsSubclass}">
-              <StackPanel Classes="field">
-                <TextBlock Classes="label" Text="STARTING EQUIPMENT" />
-                <TextBox Classes="multiline" Text="{Binding StartingEquipment}" MinHeight="80" AutomationProperties.Name="Starting equipment" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
-                <TextBlock Classes="label" Text="MULTICLASSING" />
-                <TextBox Classes="multiline" Text="{Binding Multiclassing}" MinHeight="80" AutomationProperties.Name="Multiclassing" />
-              </StackPanel>
-            </Grid>
+            <StackPanel IsVisible="{Binding !IsSubclass}">
+              <controls:FormattedTextBox DataContext="{Binding StartingEquipment}" Label="STARTING EQUIPMENT" Height="170" Margin="0,0,0,12" />
+              <controls:FormattedTextBox DataContext="{Binding Multiclassing}" Label="MULTICLASSING" Height="140" Margin="0,0,0,12" />
+            </StackPanel>
 
             <controls:GuidePanel Margin="0,0,0,8" IsVisible="{Binding IsGuideVisible}" Title="HOW TO WRITE THE TEXTS"
                                  Lines="{x:Static classes:ClassEditorViewModel.Guide}" />
@@ -173,7 +168,7 @@
             <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*">
               <StackPanel Classes="field" ToolTip.Tip="1 to 20; the list is put in level order">
                 <TextBlock Classes="label" Text="LEVEL" />
-                <controls:WholeNumberBox Value="{Binding SelectedFeature.Level, FallbackValue=1}" Minimum="1" Maximum="20" />
+                <controls:WholeNumberBox x:Name="LevelBox" Value="{Binding SelectedFeature.Level, FallbackValue=1}" Minimum="1" Maximum="20" />
               </StackPanel>
               <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
                 <TextBlock Classes="label" Text="NAME" />

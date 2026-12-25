@@ -59,6 +59,38 @@ public sealed class ClassViewTests(HeadlessSession session)
         window.Close();
     });
 
+    [Fact]
+    public Task A_class_opened_in_the_view_is_unchanged_and_a_save_keeps_the_case_of_its_fields() => session.RunAsync(() =>
+    {
+        // Migrations keep what the user changed: the view must not change a field by itself (an editable list would
+        // put "wisdom" in the case of its choice).
+        var classes = Classes();
+        var cleric = new CharacterClass { Name = "Cleric", Source = "phb", HitDie = 8, SpellcastingAbility = "wisdom", CasterProgression = "full" };
+        classes.SaveClass(cleric);
+        using ServiceProvider services = TestWindows.Services(classes: classes);
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        window.Button("Classes").Command!.Execute(null);
+        TestWindows.Settle();
+        var page = (ClassesViewModel)Page(window)!;
+        page.SelectedClass = page.ClassList.Single(found => found.Name == "Cleric");
+        TestWindows.Settle();
+
+        window.Button("Edit").Command!.Execute(null);
+        TestWindows.Settle();
+        var editor = (ClassEditorViewModel)Page(window)!;
+        Assert.False(editor.IsDirty);
+
+        editor.Skills = "Choose 2 from History, Insight";
+        TestWindows.Settle();
+        window.Button("Save").Command!.Execute(null);
+        TestWindows.Settle();
+
+        CharacterClass saved = classes.GetClasses().Single(found => found.Id == cleric.Id);
+        Assert.Equal(("wisdom", "full", "phb"), (saved.SpellcastingAbility, saved.CasterProgression, saved.Source));
+        Assert.False(editor.IsDirty);
+        window.Close();
+    });
+
     private static PageViewModel? Page(MainWindow window) => ((ShellViewModel)window.DataContext!).Navigation.CurrentPage;
 
     private static InMemoryCharacterClassRepository Classes()

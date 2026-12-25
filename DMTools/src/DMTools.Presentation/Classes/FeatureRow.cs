@@ -40,12 +40,12 @@ public sealed partial class FeatureRow : ObservableObject
     /// <summary>"3rd".</summary>
     public string LevelText => Ordinal.Of(Level);
 
-    /// <summary>The feature to store: a name left empty is "Feature".</summary>
+    /// <summary>The feature to store, trimmed: a name left empty is "Feature".</summary>
     public ClassFeature ToFeature() => new()
     {
         Level = Level,
         Name = string.IsNullOrWhiteSpace(Name) ? DefaultName : Name.Trim(),
-        Description = Description.Text,
+        Description = Description.Text.Trim(),
         GainsSubclassFeature = GainsSubclassFeature,
     };
 

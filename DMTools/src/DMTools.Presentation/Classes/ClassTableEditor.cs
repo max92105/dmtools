@@ -18,6 +18,9 @@ public sealed partial class ClassTableEditor : ObservableObject
 
     private readonly IDialogService _dialogs;
 
+    /// <summary>Several columns change at once (loading, spell slots): one Changed at the end.</summary>
+    private bool _isChangingMany;
+
     public ClassTableEditor(IDialogService dialogs)
     {
         _dialogs = dialogs;
@@ -48,12 +51,14 @@ public sealed partial class ClassTableEditor : ObservableObject
     /// <summary>Replaces the columns with those stored.</summary>
     public void Load(IEnumerable<ClassTableColumn> columns)
     {
-        Columns.Clear();
-        foreach (ClassTableColumn column in columns)
+        ChangeMany(() =>
         {
-            Columns.Add(TableColumn.From(column));
-        }
-
+            Columns.Clear();
+            foreach (ClassTableColumn column in columns)
+            {
+                Columns.Add(TableColumn.From(column));
+            }
+        });
         SelectedColumn = null;
         ColumnName = "";
     }
@@ -117,11 +122,29 @@ public sealed partial class ClassTableEditor : ObservableObject
             .. Columns.Where(column => column.IsSpellSlot),
             .. SpellSlotLevels.Where(level => !present.Contains(level)).Select(level => TableColumn.New(level, ClassTableColumn.SpellSlotsGroup)),
         ];
-        foreach (TableColumn slot in slots.OrderBy(column => IndexOfLevel(column.Name)))
+        ChangeMany(() =>
         {
-            Columns.Remove(slot);
-            Columns.Add(slot);
+            foreach (TableColumn slot in slots.OrderBy(column => IndexOfLevel(column.Name)))
+            {
+                Columns.Remove(slot);
+                Columns.Add(slot);
+            }
+        });
+    }
+
+    private void ChangeMany(Action change)
+    {
+        _isChangingMany = true;
+        try
+        {
+            change();
         }
+        finally
+        {
+            _isChangingMany = false;
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private static int IndexOfLevel(string name)
@@ -157,7 +180,10 @@ public sealed partial class ClassTableEditor : ObservableObject
             column.ValueChanged += OnValueChanged;
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        if (!_isChangingMany)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void OnValueChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);

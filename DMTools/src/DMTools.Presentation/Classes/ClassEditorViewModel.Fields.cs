@@ -76,11 +76,11 @@ public sealed partial class ClassEditorViewModel
     [ObservableProperty]
     public partial string CasterProgression { get; set; }
 
-    [ObservableProperty]
-    public partial string StartingEquipment { get; set; }
+    /// <summary>A class's starting equipment (printed as book text: bullets, options).</summary>
+    public FormattedText StartingEquipment { get; } = new();
 
-    [ObservableProperty]
-    public partial string Multiclassing { get; set; }
+    /// <summary>A class's multiclassing rules (printed as book text).</summary>
+    public FormattedText Multiclassing { get; } = new();
 
     public FormattedText Description { get; } = new();
 

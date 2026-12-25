@@ -9,7 +9,8 @@ namespace DMTools.App.Views.Classes;
 
 /// <summary>
 /// The classes and subclasses. Choosing the class shown again, while one of its subclasses is shown, shows the class (a
-/// list does not report the same selection twice). A double click or Enter edits, the Delete key deletes.
+/// list does not report the same selection twice). A double click or Enter edits, the Delete key deletes: in the classes
+/// list the class, in the subclasses list the subclass.
 /// </summary>
 internal sealed partial class ClassesView : UserControl
 {
@@ -17,7 +18,7 @@ internal sealed partial class ClassesView : UserControl
     {
         InitializeComponent();
         ClassList.AddHandler(PointerReleasedEvent, OnClassClicked, RoutingStrategies.Bubble, handledEventsToo: true);
-        ListKeys.Attach(ClassList, () => Page?.EditCommand, () => Page?.DeleteCommand);
+        ListKeys.Attach(ClassList, () => Page?.EditClassCommand, () => Page?.DeleteClassCommand);
         ListKeys.Attach(SubclassList, () => Page?.EditCommand, () => Page?.DeleteCommand);
     }
 
