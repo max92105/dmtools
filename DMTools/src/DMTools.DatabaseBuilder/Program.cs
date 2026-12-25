@@ -14,6 +14,7 @@ public static class Program
             new MigrateCommand(tool),
             new BuildCommand(tool),
             new ImportSqliteCommand(tool),
+            new CompareCommand(tool),
         };
         return root.Parse(args).Invoke();
     }

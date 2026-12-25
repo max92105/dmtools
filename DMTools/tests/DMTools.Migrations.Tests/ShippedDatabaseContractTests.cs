@@ -76,6 +76,24 @@ public sealed class ShippedDatabaseContractTests
         Assert.Empty(before.Where(document => after[document.Key] != document.Value).Select(document => document.Key + " | " + document.Value + " | " + after[document.Key]));
     }
 
+    /// <summary>
+    /// The shipped database records these: a renumbered one would import the books a second time, and one dropped would
+    /// pass the other tests unnoticed. They are frozen, whatever their code becomes.
+    /// </summary>
+    [Fact]
+    public void The_build_only_migrations_keep_their_versions_and_descriptions() =>
+        Assert.Equal(
+        [
+            (1536196904L, "Initial import of SRD monsters, characteristics, skills, special abilities and actions"),
+            (1794787200L, "Import the 5e.tools bestiary (all sources, with lair actions and copies resolved)"),
+            (1794787300L, "Import the 5e.tools items and the DMG loot tables"),
+            (1794787400L, "Import the 5e.tools spells and feats, and the DMG treasure tables"),
+            (1794787500L, "Import the 5e.tools classes and subclasses"),
+            (1794787600L, "Import the missing 5e.tools items (all books, magic variants, mundane item groups)"),
+            (1794788000L, "Classes: keep the book layout of their text (headings, sidebars, quotes)"),
+        ],
+        MigrationCatalog.In(FiveEToolsMigrations.Assembly).OrderBy(migration => migration.Version).Select(migration => (migration.Version, migration.Description)));
+
     [Fact]
     public void DM_Tools_never_ships_the_build_only_migrations()
     {

@@ -13,4 +13,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Approved\*.approved.*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

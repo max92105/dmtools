@@ -1,0 +1,162 @@
+{
+  "Monster": {
+    "Id": "(id)",
+    "Name": "Goblin",
+    "Size": "Small",
+    "Type": "Humanoid",
+    "Subtype": "Goblinoid",
+    "Alignment": "Neutral Evil",
+    "ArmorClass": 15,
+    "HitPoints": 7,
+    "HitDice": "2d6",
+    "ChallengeRating": 0.25,
+    "ProficiencyBonus": 0,
+    "LegendaryActionCount": 0,
+    "LairActionsIntro": "",
+    "RegionalEffects": "",
+    "Languages": "Common, Goblin",
+    "ConditionImmunities": "",
+    "Source": "MM",
+    "Speed": "",
+    "Senses": "",
+    "DamageVulnerabilities": "",
+    "DamageResistances": "",
+    "DamageImmunities": ""
+  },
+  "Characteristics": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 8,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 14,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 10,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 10,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 8,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 8,
+      "SavingThrowBonus": 0
+    }
+  ],
+  "Skills": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SkillId": "(id)",
+      "Bonus": 6
+    }
+  ],
+  "SpecialAbilities": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Nimble Escape",
+      "Description": "The goblin can take the Disengage or Hide action as a bonus action on each of its turns.",
+      "AttackBonus": 0,
+      "SortOrder": 0
+    }
+  ],
+  "Actions": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Scimitar",
+      "Description": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": false,
+      "Range": "Melee (5 ft.)",
+      "AttackAbility": "",
+      "AttackBonus": 4,
+      "OverrideAttackBonus": true,
+      "DamageDice": "1d6",
+      "DamageBonus": 2,
+      "DamageType": "Slashing",
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Shortbow",
+      "Description": "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": false,
+      "Range": "Ranged (80/320 ft.)",
+      "AttackAbility": "",
+      "AttackBonus": 4,
+      "OverrideAttackBonus": true,
+      "DamageDice": "1d6",
+      "DamageBonus": 2,
+      "DamageType": "Piercing",
+      "SortOrder": 1
+    }
+  ],
+  "ArmorClassEntries": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Label": "Leather armor, shield",
+      "Value": 15,
+      "SortOrder": 0
+    }
+  ],
+  "Speeds": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SpeedType": "Walk",
+      "Value": 30,
+      "SortOrder": 0
+    }
+  ],
+  "Senses": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SenseType": "Darkvision",
+      "Value": 60,
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SenseType": "Passive Perception",
+      "Value": 9,
+      "SortOrder": 1
+    }
+  ],
+  "DamageModifiers": [],
+  "Warnings": []
+}

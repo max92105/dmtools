@@ -1,0 +1,14 @@
+{
+  "Id": "(id)",
+  "Name": "Longsword",
+  "Source": "PHB",
+  "Category": "Weapon",
+  "Rarity": "Mundane",
+  "IsMagic": false,
+  "RequiresAttunement": false,
+  "AttunementNote": "",
+  "ValueGp": 15.0,
+  "Weight": 3.0,
+  "Properties": "1d8 slashing, versatile (1d10)",
+  "Description": ""
+}

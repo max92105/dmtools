@@ -1,0 +1,14 @@
+{
+  "Id": "(id)",
+  "Name": "+1 Longsword",
+  "Source": "DMG",
+  "Category": "Weapon",
+  "Rarity": "Uncommon",
+  "IsMagic": true,
+  "RequiresAttunement": false,
+  "AttunementNote": "",
+  "ValueGp": null,
+  "Weight": 3.0,
+  "Properties": "1d8 slashing, versatile (1d10)",
+  "Description": "You have a +1 bonus to attack and damage rolls made with this magic weapon."
+}

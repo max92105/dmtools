@@ -1,0 +1,366 @@
+{
+  "Monster": {
+    "Id": "(id)",
+    "Name": "Lich",
+    "Size": "Medium",
+    "Type": "Undead",
+    "Subtype": "",
+    "Alignment": "Any Evil Alignment",
+    "ArmorClass": 17,
+    "HitPoints": 135,
+    "HitDice": "18d8 + 54",
+    "ChallengeRating": 21.0,
+    "ProficiencyBonus": 0,
+    "LegendaryActionCount": 3,
+    "LairActionsIntro": "On initiative count 20 (losing initiative ties), the lich can take a lair action to cause one of the following magical effects; the lich can't use the same effect two rounds in a row:",
+    "RegionalEffects": "",
+    "Languages": "Common plus up to five other languages",
+    "ConditionImmunities": "Charmed, Exhaustion, Frightened, Paralyzed, Poisoned",
+    "Source": "MM",
+    "Speed": "",
+    "Senses": "",
+    "DamageVulnerabilities": "",
+    "DamageResistances": "",
+    "DamageImmunities": ""
+  },
+  "Characteristics": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 11,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 16,
+      "SavingThrowBonus": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 16,
+      "SavingThrowBonus": 10
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 20,
+      "SavingThrowBonus": 12
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 14,
+      "SavingThrowBonus": 9
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "AbilityId": "(id)",
+      "Score": 16,
+      "SavingThrowBonus": 0
+    }
+  ],
+  "Skills": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SkillId": "(id)",
+      "Bonus": 19
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SkillId": "(id)",
+      "Bonus": 12
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SkillId": "(id)",
+      "Bonus": 9
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SkillId": "(id)",
+      "Bonus": 9
+    }
+  ],
+  "SpecialAbilities": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Legendary Resistance (3/Day)",
+      "Description": "If the lich fails a saving throw, it can choose to succeed instead.",
+      "AttackBonus": 0,
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Rejuvenation",
+      "Description": "If it has a phylactery, a destroyed lich gains a new body in 1d10 days, regaining all its hit points and becoming active again. The new body appears within 5 feet of the phylactery.",
+      "AttackBonus": 0,
+      "SortOrder": 1
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Turn Resistance",
+      "Description": "The lich has advantage on saving throws against any effect that turns undead.",
+      "AttackBonus": 0,
+      "SortOrder": 2
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Spellcasting",
+      "Description": "The lich is an 18th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 20, +12 to hit with spell attacks). The lich has the following wizard spells prepared:\nCantrips (at will): mage hand, prestidigitation, ray of frost\n1st level (4 slots): detect magic, magic missile, shield, thunderwave\n2nd level (3 slots): detect thoughts, invisibility, Melf's acid arrow, mirror image\n3rd level (3 slots): animate dead, counterspell, dispel magic, fireball\n4th level (3 slots): blight, dimension door\n5th level (3 slots): cloudkill, scrying\n6th level (1 slot): disintegrate, globe of invulnerability\n7th level (1 slot): finger of death, plane shift\n8th level (1 slot): dominate monster, power word stun\n9th level (1 slot): power word kill",
+      "AttackBonus": 0,
+      "SortOrder": 3
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Challenge",
+      "Description": "21 (22 when encountered in its lair).",
+      "AttackBonus": 0,
+      "SortOrder": 4
+    }
+  ],
+  "Actions": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Paralyzing Touch",
+      "Description": "Melee Spell Attack: +12 to hit, reach 5 ft., one creature. Hit: 10 (3d6) cold damage. The target must succeed on a DC 18 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": false,
+      "Range": "Melee (5 ft.)",
+      "AttackAbility": "",
+      "AttackBonus": 12,
+      "OverrideAttackBonus": true,
+      "DamageDice": "3d6",
+      "DamageBonus": 0,
+      "DamageType": "Cold",
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Cantrip",
+      "Description": "The lich casts a cantrip.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": true,
+      "IsLair": false,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 1
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Paralyzing Touch (Costs 2 Actions)",
+      "Description": "The lich uses its Paralyzing Touch.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": true,
+      "IsLair": false,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 2
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Frightening Gaze (Costs 2 Actions)",
+      "Description": "The lich fixes its gaze on one creature it can see within 10 feet of it. The target must succeed on a DC 18 Wisdom saving throw against this magic or become frightened for 1 minute. The frightened target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a target's saving throw is successful or the effect ends for it, the target is immune to the lich's gaze for the next 24 hours.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": true,
+      "IsLair": false,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 3
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Disrupt Life (Costs 3 Actions)",
+      "Description": "Each non-undead creature within 20 feet of the lich must make a DC 18 Constitution saving throw against this magic, taking 21 (6d6) necrotic damage on a failed save, or half as much damage on a successful one.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": true,
+      "IsLair": false,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 4
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Lair Action 1",
+      "Description": "The lich rolls a d8 and regains a spell slot of that level or lower. If it has no spent spell slots of that level or lower, nothing happens.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": true,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 5
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Lair Action 2",
+      "Description": "The lich targets one creature it can see within 30 feet of it. A crackling cord of negative energy tethers the lich to the target. Whenever the lich takes damage, the target must make a DC 18 Constitution saving throw. On a failed save, the lich takes half the damage (rounded down), and the target takes the remaining damage. This tether lasts until initiative count 20 on the next round or until the lich or the target is no longer in the lich's lair.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": true,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 6
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Name": "Lair Action 3",
+      "Description": "The lich calls forth the spirits of creatures that died in its lair. These apparitions materialize and attack one creature that the lich can see within 60 feet of it. The target must succeed on a DC 18 Constitution saving throw, taking 52 (15d6) necrotic damage on a failed save, or half as much damage on a success. The apparitions then disappear.",
+      "IsBonus": false,
+      "IsReaction": false,
+      "IsLegendary": false,
+      "IsLair": true,
+      "Range": "",
+      "AttackAbility": "",
+      "AttackBonus": 0,
+      "OverrideAttackBonus": false,
+      "DamageDice": "",
+      "DamageBonus": 0,
+      "DamageType": "",
+      "SortOrder": 7
+    }
+  ],
+  "ArmorClassEntries": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "Label": "Natural armor",
+      "Value": 17,
+      "SortOrder": 0
+    }
+  ],
+  "Speeds": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SpeedType": "Walk",
+      "Value": 30,
+      "SortOrder": 0
+    }
+  ],
+  "Senses": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SenseType": "Truesight",
+      "Value": 120,
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "SenseType": "Passive Perception",
+      "Value": 19,
+      "SortOrder": 1
+    }
+  ],
+  "DamageModifiers": [
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "DamageType": "Cold",
+      "ModifierType": "Resistance",
+      "DiceCount": 6,
+      "DiceSize": 6,
+      "SortOrder": 0
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "DamageType": "Lightning",
+      "ModifierType": "Resistance",
+      "DiceCount": 6,
+      "DiceSize": 6,
+      "SortOrder": 1
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "DamageType": "Necrotic",
+      "ModifierType": "Resistance",
+      "DiceCount": 6,
+      "DiceSize": 6,
+      "SortOrder": 2
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "DamageType": "Poison",
+      "ModifierType": "Immunity",
+      "DiceCount": 0,
+      "DiceSize": 0,
+      "SortOrder": 3
+    },
+    {
+      "Id": "(id)",
+      "MonsterId": "(id)",
+      "DamageType": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks",
+      "ModifierType": "Immunity",
+      "DiceCount": 0,
+      "DiceSize": 0,
+      "SortOrder": 4
+    }
+  ],
+  "Warnings": []
+}

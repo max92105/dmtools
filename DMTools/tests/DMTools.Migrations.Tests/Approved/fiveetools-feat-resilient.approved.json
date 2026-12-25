@@ -1,0 +1,8 @@
+{
+  "Id": "(id)",
+  "Name": "Resilient",
+  "Source": "PHB",
+  "Prerequisite": null,
+  "AbilityIncrease": "+1 to one ability score of your choice",
+  "Description": "Choose one ability score. You gain the following benefits:\n• You gain proficiency in saving throws using the chosen ability."
+}

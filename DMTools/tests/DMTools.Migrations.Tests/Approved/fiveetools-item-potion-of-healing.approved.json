@@ -1,0 +1,14 @@
+{
+  "Id": "(id)",
+  "Name": "Potion of Healing",
+  "Source": "DMG",
+  "Category": "Potion",
+  "Rarity": "Common",
+  "IsMagic": true,
+  "RequiresAttunement": false,
+  "AttunementNote": "",
+  "ValueGp": 50.0,
+  "Weight": 0.5,
+  "Properties": "",
+  "Description": "You regain 2d4 + 2 hit points when you drink this potion. The potion's red liquid glimmers when agitated."
+}
