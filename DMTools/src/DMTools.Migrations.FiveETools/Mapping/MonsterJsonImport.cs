@@ -3,6 +3,7 @@
 #pragma warning disable
 
 ﻿using System;
+using DMTools.Migrations.FiveETools.Mapping;
 using System.Collections.Generic;
 
 namespace DMTools.Migrations.FiveETools

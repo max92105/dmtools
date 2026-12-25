@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Newtonsoft.Json.Linq;
 
 namespace DMTools.Migrations.FiveETools.Mapping;
 
@@ -26,6 +27,9 @@ public static partial class FiveEToolsText
         string trimmed = (text ?? "").Trim();
         return trimmed.Length == 0 ? trimmed : char.ToUpperInvariant(trimmed[0]) + trimmed[1..];
     }
+
+    /// <summary>A JSON value as text, numbers written the invariant way ("13", "1.5").</summary>
+    internal static string ValueText(JToken? token) => token is JValue value ? value.ToString(CultureInfo.InvariantCulture) : token?.ToString() ?? "";
 
     /// <summary>"a, b, and c" (5e.tools joinConjunct).</summary>
     public static string JoinConjunct(IList<string> items, string conjunction = "and")

@@ -2,6 +2,7 @@
 #nullable disable
 #pragma warning disable
 
+using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.Domain;
 using DMTools.Domain.Classes;
 using DMTools.Domain.Feats;
