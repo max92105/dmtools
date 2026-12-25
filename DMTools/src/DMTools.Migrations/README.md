@@ -10,8 +10,7 @@ of content and every change to it lives in the database, and gets there through 
 | Shipped database | `database/DmToolDatabase.db` in the solution (Git LFS); installed next to the program in `Database/` | The database builder (`DMTools.DatabaseBuilder`) |
 | A user's database | `%LocalAppData%\DMTools\DmToolDatabase.db` (Windows), `~/Library/Application Support/DMTools` (macOS), `~/.local/share/DMTools` (Linux) | DM Tools |
 
-On first launch, DM Tools copies the shipped database to the user's folder. If DM Tools 1.1 left one in
-`C:\Program Files\DMTools`, it copies that one instead, so nothing is lost.
+On first launch, DM Tools copies the shipped database to the user's folder.
 
 At every launch, DM Tools applies the migrations the user's database doesn't have yet. Before doing so, it saves a
 copy as `DmToolDatabase.before-update.db` (`DMTools.Persistence`, `DatabaseInitializer`).

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using DMTools.Infrastructure.Processes;
 using DMTools.TestKit;
 
@@ -36,25 +35,6 @@ public sealed class SingleInstanceLockTests : IDisposable
         using SingleInstanceLock? taken = SingleInstanceLock.TryTake(newFolder);
 
         Assert.True(File.Exists(Path.Combine(newFolder, SingleInstanceLock.FileName)));
-    }
-
-    [Fact]
-    public void Another_copy_of_this_program_is_not_taken_for_the_WPF_app()
-    {
-        using Process current = Process.GetCurrentProcess();
-
-        Assert.True(SingleInstanceLock.IsSameProgram(current, Environment.ProcessPath));
-        Assert.False(SingleInstanceLock.IsSameProgram(current, Path.Combine(Path.GetTempPath(), "DMTools.exe")));
-        Assert.False(SingleInstanceLock.IsSameProgram(current, null));
-    }
-
-    [Fact]
-    public void The_WPF_app_is_looked_for_only_on_Windows()
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Assert.False(SingleInstanceLock.IsOlderWindowsAppRunning());
-        }
     }
 
     public void Dispose() => _dataFolder.Dispose();

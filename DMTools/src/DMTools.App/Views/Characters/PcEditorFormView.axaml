@@ -17,22 +17,22 @@
       </StackPanel>
       <StackPanel Grid.Column="2" Classes="field">
         <TextBlock Classes="label" Text="ARMOR CLASS" />
-        <controls:WholeNumberBox Value="{Binding ArmorClass}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Armor class" />
+        <controls:WholeNumberBox Value="{Binding ArmorClass}" AutomationProperties.Name="Armor class" />
       </StackPanel>
     </Grid>
     <Grid ColumnDefinitions="*,16,*">
       <StackPanel Classes="field">
         <TextBlock Classes="label" Text="INITIATIVE BONUS" />
-        <controls:WholeNumberBox Value="{Binding InitiativeBonus}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Initiative bonus" />
+        <controls:WholeNumberBox Value="{Binding InitiativeBonus}" AutomationProperties.Name="Initiative bonus" />
       </StackPanel>
       <StackPanel Grid.Column="2" Classes="field">
         <TextBlock Classes="label" Text="PASSIVE PERCEPTION" />
-        <controls:WholeNumberBox Value="{Binding PassivePerception}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Passive perception" />
+        <controls:WholeNumberBox Value="{Binding PassivePerception}" AutomationProperties.Name="Passive perception" />
       </StackPanel>
     </Grid>
     <StackPanel Classes="field">
       <TextBlock Classes="label" Text="MAX HP" />
-      <controls:WholeNumberBox Value="{Binding MaxHp}" Minimum="0" Maximum="32767" AutomationProperties.Name="Max HP" />
+      <controls:WholeNumberBox Value="{Binding MaxHp}" Minimum="0" AutomationProperties.Name="Max HP" />
     </StackPanel>
   </StackPanel>
 </UserControl>

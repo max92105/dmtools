@@ -14,7 +14,7 @@ using DMTools.Presentation.Races;
 
 namespace DMTools.Presentation.MainMenu;
 
-/// <summary>The first page: the screens of DM Tools, in the order of the Windows app's menu.</summary>
+/// <summary>The first page: the screens of DM Tools, in the order of DM Tools 1.x's menu.</summary>
 public sealed class MainMenuViewModel(INavigationService navigation) : PageViewModel
 {
     public override string Title => "Main Menu";

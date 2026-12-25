@@ -12,7 +12,6 @@ public interface IPlayerCharacterRepository
     PlayerCharacter? Find(Guid playerCharacterId);
 
     /// <summary>Creates or updates a player character.</summary>
-    /// <exception cref="ArgumentException">A number does not fit 16 bits (<see cref="Monsters.DmTools1NumberLimits"/>).</exception>
     void Save(PlayerCharacter playerCharacter);
 
     void Delete(Guid playerCharacterId);

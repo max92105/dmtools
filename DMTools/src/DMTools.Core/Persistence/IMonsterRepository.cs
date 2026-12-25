@@ -20,7 +20,7 @@ public interface IMonsterRepository
     /// each list is kept (Multiattack first among the actions), and the monster's armor class becomes the first armor
     /// class entry's.
     /// </summary>
-    /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits (<see cref="Monsters.DmTools1NumberLimits"/>).</exception>
+    /// <exception cref="ArgumentException">A part belongs to another monster, or a number does not fit 16 bits (<see cref="Monsters.ArchiveNumberLimits"/>).</exception>
     void Save(MonsterStatBlock statBlock);
 
     /// <summary>Saves the stat blocks as <see cref="Save"/> does, all of them or none (one transaction).</summary>

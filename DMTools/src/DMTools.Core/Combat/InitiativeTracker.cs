@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using DMTools.Core.Loot;
+using DMTools.Domain;
 using DMTools.Domain.Characters;
 using DMTools.Domain.Combat;
 
@@ -10,7 +11,7 @@ namespace DMTools.Core.Combat;
 /// <summary>
 /// The fight in progress, as DM Tools 1.x's Initiative Manager runs it: combatants by initiative (ties in their order of
 /// arrival), monsters and characters joining, the turn moving round, rerolls, damage and healing (a monster at 0 HP
-/// leaves the fight), conditions and exhaustion. Its numbers stay within 16 bits: the WPF app reads the fight saved.
+/// leaves the fight), conditions and exhaustion. Its numbers stay within <see cref="WholeNumbers"/>.
 /// </summary>
 public sealed partial class InitiativeTracker
 {
@@ -182,7 +183,7 @@ public sealed partial class InitiativeTracker
     public static void Heal(InitiativeEntry entry, int amount)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        int most = entry.MaxHitPoints > 0 ? entry.MaxHitPoints : short.MaxValue;
+        int most = entry.MaxHitPoints > 0 ? entry.MaxHitPoints : WholeNumbers.Max;
         entry.HitPoints = (int)Math.Min(most, (long)entry.HitPoints + Math.Max(0, amount));
     }
 
@@ -250,8 +251,8 @@ public sealed partial class InitiativeTracker
     /// <summary>The highest wave of monsters in the fight; 0 when there is none.</summary>
     public int HighestWave => _entries.Where(entry => entry.MonsterId != Guid.Empty).Select(entry => entry.Wave).DefaultIfEmpty(0).Max();
 
-    /// <summary>A number the WPF app can read (16 bits).</summary>
-    public static int Fit(int number) => Math.Clamp(number, short.MinValue, short.MaxValue);
+    /// <summary>The number within <see cref="WholeNumbers"/>.</summary>
+    public static int Fit(int number) => Math.Clamp(number, WholeNumbers.Min, WholeNumbers.Max);
 
     private static string NameOf(MonsterArrival arrival, int number)
     {

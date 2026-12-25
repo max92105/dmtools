@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <!-- Gelasio, the font of the Windows app's Georgia text: the files built into DMTools.Core (SIL OFL). -->
+    <!-- Gelasio, the font of DM Tools 1.x's Georgia text: the files built into DMTools.Core (SIL OFL). -->
     <AvaloniaResource Include="..\DMTools.Core\Fonts\*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
     <!-- The database installed with DM Tools: the first database of a new user (DatabaseInitializer). -->
     <Content Include="..\..\database\DmToolDatabase.db" Link="Database\DmToolDatabase.db" CopyToOutputDirectory="PreserveNewest" />

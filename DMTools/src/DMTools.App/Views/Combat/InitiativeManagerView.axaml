@@ -22,11 +22,11 @@
           <Grid ColumnDefinitions="*,8,*">
             <StackPanel Classes="field">
               <TextBlock Classes="label" Text="HP" />
-              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" Maximum="32767" AutomationProperties.Name="Hit points" />
+              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" AutomationProperties.Name="Hit points" />
             </StackPanel>
             <StackPanel Grid.Column="2" Classes="field">
               <TextBlock Classes="label" Text="AC" />
-              <controls:WholeNumberBox Value="{Binding ArmorClass}" Minimum="-32768" Maximum="32767" AutomationProperties.Name="Armor class" />
+              <controls:WholeNumberBox Value="{Binding ArmorClass}" AutomationProperties.Name="Armor class" />
             </StackPanel>
           </Grid>
           <StackPanel Classes="field">

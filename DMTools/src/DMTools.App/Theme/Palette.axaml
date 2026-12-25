@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- The colours and font of DM Tools, those of the Windows app: amber on near-black, parchment text, Georgia's
+  <!-- The colours and font of DM Tools, those of DM Tools 1.x: amber on near-black, parchment text, Georgia's
        measurements (Gelasio). -->
   <Color x:Key="AmberColor">#E69A28</Color>
   <Color x:Key="WindowColor">#100800</Color>

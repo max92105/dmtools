@@ -39,7 +39,7 @@ internal sealed class DesktopStartup : IDisposable
         try
         {
             folders = UserFolders.ForCurrentUser();
-            _oneAtATime = SingleInstanceLock.IsOlderWindowsAppRunning() ? null : SingleInstanceLock.TryTake(folders.Root);
+            _oneAtATime = SingleInstanceLock.TryTake(folders.Root);
             if (_oneAtATime is null)
             {
                 return AlreadyOpenWindow(desktop, isSmokeRun);

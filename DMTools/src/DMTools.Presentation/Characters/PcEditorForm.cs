@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using DMTools.Domain;
 using DMTools.Domain.Characters;
 using DMTools.Presentation.Dialogs;
 using DMTools.Presentation.Editing;
@@ -14,8 +15,6 @@ public sealed partial class PcEditorForm : ObservableObject, IDialogForm
     public const string NoName = "Give the character a name.";
     public const int MinLevel = 1;
     public const int MaxLevel = 20;
-    public const int MinNumber = short.MinValue;
-    public const int MaxNumber = short.MaxValue;
 
     private readonly PlayerCharacter _loaded;
 
@@ -75,10 +74,10 @@ public sealed partial class PcEditorForm : ObservableObject, IDialogForm
         PlayerCharacter character = Copies.Of(_loaded);
         character.Name = CharacterName.Trim();
         character.Level = Math.Clamp(Level, MinLevel, MaxLevel);
-        character.ArmorClass = Math.Clamp(ArmorClass, MinNumber, MaxNumber);
-        character.InitiativeBonus = Math.Clamp(InitiativeBonus, MinNumber, MaxNumber);
-        character.PassivePerception = Math.Clamp(PassivePerception, MinNumber, MaxNumber);
-        character.MaxHp = Math.Clamp(MaxHp, 0, MaxNumber);
+        character.ArmorClass = Math.Clamp(ArmorClass, WholeNumbers.Min, WholeNumbers.Max);
+        character.InitiativeBonus = Math.Clamp(InitiativeBonus, WholeNumbers.Min, WholeNumbers.Max);
+        character.PassivePerception = Math.Clamp(PassivePerception, WholeNumbers.Min, WholeNumbers.Max);
+        character.MaxHp = Math.Clamp(MaxHp, 0, WholeNumbers.Max);
         return character;
     }
 }

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using DMTools.Core.Monsters;
 using DMTools.Core.Persistence;
 using DMTools.Domain.Characters;
 
@@ -16,11 +15,7 @@ public sealed class InMemoryPlayerCharacterRepository : IPlayerCharacterReposito
     public PlayerCharacter? Find(Guid playerCharacterId) =>
         _characters.TryGetValue(playerCharacterId, out PlayerCharacter? character) ? Copy(character) : null;
 
-    public void Save(PlayerCharacter playerCharacter)
-    {
-        DmTools1NumberLimits.EnsureFits(playerCharacter);
-        _characters[playerCharacter.Id] = Copy(playerCharacter);
-    }
+    public void Save(PlayerCharacter playerCharacter) => _characters[playerCharacter.Id] = Copy(playerCharacter);
 
     public void Delete(Guid playerCharacterId) => _characters.Remove(playerCharacterId);
 

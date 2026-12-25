@@ -23,7 +23,7 @@ public static class MonsterProblems
             problems.Add(NoArmorClass);
         }
 
-        problems.AddRange(DmTools1NumberLimits.Problems(statBlock));
+        problems.AddRange(ArchiveNumberLimits.Problems(statBlock));
         return problems;
     }
 }

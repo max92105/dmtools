@@ -7,8 +7,7 @@ namespace DMTools.Persistence.Initialization;
 /// <summary>
 /// Prepares the user's database when DM Tools starts.
 /// <list type="number">
-/// <item>On first launch, creates it: a copy of an earlier database when there is one
-/// (<see cref="DatabaseLocation.FirstCopySourcePath"/>: DM Tools 1.1's), else of the database installed with DM Tools.</item>
+/// <item>On first launch, creates it: a copy of the database installed with DM Tools.</item>
 /// <item>Refuses a database a newer DM Tools opened (<see cref="NewerDatabaseException"/>): this one would drop what the
 /// newer one added. Each DM Tools marks the database with its newest migration; the database builder never does (its own
 /// migrations, the 5eTools imports, are not shipped with the app).</item>
@@ -80,12 +79,6 @@ public sealed partial class DatabaseInitializer(
     private DatabaseCreation CreateDatabase()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(location.DatabasePath))!);
-
-        if (location.FirstCopySourcePath is { } earlierPath && File.Exists(earlierPath))
-        {
-            CopyAsUserDatabase(earlierPath);
-            return DatabaseCreation.CopiedFromEarlierDatabase;
-        }
 
         if (File.Exists(location.ShippedDatabasePath))
         {

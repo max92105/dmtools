@@ -87,7 +87,7 @@ public sealed class MonsterRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void A_number_too_large_for_the_WPF_app_is_refused_and_nothing_is_saved()
+    public void A_number_too_large_for_a_monster_archive_is_refused_and_nothing_is_saved()
     {
         MonsterStatBlock goblin = Goblin();
         goblin.Monster.HitPoints = 40_000;

@@ -33,7 +33,7 @@ public sealed class MonsterArchive(IMonsterRepository monsters, IMonsterTypeRepo
             throw new InvalidDataException("The archive has no monster.");
         }
 
-        List<string> problems = [.. statBlocks.SelectMany(DmTools1NumberLimits.Problems)];
+        List<string> problems = [.. statBlocks.SelectMany(ArchiveNumberLimits.Problems)];
         if (problems.Count > 0)
         {
             throw new InvalidDataException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems));

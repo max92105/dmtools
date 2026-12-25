@@ -54,8 +54,8 @@ internal sealed class MonsterRepository(DatabaseConnection connection) : IMonste
     {
         EnsurePartsBelongToTheMonster(statBlock);
 
-        // The WPF app shares the database until it is replaced, and keeps these numbers in 16 bits.
-        DmTools1NumberLimits.EnsureFits(statBlock);
+        // Monster archives keep these numbers in 16 bits: a monster that does not fit could not be given to a friend.
+        ArchiveNumberLimits.EnsureFits(statBlock);
         statBlock.Traits.NumberInOrder();
         statBlock.Actions.OrderBy(action => action.IsMultiattack() ? 0 : 1).NumberInOrder();
         statBlock.Speeds.NumberInOrder();

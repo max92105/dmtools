@@ -1,14 +1,13 @@
-using DMTools.Domain.Characters;
-using DMTools.Domain.Combat;
+using DMTools.Domain;
 using DMTools.Domain.Monsters;
 
 namespace DMTools.Core.Monsters;
 
 /// <summary>
-/// The numbers of a stat block or a player character that DM Tools 1.x keeps in 16 bits (up to 32,767): its archives
-/// write them that way, and the WPF app, which shares the database until it is replaced, cannot read a larger one.
+/// The numbers of a stat block, which monster archives write in 16 bits (<see cref="WholeNumbers"/>, up to 32,767) as DM
+/// Tools 1.x reads them: a monster with a larger one could not be given to a friend.
 /// </summary>
-public static class DmTools1NumberLimits
+public static class ArchiveNumberLimits
 {
     /// <summary>What does not fit, in plain words ("Goblin: hit points (40000)"); empty when everything fits.</summary>
     public static IReadOnlyList<string> Problems(MonsterStatBlock statBlock)
@@ -20,22 +19,8 @@ public static class DmTools1NumberLimits
     /// <exception cref="ArgumentException">A number does not fit.</exception>
     public static void EnsureFits(MonsterStatBlock statBlock) => ThrowIfAny(Problems(statBlock), nameof(statBlock));
 
-    /// <exception cref="ArgumentException">A number does not fit.</exception>
-    public static void EnsureFits(PlayerCharacter character)
-    {
-        ArgumentNullException.ThrowIfNull(character);
-        ThrowIfAny(ProblemsOf(character.Name, Numbers(character)), nameof(character));
-    }
-
-    /// <exception cref="ArgumentException">A number of a combatant does not fit.</exception>
-    public static void EnsureFits(IEnumerable<InitiativeEntry> fight)
-    {
-        ArgumentNullException.ThrowIfNull(fight);
-        ThrowIfAny([.. fight.SelectMany(entry => ProblemsOf(entry.Name, Numbers(entry)))], nameof(fight));
-    }
-
     private static List<string> ProblemsOf(string name, IEnumerable<(string What, int Value)> numbers) =>
-        [.. numbers.Where(number => number.Value is < short.MinValue or > short.MaxValue).Select(number => $"{name}: {number.What} ({number.Value})")];
+        [.. numbers.Where(number => number.Value is < WholeNumbers.Min or > WholeNumbers.Max).Select(number => $"{name}: {number.What} ({number.Value})")];
 
     private static void ThrowIfAny(IReadOnlyList<string> problems, string parameterName)
     {
@@ -44,19 +29,6 @@ public static class DmTools1NumberLimits
             throw new ArgumentException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems), parameterName);
         }
     }
-
-    // The numbers 1.x keeps in 16 bits in a fight (its initiative, tie breaker, wave and exhaustion are 32 bits).
-    private static IEnumerable<(string What, int Value)> Numbers(InitiativeEntry entry) =>
-    [
-        ("hit points", entry.HitPoints), ("max hit points", entry.MaxHitPoints), ("armor class", entry.ArmorClass),
-        ("dexterity modifier", entry.DexterityModifier),
-    ];
-
-    private static IEnumerable<(string What, int Value)> Numbers(PlayerCharacter character) =>
-    [
-        ("level", character.Level), ("armor class", character.ArmorClass), ("initiative bonus", character.InitiativeBonus),
-        ("max HP", character.MaxHp), ("passive perception", character.PassivePerception),
-    ];
 
     private static IEnumerable<(string What, int Value)> Numbers(MonsterStatBlock statBlock)
     {

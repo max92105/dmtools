@@ -15,7 +15,7 @@ internal static class AppHost
 {
     private const string ApplicationName = "DM Tools";
 
-    /// <param name="folders">The user's DM Tools folder (the log), the same as the Windows app's.</param>
+    /// <param name="folders">The user's DM Tools folder (the database, the log).</param>
     public static IHost Build(UserFolders folders)
     {
         // Empty: a desktop app has no settings files to watch, and its current folder can be anything (the home

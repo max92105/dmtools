@@ -32,7 +32,7 @@ public sealed class InMemoryMonsterRepository : IMonsterRepository
         ArgumentNullException.ThrowIfNull(statBlocks);
         foreach (MonsterStatBlock statBlock in statBlocks)
         {
-            DmTools1NumberLimits.EnsureFits(statBlock);
+            ArchiveNumberLimits.EnsureFits(statBlock);
         }
 
         foreach (MonsterStatBlock statBlock in statBlocks)

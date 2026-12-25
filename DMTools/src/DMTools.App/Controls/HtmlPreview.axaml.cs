@@ -156,7 +156,7 @@ internal sealed partial class HtmlPreview : UserControl
     // The web view keeps its data (cache, settings) in the user's DM Tools folder, never next to the program.
     private static void UseTheUsersDataFolder(object? sender, WebViewEnvironmentRequestedEventArgs e)
     {
-        // A folder of its own: the Windows app's web view, with other options, uses the one above (until phase 7).
+        // A sub-folder: the WPF app's web view, with other options, used the folder itself (its old data may still be there).
         string folder = Path.Combine(UserFolders.ForCurrentUser().WebView, "App");
         switch (e)
         {

@@ -20,19 +20,14 @@ public sealed class DatabaseLocationTests
     }
 
     [Fact]
-    public void Only_Windows_has_a_DM_Tools_1_1_database_to_copy() =>
-        Assert.Equal(OperatingSystem.IsWindows(), DatabaseLocation.ForCurrentUser(AppContext.BaseDirectory).FirstCopySourcePath is not null);
-
-    [Fact]
     public void A_folder_gets_its_own_database_and_the_programs_shipped_one()
     {
-        var folders = new DMTools.Core.UserFolders(Path.Combine("data", "DMTools", "Preview"));
+        var folders = new DMTools.Core.UserFolders(Path.Combine("data", "DMTools"));
 
-        DatabaseLocation location = DatabaseLocation.InFolder(folders, "program", firstCopySourcePath: "earlier.db");
+        DatabaseLocation location = DatabaseLocation.InFolder(folders, "program");
 
         Assert.Equal(new DatabaseLocation(
-            Path.Combine("data", "DMTools", "Preview", DatabaseLocation.FileName),
-            Path.Combine("program", "Database", DatabaseLocation.FileName),
-            "earlier.db"), location);
+            Path.Combine("data", "DMTools", DatabaseLocation.FileName),
+            Path.Combine("program", "Database", DatabaseLocation.FileName)), location);
     }
 }

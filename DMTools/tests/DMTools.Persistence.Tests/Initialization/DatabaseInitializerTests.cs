@@ -34,15 +34,6 @@ public sealed class DatabaseInitializerTests : IDisposable
     }
 
     [Fact]
-    public void First_launch_prefers_the_database_of_DM_Tools_1_1()
-    {
-        DatabaseLocation location = Location(withShippedDatabase: true, withLegacyDatabase: true);
-
-        Assert.Equal(DatabaseCreation.CopiedFromEarlierDatabase, Initialize(location).Creation);
-        Assert.Equal("legacy", OriginOf(location.DatabasePath));
-    }
-
-    [Fact]
     public void Without_the_shipped_database_DM_Tools_starts_empty()
     {
         DatabaseInitializationResult result = Initialize(Location(withShippedDatabase: false));
@@ -136,20 +127,12 @@ public sealed class DatabaseInitializerTests : IDisposable
     private DatabaseInitializationResult Initialize(DatabaseLocation location) =>
         new DatabaseInitializer(location, _migrator, NullLogger<DatabaseInitializer>.Instance).Initialize();
 
-    private DatabaseLocation Location(bool withShippedDatabase, bool withLegacyDatabase = false)
+    private DatabaseLocation Location(bool withShippedDatabase)
     {
-        var location = new DatabaseLocation(
-            _folder.Combine("user/DmToolDatabase.db"),
-            _folder.Combine("program/Database/DmToolDatabase.db"),
-            _folder.Combine("legacy/DmToolDatabase.db"));
+        var location = new DatabaseLocation(_folder.Combine("user/DmToolDatabase.db"), _folder.Combine("program/Database/DmToolDatabase.db"));
         if (withShippedDatabase)
         {
             CreateDatabase(location.ShippedDatabasePath, "shipped");
-        }
-
-        if (withLegacyDatabase)
-        {
-            CreateDatabase(location.FirstCopySourcePath!, "legacy");
         }
 
         return location;

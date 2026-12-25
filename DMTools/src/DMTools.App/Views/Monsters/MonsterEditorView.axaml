@@ -71,7 +71,7 @@
           <Grid ColumnDefinitions="Auto,*">
             <StackPanel Classes="field">
               <TextBlock Classes="label" Text="HIT POINTS" />
-              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" Maximum="32767" />
+              <controls:WholeNumberBox Value="{Binding HitPoints}" Minimum="0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Classes="field">
               <TextBlock Classes="label" Text="HIT DICE" />
@@ -98,7 +98,7 @@
               <Grid ColumnDefinitions="200,Auto,Auto,*,Auto" Margin="0,0,0,6">
                 <ComboBox IsEditable="True" Text="{Binding SpeedType}" HorizontalAlignment="Stretch"
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.SpeedTypeChoices}" />
-                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Margin="8,0" />
                 <TextBlock Grid.Column="2" Classes="faint" Text="ft." VerticalAlignment="Center" />
                 <controls:RowButtons Grid.Column="4" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
@@ -192,7 +192,7 @@
               <Grid ColumnDefinitions="200,Auto,*,Auto" Margin="0,0,0,6">
                 <ComboBox IsEditable="True" Text="{Binding SenseType}" HorizontalAlignment="Stretch"
                           ItemsSource="{x:Static editor:MonsterEditorViewModel.SenseTypeChoices}" />
-                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Maximum="32767" Margin="8,0" />
+                <controls:WholeNumberBox Grid.Column="1" Value="{Binding Value}" Minimum="0" Margin="8,0" />
                 <controls:RowButtons Grid.Column="3" Rows="{Binding $parent[controls:ListSection].Rows}" />
               </Grid>
             </DataTemplate>

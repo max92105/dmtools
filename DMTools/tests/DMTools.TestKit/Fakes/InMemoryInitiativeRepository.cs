@@ -1,11 +1,10 @@
 using System.Text.Json;
-using DMTools.Core.Monsters;
 using DMTools.Core.Persistence;
 using DMTools.Domain.Combat;
 
 namespace DMTools.TestKit.Fakes;
 
-/// <summary>The fight kept in memory, with the 16-bit rule of the real repository, as copies; it counts the saves.</summary>
+/// <summary>The fight kept in memory, as copies; it counts the saves.</summary>
 public sealed class InMemoryInitiativeRepository : IInitiativeRepository
 {
     private List<InitiativeEntry> _entries = [];
@@ -26,7 +25,6 @@ public sealed class InMemoryInitiativeRepository : IInitiativeRepository
             throw new IOException("The database is in use.");
         }
 
-        DmTools1NumberLimits.EnsureFits(entries);
         _entries = [.. entries.Select(Copy)];
         SaveCount++;
     }
