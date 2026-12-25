@@ -60,6 +60,14 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         ItemList = new ItemListPanel(time);
         Rolled = new RolledLootPanel(session, clipboard, notices);
         TablesPanel = new LootTablesPanel(tables, dialogs);
+        Log = new RollLogPanel(session);
+        Treasure.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TreasurePanel.SelectedBand))
+            {
+                RollTreasureCommand.NotifyCanExecuteChanged();
+            }
+        };
         ItemList.Chosen += (_, item) => ShowItemOfTheList(item);
         Rolled.Chosen += (_, row) => ShowRolled(row);
         TablesPanel.Chosen += (_, line) => ShowLine(line);
@@ -101,6 +109,10 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
 
     public LootTablesPanel TablesPanel { get; }
 
+    public TreasurePanel Treasure { get; } = new();
+
+    public RollLogPanel Log { get; }
+
     /// <summary>The table "ADD TO" adds the item of the list to: the table shown, else the first of the user's.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddToTableCommand))]
@@ -128,6 +140,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
     {
         ItemList.Dispose();
         Rolled.Dispose();
+        Log.Dispose();
     }
 
     /// <summary>Picks different items at random among those listed, into the rolled loot.</summary>
@@ -215,6 +228,59 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         _session.Add(loot);
     }
 
+    private bool HasBand() => Treasure.SelectedBand is not null;
+
+    /// <summary>The treasure of the band chosen: one roll per creature, or per hoard.</summary>
+    [RelayCommand(CanExecute = nameof(HasBand))]
+    private void RollTreasure()
+    {
+        TreasureTable band = Treasure.SelectedBand!;
+        List<string> log = [];
+        List<RolledLoot> loot = NewRoller().RollTreasure(band, Treasure.TakeCount(), log);
+        _session.AppendLog(log);
+        _session.Add(loot);
+    }
+
+    /// <summary>Coins of the dice typed (also Enter in the dice box).</summary>
+    [RelayCommand]
+    private async Task RollCoinsAsync()
+    {
+        string dice = Treasure.CoinDice.Trim();
+        if (!DiceExpression.IsValid(dice))
+        {
+            await _dialogs.ShowMessageAsync("Coins", TreasurePanel.NotDice);
+            return;
+        }
+
+        List<string> log = [];
+        RolledLoot coins = NewRoller().RollCoins(dice, Treasure.SelectedCoin, log);
+        _session.AppendLog(log);
+        _session.Add([coins]);
+    }
+
+    /// <summary>Spell scrolls of the level chosen, each with a random spell (of the class list chosen).</summary>
+    [RelayCommand]
+    private void RollScroll()
+    {
+        TreasureRoller roller = NewRoller();
+        int count = Treasure.TakeScrollCount();
+        List<string> log = [];
+        List<RolledLoot> scrolls = [];
+        for (int scroll = 0; scroll < count; scroll++)
+        {
+            RolledLoot rolled = roller.SpellScroll(Treasure.ScrollLevel, Treasure.ScrollClass, log);
+            if (rolled.Spell is not null)
+            {
+                log.Add(rolled.Name);
+            }
+
+            scrolls.Add(rolled);
+        }
+
+        _session.AppendLog(log);
+        _session.Add(scrolls);
+    }
+
     /// <summary>A roller for one roll (it keeps a table's lines while it rolls), on the library read last.</summary>
     private TreasureRoller NewRoller() => new(new LootCatalog(Library.Items, Library.Spells, Library.Tables, _tables.GetEntries), _dice);
 
@@ -226,6 +292,7 @@ public sealed partial class LootGeneratorViewModel : PageViewModel, IDisposable
         Library = new LootLibrary(_items.GetAll(), _spells.GetAll(), _tables.GetTables(), _treasureTables.GetAll());
         ItemList.Load(Library.Items);
         TablesPanel.Load(Library);
+        Treasure.Load(Library, NewRoller().SpellClasses());
         AddToTarget = Library.Tables.FirstOrDefault(table => table.Id == AddToTarget?.Id)
             ?? TablesPanel.SelectedTable
             ?? Library.Tables.FirstOrDefault(table => table.IsUserMade())

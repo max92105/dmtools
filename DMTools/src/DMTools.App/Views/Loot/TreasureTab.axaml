@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loot="using:DMTools.Presentation.Loot"
+             xmlns:domain="using:DMTools.Domain.Loot"
+             x:Class="DMTools.App.Views.Loot.TreasureTab"
+             x:DataType="loot:LootGeneratorViewModel">
+  <!-- The DMG treasure, coins, spell scrolls (the page's Treasure), then the roll log. -->
+  <Grid ColumnDefinitions="330,*" Margin="0,8,0,0">
+    <ScrollViewer Margin="0,0,16,0">
+      <StackPanel Spacing="14">
+        <Border Classes="card" Padding="12">
+          <StackPanel>
+            <TextBlock Classes="label" Text="DMG TREASURE" />
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
+              <RadioButton Content="Individual" IsChecked="{Binding !Treasure.IsHoard}" GroupName="TreasureKind" ToolTip.Tip="Coins carried by each creature" />
+              <RadioButton Content="Hoard" IsChecked="{Binding Treasure.IsHoard}" GroupName="TreasureKind" ToolTip.Tip="Coins, gems, art objects and magic items" />
+            </StackPanel>
+            <StackPanel Classes="field">
+              <TextBlock Classes="label" Text="CHALLENGE RATING" />
+              <ComboBox ItemsSource="{Binding Treasure.Bands}" SelectedItem="{Binding Treasure.SelectedBand}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Challenge rating">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="domain:TreasureTable">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,64,*">
+              <TextBlock Classes="label" Text="{Binding Treasure.CountLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBox Grid.Column="1" Text="{Binding Treasure.CountText}" AutomationProperties.Name="How many creatures or hoards"
+                       ToolTip.Tip="One roll per creature (individual) or per hoard" />
+              <Button Grid.Column="2" Classes="amber" Content="⚄ Roll treasure" Command="{Binding RollTreasureCommand}" Margin="8,0,0,0" />
+            </Grid>
+            <TextBlock Classes="faint" Text="{Binding Treasure.MissingTables}" TextWrapping="Wrap" Margin="0,6,0,0"
+                       IsVisible="{Binding Treasure.MissingTables, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="12">
+          <StackPanel>
+            <TextBlock Classes="label" Text="COINS" />
+            <Grid ColumnDefinitions="*,70">
+              <TextBox Text="{Binding Treasure.CoinDice}" AutomationProperties.Name="Coin dice" ToolTip.Tip="A number or dice: 150, 2d6, 4d6*100">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding RollCoinsCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <ComboBox Grid.Column="1" ItemsSource="{x:Static loot:TreasurePanel.CoinChoices}" SelectedItem="{Binding Treasure.SelectedCoin}"
+                        HorizontalAlignment="Stretch" Margin="8,0,0,0" AutomationProperties.Name="Coin" />
+            </Grid>
+            <Button Classes="amber" Content="⚄ Roll coins" Command="{Binding RollCoinsCommand}" Margin="0,8,0,0" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="12">
+          <StackPanel>
+            <TextBlock Classes="label" Text="SPELL SCROLL" />
+            <Grid ColumnDefinitions="*,64">
+              <ComboBox ItemsSource="{x:Static loot:TreasurePanel.ScrollLevels}" SelectedItem="{Binding Treasure.SelectedScrollLevel}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Spell level" />
+              <TextBox Grid.Column="1" Text="{Binding Treasure.ScrollCountText}" Margin="8,0,0,0" AutomationProperties.Name="How many scrolls" ToolTip.Tip="How many scrolls" />
+            </Grid>
+            <StackPanel Classes="field" Margin="0,8,0,0">
+              <TextBlock Classes="label" Text="CLASS LIST" />
+              <ComboBox ItemsSource="{Binding Treasure.ScrollClasses}" SelectedItem="{Binding Treasure.SelectedScrollClass}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Class list" ToolTip.Tip="Only spells of this class (e.g. a scroll your wizard can use)" />
+            </StackPanel>
+            <Button Classes="amber" Content="⚄ Roll spell scroll" Command="{Binding RollScrollCommand}" />
+            <TextBlock Classes="faint" Text="{Binding Treasure.MissingSpells}" TextWrapping="Wrap" Margin="0,6,0,0"
+                       IsVisible="{Binding Treasure.MissingSpells, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <DockPanel Grid.Column="1">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+        <TextBlock Classes="sectionTitle" Text="Roll log" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="ghost" Content="Clear" Command="{Binding Log.ClearCommand}" AutomationProperties.Name="Clear the roll log" />
+      </Grid>
+      <TextBlock DockPanel.Dock="Top" Classes="faint" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,8"
+                 Text="Every die rolled, so you can check or narrate the result. The loot itself goes to ROLLED LOOT." />
+      <TextBox x:Name="LogBox" Text="{Binding Log.Text, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+               VerticalContentAlignment="Top" FontFamily="{StaticResource UiFont}" FontSize="12" AutomationProperties.Name="Roll log" />
+    </DockPanel>
+  </Grid>
+</UserControl>

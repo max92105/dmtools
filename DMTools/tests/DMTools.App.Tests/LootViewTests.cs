@@ -62,6 +62,31 @@ public sealed class LootViewTests(HeadlessSession session)
     });
 
     [Fact]
+    public Task Enter_in_the_coin_box_rolls_the_coins_into_the_rolled_loot_and_the_log() => session.RunAsync(() =>
+    {
+        using ServiceProvider services = TestWindows.Services();
+        MainWindow window = TestWindows.OpenMainWindow(services);
+        window.Button("Loot Generator").Command!.Execute(null);
+        TestWindows.Settle();
+        var page = (LootGeneratorViewModel)((ShellViewModel)window.DataContext!).Navigation.CurrentPage!;
+        page.Rolled.ClearCommand.Execute(null);
+        page.Log.ClearCommand.Execute(null);
+        page.Mode = LootGeneratorViewModel.TreasureMode;
+        TestWindows.Settle();
+
+        TextBox dice = window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Coin dice");
+        dice.Focus();
+        dice.Text = "150";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        TestWindows.Settle();
+
+        Assert.Equal("150 gp", Assert.Single(page.Rolled.Rows).QuantityText);
+        Assert.Contains("150 gp", window.GetVisualDescendants().OfType<TextBox>().Single(box => AutomationProperties.GetName(box) == "Roll log").Text, StringComparison.Ordinal);
+        window.Close();
+    });
+
+    [Fact]
     public Task The_item_editor_opens_from_the_details() => session.RunAsync(() =>
     {
         var loot = new InMemoryLootStore();

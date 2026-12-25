@@ -12,6 +12,9 @@
       <TabItem Header="LOOT TABLES">
         <views:TablesTab />
       </TabItem>
+      <TabItem Header="TREASURE" ToolTip.Tip="DMG treasure by challenge rating, coins and spell scrolls">
+        <views:TreasureTab />
+      </TabItem>
     </TabControl>
 
     <!-- The details over the rolled loot, a splitter between them. -->
