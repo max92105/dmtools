@@ -18,6 +18,9 @@ public static partial class FeatBook
 {
     public const string BenefitsLeadIn = "You gain the following benefits:";
 
+    /// <summary>The check of a feat without a name (an editor that shows its own problem leaves it out).</summary>
+    public const string NeedsName = "The feat needs a name.";
+
     private const string BookMaximum = "20";
 
     /// <summary>What an ability score increase that is not understood prints as, before the text as written.</summary>
@@ -90,7 +93,7 @@ public static partial class FeatBook
         List<string> problems = [];
         if (string.IsNullOrWhiteSpace(feat.Name))
         {
-            problems.Add("The feat needs a name.");
+            problems.Add(NeedsName);
         }
 
         if (string.IsNullOrWhiteSpace(feat.Description))

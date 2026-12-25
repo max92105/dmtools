@@ -122,6 +122,19 @@ public sealed class FeatListViewModelTests
     }
 
     [Fact]
+    public async Task Deleting_the_last_feat_of_the_chosen_source_shows_every_source_from_the_top()
+    {
+        using var feats = new FeatsHarness(Alert, Athlete, Grappler, Corroded);
+        feats.List.SelectedSource = "Homebrew";
+        feats.Dialogs.Confirmations.Enqueue(true);
+
+        await feats.List.DeleteCommand.ExecuteAsync(null);
+
+        Assert.Equal(FeatListViewModel.AllSources, feats.List.SelectedSource);
+        Assert.Equal("Alert", feats.List.SelectedFeat?.Name);
+    }
+
+    [Fact]
     public async Task A_saved_feat_is_selected_on_return_even_when_the_filters_would_hide_it()
     {
         using var feats = new FeatsHarness(Alert);

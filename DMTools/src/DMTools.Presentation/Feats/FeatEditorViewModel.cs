@@ -189,13 +189,14 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
         try
         {
             IsNew = isNew;
+            // The choices before the source: an editable box given a new list could change the text it shows.
+            SourceChoices = [.. sources.Append(SourceKinds.Homebrew).Append(feat.Source).Where(source => source.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
             FeatName = feat.Name;
             Source = feat.Source;
             Prerequisite = feat.Prerequisite;
             AbilityIncrease = feat.AbilityIncrease;
             Description = feat.Description;
-            SourceChoices = [.. sources.Append(SourceKinds.Homebrew).Append(feat.Source).Where(source => source.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
         }
         finally
         {
@@ -248,7 +249,7 @@ public sealed partial class FeatEditorViewModel : PageViewModel, INavigationGuar
             || _isUnsavedCopy;
         Checks = new PrintChecks(
             Blocking: feat.Name.Length == 0 ? [NoName] : [],
-            Asked: [.. FeatBook.Check(feat).Where(problem => !problem.StartsWith("The feat needs a name", StringComparison.Ordinal))],
+            Asked: [.. FeatBook.Check(feat).Where(problem => problem != FeatBook.NeedsName)],
             Shown: []);
         IReadOnlyList<string> increases = FeatBook.DescribeIncrease(feat.AbilityIncrease, official: !SourceKinds.IsHomebrew(feat.Source));
         AbilityHint = increases.Count == 0 ? IncreaseExamples : "Prints as: " + string.Join(" ", increases);

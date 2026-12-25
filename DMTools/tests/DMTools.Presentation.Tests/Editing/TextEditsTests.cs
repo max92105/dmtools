@@ -67,6 +67,15 @@ public sealed class TextEditsTests
     }
 
     [Fact]
+    public void Edits_of_an_empty_text_or_at_its_end_stay_inside_it()
+    {
+        Assert.Equal(new EditedText("", 0, 0), TextEdits.ToggleBullets(new EditedText("", 0, 0)));
+        Assert.Equal("• last", TextEdits.ToggleBullets(new EditedText("last", 4, 0)).Text);
+        Assert.Equal("Line\nTable Title\nd6 | Effect\n1 | \n2 | ", TextEdits.InsertTable(new EditedText("Line", 4, 0)).Text);
+        Assert.Equal("• one", TextEdits.ToggleBullets(new EditedText("one", 2, 99)).Text);
+    }
+
+    [Fact]
     public void A_note_in_an_empty_text_is_the_whole_text() =>
         Assert.Equal("Note: ", TextEdits.AppendNote(new EditedText("", 0, 0)).Text);
 }

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
+using DMTools.Core.Books;
 using DMTools.Presentation.Notices;
 using DMTools.Presentation.Services;
 
@@ -31,8 +32,7 @@ public sealed partial class SystemCheck
     }
 
     /// <summary>The PDF line when no browser can print: the exports say the same.</summary>
-    public const string NoPdfBrowser =
-        "No browser found: the PDF exports need Microsoft Edge, Google Chrome, Chromium or Brave. Install one, then export again.";
+    public const string NoPdfBrowser = PdfEngineNotFoundException.DefaultMessage;
 
     private const string PdfName = "PDF engine (exports)";
 

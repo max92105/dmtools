@@ -48,13 +48,13 @@ public sealed partial class FeatListViewModel : PageViewModel, INavigationGuard
             }
         };
         SourceFilter.Changed += (_, _) => Filter();
-        SearchText = "";
+        Feats = [];
+        CountText = "";
         Sources = [AllSources];
         SelectedSource = AllSources;
         Prerequisite = PresenceFilter.Any;
         AbilityIncrease = PresenceFilter.Any;
-        Feats = [];
-        CountText = "";
+        SearchText = "";
     }
 
     public override string Title => "Feats";
@@ -173,13 +173,14 @@ public sealed partial class FeatListViewModel : PageViewModel, INavigationGuard
         }
 
         int position = Feats.ToList().FindIndex(found => found.Id == feat.Id);
+        string source = SelectedSource;
         _feats.Delete(feat.Id);
         _notices.Show(feat.Name + " deleted.");
         _allFeats = _feats.GetAll();
         RefreshSources();
-        // The feat that took its place, so the user keeps their place in the list.
+        // The feat that took its place, so the user keeps their place in the list (a new list starts at the top).
         List<Feat> left = [.. _allFeats.Where(Passes)];
-        Filter(left.Count == 0 ? null : left[Math.Min(position, left.Count - 1)].Id);
+        Filter(left.Count == 0 || SelectedSource != source ? null : left[Math.Min(position, left.Count - 1)].Id);
     }
 
     private bool CanExport() => !Export.IsRunning;
@@ -210,12 +211,13 @@ public sealed partial class FeatListViewModel : PageViewModel, INavigationGuard
 
     private void SelectAfterSave(Guid featId) => _featToSelect = featId;
 
-    private IReadOnlyList<string> SourcesOfAllFeats() => [.. _allFeats.Select(feat => feat.Source).Where(source => source.Length > 0).Distinct()];
+    private IReadOnlyList<string> SourcesOfAllFeats() =>
+        [.. _allFeats.Select(feat => feat.Source).Where(source => source.Length > 0).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
 
     private void RefreshSources()
     {
         string selected = SelectedSource;
-        Sources = [AllSources, .. _allFeats.Select(feat => feat.Source).Where(source => source.Length > 0).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
+        Sources = [AllSources, .. SourcesOfAllFeats()];
         SelectedSource = Sources.Contains(selected) ? selected : AllSources;
     }
 

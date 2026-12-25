@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DMTools.Core.Books;
@@ -24,7 +25,7 @@ public sealed partial class BookPdfExport : ObservableObject
     private readonly ILauncherService _launcher;
     private readonly INoticeService _notices;
     private CancellationTokenSource? _cancellation;
-    private Task _printing = Task.CompletedTask;
+    private Task _creating = Task.CompletedTask;
 
     public BookPdfExport(BookExporter exporter, IDialogService dialogs, IFilePickerService files, ILauncherService launcher, INoticeService notices)
     {
@@ -66,7 +67,8 @@ public sealed partial class BookPdfExport : ObservableObject
             return;
         }
 
-        await CreateAsync(request, choice, path);
+        _creating = CreateAsync(request, choice, path);
+        await _creating;
     }
 
     /// <summary>Whether the page may be left: while a PDF is created, asks, then stops it.</summary>
@@ -83,8 +85,8 @@ public sealed partial class BookPdfExport : ObservableObject
         }
 
         Cancel();
-        // The browser is stopped before DM Tools may close: none is left running.
-        await _printing.ContinueWith(_ => { }, TaskScheduler.Default);
+        // The browser is stopped and the temporary file deleted before DM Tools may close.
+        await _creating.ContinueWith(_ => { }, TaskScheduler.Default);
         return true;
     }
 
@@ -102,8 +104,9 @@ public sealed partial class BookPdfExport : ObservableObject
         IsRunning = true;
         try
         {
-            _printing = Task.Run(() => request.PrintAsync(_exporter, choice, temporaryPdf, cancellation.Token), cancellation.Token);
-            await _printing;
+            await Task.Run(() => request.PrintAsync(_exporter, choice, temporaryPdf, cancellation.Token), cancellation.Token);
+            // Stopped just as the print ended: nothing is saved.
+            cancellation.Token.ThrowIfCancellationRequested();
             if (await SaveAsync(temporaryPdf, path) is { } saved)
             {
                 await ShowAsync(saved, request.DoneNotice(choice));
@@ -113,7 +116,8 @@ public sealed partial class BookPdfExport : ObservableObject
         {
             _notices.Show("Export stopped.");
         }
-        catch (Exception exception) when (exception is PdfEngineNotFoundException or TimeoutException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is PdfEngineNotFoundException or TimeoutException or InvalidOperationException
+            or IOException or UnauthorizedAccessException or Win32Exception)
         {
             await _dialogs.ShowMessageAsync(DialogTitle, "The PDF could not be created. " + exception.Message);
         }
@@ -171,12 +175,12 @@ public sealed partial class BookPdfExport : ObservableObject
             return null;
         }
 
-        if (path is null || Path.HasExtension(path))
+        if (path is null || Path.GetExtension(path).Equals(FileKind.Pdf.Extension, StringComparison.OrdinalIgnoreCase))
         {
             return path;
         }
 
-        // The dialog's question about replacing a file did not see the extension added here.
+        // "Feats vol. 2" has no PDF extension; the dialog's question about replacing a file did not see the one added here.
         path += FileKind.Pdf.Extension;
         return !File.Exists(path) || await _dialogs.ConfirmAsync(DialogTitle, $"{path} already exists. Replace it?", "Replace") ? path : null;
     }

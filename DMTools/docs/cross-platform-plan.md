@@ -959,10 +959,10 @@ class preview). Each enables its own button of the main menu and is reviewed and
   into a temporary file (a failed print never touches the chosen file), copied to the chosen place ("open in another
   program": Try again, or choose another place), a notice, the PDF opened (`ILauncherService.OpenFileAsync`; when the
   system cannot, the notice gives the path). Messages for a missing browser and a time-out.
-- `Books/ExportProgress` on the list pages: while an export runs, the page shows "Creating the PDF…" with Cancel (the
+- The export's progress (`BookPdfExport.IsRunning`, `Progress`, Cancel) on the list pages: while an export runs, the page shows "Creating the PDF…" with Cancel (the
   notices clear themselves, an export of every class runs for minutes), every export command is disabled, and leaving
   the page or closing the window asks first and cancels it (the browser and the processes it started are stopped).
-- `ISystemFacts.PdfEngine` and the system check's "PDF engine" line (the browser found, or what to install).
+- `ISystemFacts.PdfBrowser` and the system check's "PDF engine" line (the browser found, or what to install).
 
 **Presentation**, per screen:
 - 5.2a Feats: `FeatListViewModel` (filters in memory, the count, details, New, Edit, Copy as homebrew, Delete, Export;
@@ -1003,6 +1003,24 @@ screen opens on the shipped data, an editor's main flow, the class table grid ed
 
 **Order of work for 5.2a** (one commit each, green at every step): shared pieces (Core, `LivePreview`, `PrintChecks`,
 `TextEdits`, `SourceFilter`, the export and its dialog, the PDF engine line) → Feats → review fixes.
+
+**5.2a delivered (2026-12-24)**, with these choices made on the way:
+- Checked on this PC on the owner's data, looking only: the Feats page (224 feats), a feat in the editor with its book
+  preview drawn and scaled to the pane, the export dialog (cancelled), the "PDF engine" line (Edge). Not run from the
+  app: a whole export (it opens the PDF in the system's viewer); the export is tested with a renderer that writes a
+  file, and the real print by the Chromium tests of phase 2.
+- The web view preview replaces the body of the page and keeps its attributes (the sheet's class and zoom).
+- Multi-line boxes write "\n" on every system (the formatting buttons and the stored texts count on it).
+- The formatting buttons do not take the focus (the box keeps its selection) and have keys: Ctrl+B (bullets),
+  Ctrl+Shift+O (options), Ctrl+Shift+T (table), Ctrl+Shift+N (note); Cmd on a Mac.
+- A missing browser says the same in the export and in the system check (`PdfEngineNotFoundException.DefaultMessage`).
+- The Enter, double click and Delete keys of the list pages are written once (`ListKeys`).
+- Independent review: no critical issue. Fixed: the editor's source list is set before the source, and a test through
+  the real view checks that a feat opens unchanged and keeps its source after a save; a test of the Bullet button on
+  the box's selection; a cancel just as the print ends saves nothing; leaving waits for the whole export (the temporary
+  file deleted); only ".pdf" counts as the extension ("Feats vol. 2"); a browser that cannot be started is a message;
+  deleting the last feat of the chosen source starts the list from the top; smaller ones (shared message, one source
+  list, constructor order).
 
 ### Phase 6: macOS and Linux packages
 
