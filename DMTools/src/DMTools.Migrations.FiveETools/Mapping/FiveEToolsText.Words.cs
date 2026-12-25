@@ -28,6 +28,12 @@ public static partial class FiveEToolsText
         return trimmed.Length == 0 ? trimmed : char.ToUpperInvariant(trimmed[0]) + trimmed[1..];
     }
 
+    /// <summary>
+    /// The text as the data has it, null included. The shipped database was built leaving out of a document a text the
+    /// data does not have (null), and a rebuild must give the same content: the domain types say non-null, so this says why not.
+    /// </summary>
+    internal static string AsInData(string? text) => text!;
+
     /// <summary>A JSON value as text, numbers written the invariant way ("13", "1.5").</summary>
     internal static string ValueText(JToken? token) => token is JValue value ? value.ToString(CultureInfo.InvariantCulture) : token?.ToString() ?? "";
 
