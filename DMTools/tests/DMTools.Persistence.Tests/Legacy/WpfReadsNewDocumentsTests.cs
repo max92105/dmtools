@@ -2,6 +2,7 @@ using Controllers.Controllers;
 using Controllers.Factories;
 using Data.Constants;
 using DMTools.Domain;
+using DMTools.Domain.Classes;
 using DMTools.Domain.Combat;
 using DMTools.Domain.Feats;
 using DMTools.Domain.HouseRules;
@@ -118,6 +119,33 @@ public sealed class WpfReadsNewDocumentsTests : IDisposable
 
         Assert.Equal(("Test Gnome", "Small and clever.", 99), (read.Name, read.Description, read.SortOrder));
         Assert.Equal([("Test Small", -1), ("Test Cunning", 2)], traits.Select(trait => (trait.Name, trait.Cost)));
+    }
+
+    [Fact]
+    public void A_class_and_a_subclass_saved_by_the_new_code_read_in_the_WPF_classes()
+    {
+        var repository = new CharacterClassRepository(_connection);
+        var characterClass = new CharacterClass
+        {
+            Name = "Test Shaman",
+            Source = "Homebrew",
+            HitDie = 8,
+            Columns = [new ClassTableColumn { Name = "Spirits", Values = ["1", "", "2", .. Enumerable.Repeat("—", 17)] }],
+            Features = [new ClassFeature { Level = 3, Name = "Spirit Guide", Description = "A spirit guides you.", GainsSubclassFeature = true }],
+        };
+        repository.SaveClass(characterClass);
+        repository.SaveSubclass(new Subclass { ClassId = characterClass.Id, Name = "Test Circle", ShortName = "Circle", Source = "Homebrew" });
+
+        Data.Objects.CharacterClass read = ClassesDataController.LoadClasses().Single(found => found.Id == characterClass.Id);
+        Data.Objects.Subclass subclass = ClassesDataController.LoadSubclasses().Single(found => found.ClassId == characterClass.Id);
+
+        Assert.Equal(("Test Shaman", 8), (read.Name, read.HitDie));
+        Data.Objects.ClassTableColumn column = Assert.Single(read.Columns);
+        Assert.Equal(("Spirits", 20, "1", "2"), (column.Name, column.Values.Count, column.Values[0], column.Values[2]));
+        Assert.True(string.IsNullOrEmpty(column.Values[1]));
+        Data.Objects.ClassFeature feature = Assert.Single(read.Features);
+        Assert.Equal((3, "Spirit Guide", true), (feature.Level, feature.Name, feature.GainsSubclassFeature));
+        Assert.Equal(("Test Circle", "Circle"), (subclass.Name, subclass.ShortName));
     }
 
     public void Dispose() => _file.Dispose();

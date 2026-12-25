@@ -18,10 +18,10 @@ public sealed class MainMenuViewModelTests
     {
         var menu = new MainMenuViewModel(new NavigationService(new ServiceCollection().BuildServiceProvider()));
 
-        MainMenuEntry classes = menu.Entries.Single(entry => entry.Title == "Classes");
+        MainMenuEntry loot = menu.Entries.Single(entry => entry.Title == "Loot Generator");
 
-        Assert.False(classes.IsAvailable);
-        Assert.Equal(MainMenuEntry.StillInWindowsApp, classes.Hint);
+        Assert.False(loot.IsAvailable);
+        Assert.Equal(MainMenuEntry.StillInWindowsApp, loot.Hint);
     }
 
     [Fact]

@@ -1,11 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using DMTools.App.Views;
+using DMTools.App.Views.Classes;
 using DMTools.App.Views.Configuration;
 using DMTools.App.Views.Feats;
 using DMTools.App.Views.HouseRules;
 using DMTools.App.Views.Monsters;
 using DMTools.App.Views.Races;
+using DMTools.Presentation.Classes;
 using DMTools.Presentation.Configuration;
 using DMTools.Presentation.Feats;
 using DMTools.Presentation.HouseRules;
@@ -36,6 +38,8 @@ public sealed class ViewLocator : IDataTemplate
         [typeof(RacesViewModel)] = () => new RacesView(),
         [typeof(RaceEditorViewModel)] = () => new RaceEditorView(),
         [typeof(RaceTraitEditorViewModel)] = () => new RaceTraitEditorView(),
+        [typeof(ClassesViewModel)] = () => new ClassesView(),
+        [typeof(ClassEditorViewModel)] = () => new ClassEditorView(),
     };
 
     /// <summary>The view models that have a view.</summary>

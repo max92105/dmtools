@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:classes="using:DMTools.Presentation.Classes"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Classes.ClassEditorView"
+             x:DataType="classes:ClassEditorViewModel">
+  <Grid ColumnDefinitions="*,460" RowDefinitions="Auto,Auto,*" Margin="24,12,16,16">
+    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Classes="amber" Content="Save" Command="{Binding SaveCommand}" HotKey="{OnPlatform Ctrl+S, macOS=Cmd+S}"
+              ToolTip.Tip="Save (Ctrl+S, or Cmd+S on a Mac)" />
+      <Button Classes="ghost" Content="? Guide" Command="{Binding ToggleGuideCommand}"
+              ToolTip.Tip="Show or hide how to write the texts so they print properly" />
+      <TextBlock Classes="faint" VerticalAlignment="Center" Text="Unsaved changes" IsVisible="{Binding IsDirty}" />
+    </StackPanel>
+
+    <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding Checks.Blocking}" Margin="0,0,0,8">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Classes="problem" Text="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- The preview stays beside the tabs: a web view moved in and out of a tab would start again each time. -->
+    <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTab}" Margin="0,0,16,0">
+      <TabItem Header="GENERAL">
+        <ScrollViewer Padding="0,8,12,0">
+          <StackPanel>
+            <Grid ColumnDefinitions="2*,*,*">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="NAME" />
+                <TextBox x:Name="NameBox" Text="{Binding EntryName}" AutomationProperties.Name="Name" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" IsVisible="{Binding IsSubclass}">
+                <TextBlock Classes="label" Text="SHORT NAME" />
+                <TextBox Text="{Binding ShortName}" AutomationProperties.Name="Short name" ToolTip.Tip="e.g. Berserker, Evocation" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" IsVisible="{Binding !IsSubclass}">
+                <TextBlock Classes="label" Text="HIT DIE" />
+                <ComboBox IsEditable="True" Text="{Binding HitDie}" ItemsSource="{x:Static classes:ClassEditorViewModel.HitDieChoices}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Hit die" ToolTip.Tip="d6, d8, d10, d12" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="SOURCE" />
+                <ComboBox IsEditable="True" Text="{Binding Source}" ItemsSource="{Binding SourceChoices}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="Source" ToolTip.Tip="Book code (PHB, XGE...) or anything you like, e.g. Homebrew" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Classes="field" IsVisible="{Binding IsSubclass}" Margin="0,0,0,10">
+              <TextBlock Classes="label" Text="CLASS" />
+              <ComboBox ItemsSource="{Binding ClassChoices}" SelectedItem="{Binding SelectedClass}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Class" ToolTip.Tip="The class this subclass belongs to" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*" IsVisible="{Binding !IsSubclass}">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="SUBCLASS TITLE" />
+                <TextBox Text="{Binding SubclassTitle}" AutomationProperties.Name="Subclass title" ToolTip.Tip="e.g. Primal Path, Arcane Tradition" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="SAVING THROWS" />
+                <TextBox Text="{Binding SavingThrows}" AutomationProperties.Name="Saving throws" ToolTip.Tip="e.g. Strength, Constitution" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,*" IsVisible="{Binding !IsSubclass}">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="ARMOR PROFICIENCIES" />
+                <TextBox Text="{Binding ArmorProficiencies}" AutomationProperties.Name="Armor proficiencies" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="WEAPON PROFICIENCIES" />
+                <TextBox Text="{Binding WeaponProficiencies}" AutomationProperties.Name="Weapon proficiencies" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,*" IsVisible="{Binding !IsSubclass}">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="TOOL PROFICIENCIES" />
+                <TextBox Text="{Binding ToolProficiencies}" AutomationProperties.Name="Tool proficiencies" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="SKILLS" />
+                <TextBox Text="{Binding Skills}" AutomationProperties.Name="Skills" ToolTip.Tip="e.g. Choose 2 from Athletics, Perception..." />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="SPELLCASTING ABILITY  (empty if no spellcasting)" />
+                <ComboBox IsEditable="True" Text="{Binding SpellcastingAbility}" ItemsSource="{x:Static classes:ClassEditorViewModel.AbilityChoices}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Spellcasting ability" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="CASTER PROGRESSION" />
+                <ComboBox IsEditable="True" Text="{Binding CasterProgression}" ItemsSource="{x:Static classes:ClassEditorViewModel.ProgressionChoices}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Caster progression"
+                          ToolTip.Tip="Full (wizard), 1/2 (paladin), 1/3 (eldritch knight), Pact (warlock)" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" IsVisible="{Binding !IsSubclass}">
+              <StackPanel Classes="field">
+                <TextBlock Classes="label" Text="STARTING EQUIPMENT" />
+                <TextBox Classes="multiline" Text="{Binding StartingEquipment}" MinHeight="80" AutomationProperties.Name="Starting equipment" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="MULTICLASSING" />
+                <TextBox Classes="multiline" Text="{Binding Multiclassing}" MinHeight="80" AutomationProperties.Name="Multiclassing" />
+              </StackPanel>
+            </Grid>
+
+            <controls:GuidePanel Margin="0,0,0,8" IsVisible="{Binding IsGuideVisible}" Title="HOW TO WRITE THE TEXTS"
+                                 Lines="{x:Static classes:ClassEditorViewModel.Guide}" />
+            <controls:FormattedTextBox DataContext="{Binding Description}" Label="DESCRIPTION" Height="260" Margin="0,0,0,12" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="{Binding TableTabTitle}">
+        <DockPanel Margin="0,8,0,0">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="200,*,Auto" Margin="0,0,0,8">
+            <StackPanel Classes="field">
+              <TextBlock Classes="label" Text="COLUMN" />
+              <ComboBox ItemsSource="{Binding Table.Columns}" SelectedItem="{Binding Table.SelectedColumn}" HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Column">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="classes:TableColumn">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Classes="field">
+              <TextBlock Classes="label" Text="NAME" />
+              <TextBox Text="{Binding Table.ColumnName}" AutomationProperties.Name="Column name"
+                       ToolTip.Tip="Name for a new column, or the new name of the selected one" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom" Margin="0,0,0,10">
+              <Button Classes="ghost" Content="+ Add column" Command="{Binding Table.AddColumnCommand}" />
+              <Button Classes="ghost" Content="Rename" Command="{Binding Table.RenameColumnCommand}" />
+              <Button Classes="danger" Content="Remove" Command="{Binding Table.RemoveColumnCommand}" />
+              <Button Classes="ghost" Content="+ Spell slots" Command="{Binding Table.AddSpellSlotsCommand}"
+                      ToolTip.Tip="Add the spell slot columns (1st to 9th level) that are missing" />
+            </StackPanel>
+          </Grid>
+          <TextBlock DockPanel.Dock="Top" Classes="faint" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
+                     Text="Values are free text: 2, +2, 1d6, Unlimited... Spell slot columns are named 1st to 9th (use — for none). Enter, Up and Down move within a column; Tab along a row." />
+          <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <controls:EditableClassTableGrid Editor="{Binding Table}" />
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="FEATURES">
+        <Grid ColumnDefinitions="260,*" Margin="0,8,0,0">
+          <DockPanel Margin="0,0,16,0">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+              <Button Classes="amber" Content="+ Add feature" Command="{Binding AddFeatureCommand}" />
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteFeatureCommand}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="classes:FeatureRow">
+                  <Grid ColumnDefinitions="44,*">
+                    <TextBlock Classes="faint" Text="{Binding LevelText}" FontSize="12" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" Foreground="{StaticResource AmberBrush}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+          <DockPanel Grid.Column="1" IsEnabled="{Binding SelectedFeature, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*">
+              <StackPanel Classes="field" ToolTip.Tip="1 to 20; the list is put in level order">
+                <TextBlock Classes="label" Text="LEVEL" />
+                <controls:WholeNumberBox Value="{Binding SelectedFeature.Level, FallbackValue=1}" Minimum="1" Maximum="20" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,0,10">
+                <TextBlock Classes="label" Text="NAME" />
+                <TextBox Text="{Binding SelectedFeature.Name, FallbackValue=''}" AutomationProperties.Name="Feature name" />
+              </StackPanel>
+            </Grid>
+            <CheckBox DockPanel.Dock="Top" Content="Subclass level: the subclass grants its features at this level" Margin="0,0,0,8"
+                      IsChecked="{Binding SelectedFeature.GainsSubclassFeature, FallbackValue=False}" IsVisible="{Binding !IsSubclass}" />
+            <controls:FormattedTextBox DataContext="{Binding SelectedFeature.Description, FallbackValue={x:Null}}" Label="DESCRIPTION" />
+          </DockPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <controls:PrintPreviewPanel Grid.Row="2" Grid.Column="1" Html="{Binding Preview.Html}" Checks="{Binding Checks}"
+                                Note="The preview shows the part of the open tab. Spaces around what you change are trimmed when you save." />
+  </Grid>
+</UserControl>

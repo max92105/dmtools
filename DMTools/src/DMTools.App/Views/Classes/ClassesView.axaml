@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:classes="using:DMTools.Presentation.Classes"
+             xmlns:domain="using:DMTools.Domain.Classes"
+             xmlns:controls="using:DMTools.App.Controls"
+             x:Class="DMTools.App.Views.Classes.ClassesView"
+             x:DataType="classes:ClassesViewModel">
+  <DockPanel Margin="24,16">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="230,Auto,*" Margin="0,0,0,12">
+      <TextBox Text="{Binding SearchText}" PlaceholderText="Search classes and subclasses" AutomationProperties.Name="Search" VerticalAlignment="Center"
+               ToolTip.Tip="Search classes and subclasses by name" />
+      <controls:SourceFilterView Grid.Column="1" DataContext="{Binding SourceFilter}" Margin="16,6,0,0" VerticalAlignment="Center"
+                                 ToolTip.Tip="The kinds of classes and subclasses listed, and exported to PDF" />
+      <controls:ExportProgressView Grid.Column="2" DataContext="{Binding Export}" Margin="12,0,0,0" />
+    </Grid>
+
+    <Grid ColumnDefinitions="230,260,*">
+      <!-- The classes. Choosing the class shown again, while one of its subclasses is shown, shows the class (ClassesView.axaml.cs). -->
+      <DockPanel Margin="0,0,16,0">
+        <TextBlock DockPanel.Dock="Top" Classes="label" Text="CLASSES" />
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+          <Button Classes="amber" Content="+ New Class" Command="{Binding NewClassCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+          <Button Classes="ghost" Content="Export all classes…" Command="{Binding ExportAllPdfCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  ToolTip.Tip="Every class and its subclasses in one PDF, each class starting a new page" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="faint" Text="{Binding EmptyMessage}" TextWrapping="Wrap"
+                   IsVisible="{Binding EmptyMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <ListBox x:Name="ClassList" ItemsSource="{Binding ClassList}" SelectedItem="{Binding SelectedClass}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:CharacterClass">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Name}" FontSize="15" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Classes="faint" Text="{Binding Source}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The subclasses of the class selected. -->
+      <DockPanel Grid.Column="1" Margin="0,0,16,0">
+        <TextBlock DockPanel.Dock="Top" Classes="label" Text="{Binding SubclassesLabel}" />
+        <Button DockPanel.Dock="Bottom" Classes="amber" Content="+ New Subclass" Command="{Binding NewSubclassCommand}" Margin="0,8,0,0"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        <ListBox x:Name="SubclassList" ItemsSource="{Binding Subclasses}" SelectedItem="{Binding SelectedSubclass}" Background="Transparent">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:Subclass">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Name}" FontSize="14" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Classes="faint" Text="{Binding Source}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <!-- The class or subclass shown. -->
+      <Border Grid.Column="2" Classes="card">
+        <Panel>
+          <TextBlock Classes="faint" Text="Select a class or a subclass." IsVisible="{Binding SelectedClass, Converter={x:Static ObjectConverters.IsNull}}" />
+          <DockPanel IsVisible="{Binding SelectedClass, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <SelectableTextBlock Text="{Binding DetailsName}" FontSize="22" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                <TextBlock Classes="faint" Text="{Binding DetailsMeta}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                <Button Classes="ghost" Content="Edit" Command="{Binding EditCommand}" />
+                <Button Classes="ghost" Content="Copy as homebrew" Command="{Binding CopyAsHomebrewCommand}"
+                        ToolTip.Tip="Start a new homebrew class or subclass from this one" />
+                <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
+                <Button Classes="ghost" Content="Export PDF…" Command="{Binding ExportPdfCommand}"
+                        ToolTip.Tip="The class and its subclasses (those of the source boxes), laid out like the Player's Handbook" />
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Details}">
+                <ItemsControl.DataTemplates>
+                  <DataTemplate x:DataType="classes:DetailHeading">
+                    <StackPanel>
+                      <TextBlock Classes="detailHeading" Text="{Binding Text}" />
+                      <Border Height="1" Background="{StaticResource AmberHoverBrush}" Margin="0,0,0,6" />
+                    </StackPanel>
+                  </DataTemplate>
+                  <DataTemplate x:DataType="classes:DetailField">
+                    <SelectableTextBlock TextWrapping="Wrap" FontSize="14" Margin="0,1">
+                      <Run Text="{Binding Label, StringFormat='{}{0}: '}" FontWeight="Bold" Foreground="{StaticResource AmberSoftBrush}" />
+                      <Run Text="{Binding Value}" />
+                    </SelectableTextBlock>
+                  </DataTemplate>
+                  <DataTemplate x:DataType="classes:DetailText">
+                    <controls:BookTextView Blocks="{Binding Blocks}" IsAside="{Binding IsAside}" />
+                  </DataTemplate>
+                  <DataTemplate x:DataType="classes:DetailTable">
+                    <controls:ClassTableGrid Table="{Binding}" Margin="0,2,0,4" />
+                  </DataTemplate>
+                  <DataTemplate x:DataType="classes:DetailFeature">
+                    <StackPanel Margin="0,12,0,0">
+                      <SelectableTextBlock TextWrapping="Wrap">
+                        <Run Text="{Binding Level, StringFormat='{}{0}  '}" FontSize="11" Foreground="{StaticResource TextFaintBrush}" />
+                        <Run Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" />
+                      </SelectableTextBlock>
+                      <TextBlock Text="subclass feature" FontSize="11" FontStyle="Italic" Foreground="{StaticResource TextFaintBrush}"
+                                 IsVisible="{Binding IsSubclassLevel}" />
+                      <controls:BookTextView Blocks="{Binding Blocks}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.DataTemplates>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Panel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>
