@@ -32,8 +32,7 @@ public sealed partial class KeepClassBookLayout : Migration
         var stored = new StoredClasses(database, classes, [.. database.Subclasses().FindAll()]);
         var texts = new ImportedTextReplacer();
         string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
-        foreach (JObject fiveEToolsClass in Directory.GetFiles(folder, "class-*.json").Order(StringComparer.Ordinal)
-            .SelectMany(file => FiveEToolsText.ArrayOf(JObject.Parse(File.ReadAllText(file))["class"]).OfType<JObject>()))
+        foreach (JObject fiveEToolsClass in FiveEToolsFiles.Entries(folder, "class-*.json", "class"))
         {
             UpdateClass(fiveEToolsClass, stored, texts, logger);
         }

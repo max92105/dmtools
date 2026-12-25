@@ -31,8 +31,7 @@ public sealed partial class ImportClasses : Migration
 
         var classes = new List<CharacterClass>();
         var subclasses = new List<Subclass>();
-        foreach (JObject fiveEToolsClass in Directory.GetFiles(folder, "class-*.json").Order(StringComparer.Ordinal)
-            .SelectMany(file => FiveEToolsText.ArrayOf(JObject.Parse(File.ReadAllText(file))["class"]).OfType<JObject>()))
+        foreach (JObject fiveEToolsClass in FiveEToolsFiles.Entries(folder, "class-*.json", "class"))
         {
             CharacterClass? characterClass = SkipBadEntry.Map(
                 () => FiveEToolsClassMapper.MapClass(fiveEToolsClass),
