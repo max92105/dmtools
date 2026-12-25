@@ -106,9 +106,11 @@ public sealed partial class MonsterFilters : ObservableObject, IDisposable
         {
             Types = Found(monsters.Select(monster => monster.Type), Type, StringComparer.OrdinalIgnoreCase, out string type);
             Type = type;
+            // Read before the list changes: a list given new choices clears the one chosen.
+            string size = Size;
             Sizes = [All, .. monsters.Select(monster => monster.Size).Where(size => size.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(SizeOrder).ThenBy(size => size, StringComparer.OrdinalIgnoreCase)];
-            Size = Sizes.Contains(Size) ? Size : All;
+            Size = Sizes.Contains(size) ? size : All;
             Alignments = Found(monsters.Select(monster => monster.Alignment), Alignment, StringComparer.OrdinalIgnoreCase, out string alignment);
             Alignment = alignment;
             Sources = Found(monsters.Select(monster => monster.Source), Source, StringComparer.OrdinalIgnoreCase, out string source);

@@ -56,6 +56,12 @@ public sealed class ActionDescriptionTests
     }
 
     [Fact]
+    public void Dice_too_large_to_work_out_give_the_bonus_as_the_average() =>
+        Assert.Equal(
+            "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 3 (99999999999d6 + 3) bludgeoning damage.",
+            ActionDescription.Generate(Facts("Club", "Melee", "bludgeoning", "99999999999d6", 3, 2)));
+
+    [Fact]
     public void Anything_else_is_a_placeholder() =>
         Assert.Equal("[Description]", ActionDescription.Generate(Facts("Teleport")));
 

@@ -1244,6 +1244,22 @@ review):
   not "0 (1d6)". The rest is 1.x's wording, pinned by tests.
 - Order of work: manager filters and ticks → stat block and export/import → libraries and Generate → review fixes.
 
+**5.4 delivered (2026-12-25)**, with these choices made on the way:
+- Committed in two parts and the review fixes: the Monster Manager (filters, ticks, stat block, export, import); the
+  libraries and Generate.
+- Checked on this PC on the owner's data, looking only: the manager (1,911 monsters and the stat block beside them),
+  and the actions library opened from a new monster and cancelled (5,656 actions).
+- One library dialog serves actions and traits; it opens at 980×680 (never larger than the screen) and can be resized.
+  "Library…" replaces a row, "+ From library" adds one; the ability list says "Keep its numbers" for no recalculation.
+- Found on the way and fixed: an action whose attack bonus was typed in lost it when the monster was opened (the
+  editor set the bonus, then turned "typed" on, which copies the ability's bonus).
+- Independent review fixed: Export ticked read the database on another thread while the page could read it too (the
+  database takes one reader at a time) and asked for the file first, so a failure left an empty file; the archive is now
+  made first, on the page's thread, then the file is asked for. A source monster's name ending in punctuation ("Giant
+  Rat (Diseased)") was not replaced, and a "$" in the new name was misread. The Size filter was lost when the page came
+  back. Smaller: "Nothing was imported" written twice; the stat block drawn again on each filtering of the same monster;
+  Generate with absurd dice; a double click on a tick box or the scroll bar opened a monster or applied a part.
+
 ### Phase 6: macOS and Linux packages
 
 1. Velopack: macOS `.pkg` for arm64 and x64, **built on the macOS CI runner**; Linux AppImage x64.

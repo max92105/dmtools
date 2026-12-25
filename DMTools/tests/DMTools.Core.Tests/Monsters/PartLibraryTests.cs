@@ -14,6 +14,12 @@ public sealed class PartLibraryTests
         Assert.Equal(expected, PartLibrary.ReplaceMonsterName(text, "Goblin", "kobold"));
 
     [Fact]
+    public void A_name_ending_in_punctuation_is_replaced_and_a_dollar_in_the_new_name_is_written_as_it_is() =>
+        Assert.Equal(
+            "The Rat $1 bites. Giant Rat (Diseased)s",
+            PartLibrary.ReplaceMonsterName("The Giant Rat (Diseased) bites. Giant Rat (Diseased)s", "Giant Rat (Diseased)", "Rat $1"));
+
+    [Fact]
     public void Without_a_name_on_either_side_the_text_is_kept() =>
         Assert.Equal("The goblin hides.", PartLibrary.ReplaceMonsterName("The goblin hides.", "", "Kobold"));
 

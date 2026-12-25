@@ -100,7 +100,14 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
         Filters.Dispose();
     }
 
-    partial void OnSelectedMonsterChanged(MonsterRow? value) => _statBlock.Restart();
+    // The rows are made anew on each filtering: the stat block is drawn again only for another monster.
+    partial void OnSelectedMonsterChanged(MonsterRow? oldValue, MonsterRow? newValue)
+    {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            _statBlock.Restart();
+        }
+    }
 
     [RelayCommand]
     private async Task NewMonsterAsync() => await _navigation.NavigateToAsync<MonsterEditorViewModel>(editor => editor.StartNew());
@@ -136,7 +143,7 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
         RefreshTicked();
     }
 
-    /// <summary>Writes every ticked monster (shown or not, as 1.x) to a .dmtm file, built away from the screen's thread.</summary>
+    /// <summary>Writes every ticked monster (shown or not, as 1.x) to a .dmtm file.</summary>
     [RelayCommand]
     private async Task ExportTickedAsync()
     {
@@ -147,6 +154,16 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
             return;
         }
 
+        // Made in memory first, on this thread (the database takes one reader at a time), then the file is asked for:
+        // a failure never leaves an empty or half-written file over an existing one.
+        using var archive = new MemoryStream();
+        int written = _archive.Export(ids, archive);
+        if (written == 0)
+        {
+            _notices.Show("No monster was exported: they were deleted.");
+            return;
+        }
+
         string suggested = ids.Count == 1 ? _all.First(monster => monster.Id == ids[0]).Name : "Monsters";
         await using Stream? file = await _files.CreateFileAsync("Export monsters", FileNames.From(suggested, "Monsters") + FileKind.MonsterArchive.Extension, FileKind.MonsterArchive);
         if (file is null)
@@ -154,12 +171,9 @@ public sealed partial class MonsterListViewModel : PageViewModel, IDisposable
             return;
         }
 
-        // Made in memory first: a failure never leaves a half-written file.
-        using var archive = new MemoryStream();
-        int written = await Task.Run(() => _archive.Export(ids, archive));
         archive.Position = 0;
         await archive.CopyToAsync(file);
-        _notices.Show(written == 0 ? "No monster was exported: they were deleted." : Counted(written) + " exported.");
+        _notices.Show(Counted(written) + " exported.");
     }
 
     /// <summary>Adds the monsters of a .dmtm file, all of them or none; the first one is then chosen, the filters cleared.</summary>

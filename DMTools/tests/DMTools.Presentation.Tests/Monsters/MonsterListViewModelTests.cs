@@ -107,6 +107,32 @@ public sealed class MonsterListViewModelTests
     }
 
     [Fact]
+    public async Task Ticked_monsters_all_deleted_meanwhile_ask_for_no_file()
+    {
+        using EditorHarness harness = Harness();
+        MonsterRow ogre = harness.List.Monsters.Single(row => row.Name == "Ogre");
+        ogre.IsTicked = true;
+        harness.Monsters.Delete(ogre.Id);
+
+        await harness.List.ExportTickedCommand.ExecuteAsync(null);
+
+        Assert.Null(harness.Files.Written);
+        Assert.Equal("No monster was exported: they were deleted.", harness.Notices.Shown[^1]);
+    }
+
+    [Fact]
+    public void A_chosen_size_is_kept_when_the_page_is_shown_again()
+    {
+        using EditorHarness harness = Harness();
+        harness.List.Filters.Size = harness.List.Filters.Sizes[1];
+        string size = harness.List.Filters.Size;
+
+        harness.List.OnShown();
+
+        Assert.Equal(size, harness.List.Filters.Size);
+    }
+
+    [Fact]
     public async Task A_file_that_is_not_a_monster_archive_imports_nothing()
     {
         using EditorHarness harness = Harness();

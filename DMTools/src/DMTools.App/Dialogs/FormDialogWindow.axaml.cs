@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using DMTools.App.Views.Books;
 using DMTools.App.Views.Monsters;
@@ -49,8 +50,12 @@ internal sealed partial class FormDialogWindow : Window
         {
             dialog.SizeToContent = SizeToContent.Manual;
             dialog.CanResize = true;
-            dialog.Width = sized.Width;
-            dialog.Height = sized.Height;
+            // Never larger than the screen (a small laptop at 125 %): its buttons stay in view.
+            Size room = owner.Screens.ScreenFromWindow(owner) is { } screen
+                ? screen.WorkingArea.Size.ToSize(screen.Scaling) * 0.92
+                : new Size(sized.Width, sized.Height);
+            dialog.Width = Math.Min(sized.Width, room.Width);
+            dialog.Height = Math.Min(sized.Height, room.Height);
         }
 
         dialog.FormContent.Content = Views.TryGetValue(form.GetType(), out Func<Control>? create)

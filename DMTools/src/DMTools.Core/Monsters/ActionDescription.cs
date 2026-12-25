@@ -109,6 +109,6 @@ public static partial class ActionDescription
     [GeneratedRegex(@"\(([^)]+)\)")]
     private static partial Regex Parentheses();
 
-    [GeneratedRegex(@"^(\d+)d(\d+)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(\d{1,4})d(\d{1,4})$", RegexOptions.IgnoreCase)]
     private static partial Regex DiceCount();
 }

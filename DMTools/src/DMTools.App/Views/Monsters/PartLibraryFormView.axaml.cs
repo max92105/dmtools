@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DMTools.App.Controls;
 using DMTools.App.Dialogs;
 
 namespace DMTools.App.Views.Monsters;
@@ -22,7 +23,7 @@ internal sealed partial class PartLibraryFormView : UserControl
 
     private void OnPartDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (TopLevel.GetTopLevel(this) is FormDialogWindow dialog)
+        if (ListKeys.IsOnAnEntry(e.Source) && TopLevel.GetTopLevel(this) is FormDialogWindow dialog)
         {
             dialog.Accept();
         }

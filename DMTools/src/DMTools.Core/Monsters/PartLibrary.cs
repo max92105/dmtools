@@ -17,7 +17,7 @@ public static partial class PartLibrary
         ArgumentNullException.ThrowIfNull(text);
         return sourceMonster.Trim().Length == 0 || monster.Trim().Length == 0
             ? text
-            : Regex.Replace(text, @"\b" + Regex.Escape(sourceMonster.Trim()) + @"\b", monster.Trim(), RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+            : Regex.Replace(text, @"(?<!\w)" + Regex.Escape(sourceMonster.Trim()) + @"(?!\w)", _ => monster.Trim(), RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
     }
 
     /// <summary>Every "DC n" and "+n to hit" of the text, with the numbers given.</summary>
