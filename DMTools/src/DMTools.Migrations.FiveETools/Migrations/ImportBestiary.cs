@@ -31,7 +31,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// resolves "_copy" monsters and templates, converts them to DM Tools objects and inserts them.
     /// Monsters whose name already exists in the database are skipped (your SRD / homebrew monsters are untouched).
     /// </summary>
-    public class Migration_1794787200 : Migration
+    public class ImportBestiary : Migration
     {
         public override long Version => 1794787200;
         public override string Description => "Import the 5e.tools bestiary (all sources, with lair actions and copies resolved)";

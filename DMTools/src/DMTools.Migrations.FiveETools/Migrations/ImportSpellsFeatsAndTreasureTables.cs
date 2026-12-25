@@ -30,7 +30,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// and the Dungeon Master's Guide treasure tables (individual treasure and hoards, from "5etools - Items/loot.json").
     /// Homebrew feats are never touched: only the imported ones are replaced when the migration runs again.
     /// </summary>
-    public class Migration_1794787400 : Migration
+    public class ImportSpellsFeatsAndTreasureTables : Migration
     {
         public override long Version => 1794787400;
         public override string Description => "Import the 5e.tools spells and feats, and the DMG treasure tables";

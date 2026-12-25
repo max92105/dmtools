@@ -31,7 +31,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// <see cref="FiveEToolsItemLoader"/>), plus the Dungeon Master's Guide loot tables (Magic Item Tables A-I,
     /// gemstones, art objects).
     /// </summary>
-    public class Migration_1794787300 : Migration
+    public class ImportItemsAndLootTables : Migration
     {
         public override long Version => 1794787300;
         public override string Description => "Import the 5e.tools items and the DMG loot tables";

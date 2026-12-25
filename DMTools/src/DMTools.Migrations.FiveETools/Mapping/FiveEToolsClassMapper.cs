@@ -19,7 +19,7 @@ public static class FiveEToolsClassMapper
     /// <param name="fiveEToolsClass">The class, as data/class/class-*.json has it.</param>
     /// <param name="bookText">
     /// Keep the layout of the book in the text (headings, sidebars, quotes, *spell names*: see FiveEToolsText.RenderBook).
-    /// False gives the plain text of the first import, which Migration_1794788000 compares against.
+    /// False gives the plain text of the first import, which KeepClassBookLayout compares against.
     /// </param>
     public static CharacterClass MapClass(JObject fiveEToolsClass, bool bookText = true)
     {

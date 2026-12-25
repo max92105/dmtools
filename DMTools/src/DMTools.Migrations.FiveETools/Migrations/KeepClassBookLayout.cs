@@ -31,7 +31,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// (FiveEToolsText.RenderBook). The first import flattened all of these into plain lines.
     /// A text is replaced only while it is still exactly as 1794787500 imported it: text edited in DM Tools is kept.
     /// </summary>
-    public class Migration_1794788000 : Migration
+    public class KeepClassBookLayout : Migration
     {
         public override long Version => 1794788000;
         public override string Description => "Classes: keep the book layout of their text (headings, sidebars, quotes)";

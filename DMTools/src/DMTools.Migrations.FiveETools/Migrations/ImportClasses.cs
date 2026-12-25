@@ -29,7 +29,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// Imports the 5e.tools classes and subclasses ("5etools - Classes" folder): hit die, proficiencies,
     /// class table (with spell slots) and every class / subclass feature.
     /// </summary>
-    public class Migration_1794787500 : Migration
+    public class ImportClasses : Migration
     {
         public override long Version => 1794787500;
         public override string Description => "Import the 5e.tools classes and subclasses";

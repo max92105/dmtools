@@ -29,7 +29,7 @@ namespace DMTools.Migrations.FiveETools.Migrations
     /// item of the "5etools - Items" folder that is not in the database yet (same name and source).
     /// Items already present are left untouched, so their ids, loot table links and your edits are kept.
     /// </summary>
-    public class Migration_1794787600 : Migration
+    public class ImportMissingItems : Migration
     {
         public override long Version => 1794787600;
         public override string Description => "Import the missing 5e.tools items (all books, magic variants, mundane item groups)";
