@@ -1,3 +1,7 @@
+// Not yet brought to the standards (phase 7, file by file): this line goes when it is.
+#nullable disable
+#pragma warning disable
+
 ﻿using System;
 using System.Collections.Generic;
 

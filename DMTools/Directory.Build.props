@@ -19,7 +19,6 @@
   -->
   <PropertyGroup>
     <ProjectFolderName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ProjectFolderName>
-    <IsLegacyCode Condition="'$(ProjectFolderName)' == 'DMTools.Migrations.FiveETools'">true</IsLegacyCode>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(IsLegacyCode)' == 'true'">
