@@ -227,7 +227,8 @@ passed (section 10), committed (not pushed).
 - Shared test settings in `tests/Directory.Build.props` (xUnit v3 on the Microsoft Testing Platform, enabled in
   `global.json`; Microsoft code coverage instead of coverlet, which needs the older VSTest runner).
 - The projects still under the old standards are listed by folder in `Directory.Build.props` (`IsLegacyCode`); each
-  phase removes the folders it rewrites. `dotnet format` in CI skips them for the same reason.
+  phase removes the folders it rewrites. `dotnet format` in CI skips them for the same reason. (Removed in phase 7,
+  once the 5e.tools importer met the standards: every project now builds under them.)
 - The shipped database moved to `database/` (neutral between the WPF app and the future Avalonia app); the WPF
   project and the database tool reference it there.
 - ClickOnce publishing settings were removed with the old project format; until phase 3, a Windows build is shared as

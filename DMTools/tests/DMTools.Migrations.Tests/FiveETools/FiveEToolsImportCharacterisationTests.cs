@@ -1,6 +1,6 @@
-using DMTools.Migrations.FiveETools.Mapping;
 using System.Text.RegularExpressions;
 using DMTools.Migrations.FiveETools;
+using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.TestKit;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

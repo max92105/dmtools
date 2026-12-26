@@ -42,10 +42,9 @@ public static class FiveEToolsSpellMapper
         };
     }
 
-    /// <summary>The school's name, or the code itself when it is not one of the known schools
-    /// (null when the spell has none: the shipped database was built that way).</summary>
+    /// <summary>The school's name, or the code itself when it is not one of the known schools (null when the spell has none).</summary>
     private static string SchoolName(string? code) =>
-        Schools.TryGetValue(code ?? "", out string? school) ? school : code!;
+        Schools.TryGetValue(code ?? "", out string? school) ? school : FiveEToolsText.AsInData(code);
 
     /// <summary>"Bard, Sorcerer, Wizard": the classes whose list has the spell, sorted.</summary>
     private static string ClassNames(JObject spell) =>

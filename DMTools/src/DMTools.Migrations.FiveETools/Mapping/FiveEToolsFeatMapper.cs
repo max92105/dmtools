@@ -8,8 +8,7 @@ public static class FiveEToolsFeatMapper
 {
     private static readonly string[] AllAbilities = ["str", "dex", "con", "int", "wis", "cha"];
 
-    /// <summary>The feat, with a new id. A feat with no prerequisite or no ability increase leaves it out (null):
-    /// the shipped database was built that way, and a rebuild must give the same content.</summary>
+    /// <summary>The feat, with a new id. A feat with no prerequisite or no ability increase leaves it out (null).</summary>
     public static Feat Map(JObject feat)
     {
         ArgumentNullException.ThrowIfNull(feat);
@@ -18,8 +17,8 @@ public static class FiveEToolsFeatMapper
             Id = Guid.NewGuid(),
             Name = (string?)feat["name"] ?? "",
             Source = (string?)feat["source"] ?? "",
-            Prerequisite = MapPrerequisites(feat["prerequisite"] as JArray)!,
-            AbilityIncrease = MapAbility(feat["ability"] as JArray)!,
+            Prerequisite = FiveEToolsText.AsInData(MapPrerequisites(feat["prerequisite"] as JArray)),
+            AbilityIncrease = FiveEToolsText.AsInData(MapAbility(feat["ability"] as JArray)),
             Description = FiveEToolsText.Render(feat["entries"]),
         };
     }

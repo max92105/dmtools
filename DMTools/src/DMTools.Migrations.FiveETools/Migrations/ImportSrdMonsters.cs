@@ -90,8 +90,8 @@ public sealed partial class ImportSrdMonsters : Migration
         {
             Id = Guid.NewGuid(),
             MonsterId = monsterId,
-            Name = AsInFile(trait.Name),
-            Description = AsInFile(trait.Description),
+            Name = FiveEToolsText.AsInData(trait.Name),
+            Description = FiveEToolsText.AsInData(trait.Description),
             AttackBonus = trait.AttackBonus,
         }));
         database.MonsterActions().Insert([.. (srdMonster.Actions ?? []).Select(action => ToAction(action, monsterId)),
@@ -101,21 +101,21 @@ public sealed partial class ImportSrdMonsters : Migration
     private static Monster ToMonster(SrdMonster srdMonster, Guid monsterId) => new()
     {
         Id = monsterId,
-        Name = AsInFile(srdMonster.Name),
-        Size = AsInFile(srdMonster.Size),
-        Type = AsInFile(srdMonster.Type),
-        Subtype = AsInFile(srdMonster.Subtype),
-        Alignment = AsInFile(srdMonster.Alignment),
+        Name = FiveEToolsText.AsInData(srdMonster.Name),
+        Size = FiveEToolsText.AsInData(srdMonster.Size),
+        Type = FiveEToolsText.AsInData(srdMonster.Type),
+        Subtype = FiveEToolsText.AsInData(srdMonster.Subtype),
+        Alignment = FiveEToolsText.AsInData(srdMonster.Alignment),
         ArmorClass = srdMonster.ArmorClass,
         HitPoints = srdMonster.HitPoints,
-        HitDice = AsInFile(srdMonster.HitDice),
-        Speed = AsInFile(srdMonster.Speed),
-        DamageVulnerabilities = AsInFile(srdMonster.DamageVulnerabilities),
-        DamageResistances = AsInFile(srdMonster.DamageResistances),
-        DamageImmunities = AsInFile(srdMonster.DamageImmunities),
-        ConditionImmunities = AsInFile(srdMonster.ConditionImmunities),
-        Senses = AsInFile(srdMonster.Senses),
-        Languages = AsInFile(srdMonster.Languages),
+        HitDice = FiveEToolsText.AsInData(srdMonster.HitDice),
+        Speed = FiveEToolsText.AsInData(srdMonster.Speed),
+        DamageVulnerabilities = FiveEToolsText.AsInData(srdMonster.DamageVulnerabilities),
+        DamageResistances = FiveEToolsText.AsInData(srdMonster.DamageResistances),
+        DamageImmunities = FiveEToolsText.AsInData(srdMonster.DamageImmunities),
+        ConditionImmunities = FiveEToolsText.AsInData(srdMonster.ConditionImmunities),
+        Senses = FiveEToolsText.AsInData(srdMonster.Senses),
+        Languages = FiveEToolsText.AsInData(srdMonster.Languages),
         ChallengeRating = srdMonster.ChallengeRating,
     };
 
@@ -123,10 +123,10 @@ public sealed partial class ImportSrdMonsters : Migration
     {
         Id = Guid.NewGuid(),
         MonsterId = monsterId,
-        Name = AsInFile(action.Name),
-        Description = AsInFile(action.Description),
+        Name = FiveEToolsText.AsInData(action.Name),
+        Description = FiveEToolsText.AsInData(action.Description),
         AttackBonus = action.AttackBonus,
-        DamageDice = AsInFile(action.DamageDice),
+        DamageDice = FiveEToolsText.AsInData(action.DamageDice),
         DamageBonus = action.DamageBonus,
     };
 
@@ -134,14 +134,11 @@ public sealed partial class ImportSrdMonsters : Migration
     {
         Id = Guid.NewGuid(),
         MonsterId = monsterId,
-        Name = AsInFile(action.Name),
-        Description = AsInFile(action.Description),
+        Name = FiveEToolsText.AsInData(action.Name),
+        Description = FiveEToolsText.AsInData(action.Description),
         AttackBonus = action.AttackBonus,
         IsLegendary = true,
     };
-
-    /// <summary>A text the file leaves out stays out of the document (null): the shipped database was built that way.</summary>
-    private static string AsInFile(string? text) => text!;
 
     private static void EnsureIndexes(ILiteDatabase database)
     {

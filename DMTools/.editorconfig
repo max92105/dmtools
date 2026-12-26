@@ -1,7 +1,7 @@
 # Code style of the solution: the Microsoft C# conventions
 # (https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions).
-# Enforced in the build for every project except legacy code (IsLegacyCode, see Directory.Build.props),
-# and checked in CI with `dotnet format --verify-no-changes`.
+# Enforced in the build for every project (see Directory.Build.props), and checked in CI with
+# `dotnet format --verify-no-changes`.
 
 root = true
 

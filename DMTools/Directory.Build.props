@@ -11,21 +11,11 @@
     <Company>DM Tools</Company>
     <Copyright>Copyright © DM Tools</Copyright>
     <VersionPrefix>1.2.0</VersionPrefix>
-  </PropertyGroup>
-
-  <!--
-    Code written before the rewrite builds as before, without the new standards, until the phase that rewrites it
-    removes its folder from this list.
-  -->
-  <PropertyGroup>
+    <!-- The project's folder name: tests/Directory.Build.props knows a test project by it. -->
     <ProjectFolderName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ProjectFolderName>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(IsLegacyCode)' == 'true'">
-    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsLegacyCode)' != 'true'">
+  <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

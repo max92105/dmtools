@@ -9,12 +9,6 @@ namespace DMTools.Migrations.FiveETools.Mapping;
 /// </summary>
 public static class FiveEToolsClassMapper
 {
-    /// <summary>
-    /// A text the class does not have is left out of the document (null): the shipped database was built that way,
-    /// and a rebuild must give the same content.
-    /// </summary>
-    private static string Missing => null!;
-
     /// <summary>The class and its features, with a new id.</summary>
     /// <param name="fiveEToolsClass">The class, as data/class/class-*.json has it.</param>
     /// <param name="bookText">
@@ -92,7 +86,7 @@ public static class FiveEToolsClassMapper
             }))];
 
     private static string SpellcastingAbility(JObject classOrSubclass) =>
-        classOrSubclass["spellcastingAbility"] != null ? FiveEToolsText.AbilityFull((string?)classOrSubclass["spellcastingAbility"]) : Missing;
+        classOrSubclass["spellcastingAbility"] != null ? FiveEToolsText.AbilityFull((string?)classOrSubclass["spellcastingAbility"]) : FiveEToolsText.NotInData;
 
     private static List<ClassTableColumn> MapColumns(JArray? groups) =>
         [.. (groups ?? []).OfType<JObject>().SelectMany(GroupColumns)];
@@ -106,7 +100,7 @@ public static class FiveEToolsClassMapper
         return FiveEToolsText.ArrayOf(group["colLabels"]).Select((label, column) => new ClassTableColumn
         {
             Name = FiveEToolsText.StripTags((string?)label),
-            Group = slots ? ClassTableColumn.SpellSlotsGroup : (title.Length > 0 ? title : Missing),
+            Group = slots ? ClassTableColumn.SpellSlotsGroup : (title.Length > 0 ? title : FiveEToolsText.NotInData),
             Values = [.. Enumerable.Range(0, ClassTableColumn.Levels).Select(level => ColumnValue(rows, level, column, slots))],
         });
     }
@@ -148,11 +142,11 @@ public static class FiveEToolsClassMapper
     private static string JoinStrings(JToken? list) =>
         list is JArray { Count: > 0 } items
             ? string.Join(", ", items.Select(item => item.Type == JTokenType.String ? FiveEToolsText.StripTags((string?)item) : FiveEToolsText.RenderInline(item)))
-            : Missing;
+            : FiveEToolsText.NotInData;
 
     /// <summary>"Choose 2 from Acrobatics, Athletics, and Stealth", "Choose any 3", "Perception".</summary>
     private static string MapSkills(JArray? skills) =>
-        skills is { Count: > 0 } ? string.Join("; ", skills.Select(SkillText).OfType<string>()) : Missing;
+        skills is { Count: > 0 } ? string.Join("; ", skills.Select(SkillText).OfType<string>()) : FiveEToolsText.NotInData;
 
     private static string? SkillText(JToken skill)
     {
@@ -174,7 +168,7 @@ public static class FiveEToolsClassMapper
     {
         if (equipment == null)
         {
-            return Missing;
+            return FiveEToolsText.NotInData;
         }
 
         IEnumerable<string?> lines =
@@ -194,7 +188,7 @@ public static class FiveEToolsClassMapper
     {
         if (multiclassing == null || !multiclassing.HasValues)
         {
-            return Missing;
+            return FiveEToolsText.NotInData;
         }
 
         IEnumerable<string?> lines =
@@ -227,7 +221,7 @@ public static class FiveEToolsClassMapper
 
     private static string MapProgression(string? progression) => (progression ?? "").ToLowerInvariant() switch
     {
-        "" => Missing,
+        "" => FiveEToolsText.NotInData,
         "full" => "Full",
         "pact" => "Pact",
         _ => progression!,

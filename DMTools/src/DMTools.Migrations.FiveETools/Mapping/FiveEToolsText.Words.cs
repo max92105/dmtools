@@ -34,6 +34,9 @@ public static partial class FiveEToolsText
     /// </summary>
     internal static string AsInData(string? text) => text!;
 
+    /// <summary>A text the data does not have, left out of the document (null): see <see cref="AsInData"/>.</summary>
+    internal static string NotInData => null!;
+
     /// <summary>A JSON value as text, numbers written the invariant way ("13", "1.5").</summary>
     internal static string ValueText(JToken? token) => token is JValue value ? value.ToString(CultureInfo.InvariantCulture) : token?.ToString() ?? "";
 
