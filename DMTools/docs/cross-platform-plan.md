@@ -1,8 +1,11 @@
 # DM Tools 2: Windows, macOS and Linux on .NET 10 — final plan
 
-Status: **delivered** (phases 0 to 7). Last revision: 2026-12-25.
-This document is the working contract: decisions, standards, phases, and how each phase is delivered. Change it with
-each decision we take together; section 13 is the change log.
+Status: **closed** (2026-12-25): phases 0 to 7 delivered. Kept as the record of the rewrite: why the code is made the
+way it is (decisions, section 2; standards, section 4) and what each phase chose. New work is not planned here: see
+section 14 ("What comes next"), and the developer README (`README.md` at the repository root).
+
+This document was the working contract: decisions, standards, phases, and how each phase was delivered; section 13 is
+the change log.
 
 ---
 
@@ -1862,3 +1865,22 @@ None at the moment. Answered on 2026-12-23:
 - 2026-12-25: phase 7 detailed design, revised after a devil's-advocate review: the WPF app's documents recorded as a
   test fixture and the archive format pinned before the deletion; the owner decides to bring the 5e.tools importer to
   the standards in this phase, checked by building the database from nothing before and after each file.
+- 2026-12-25: phase 7 delivered (see its "Delivered" notes); the plan closed.
+
+## 14. What comes next
+
+Not planned as phases: what the owner and the friends ask for, in the order they ask. Known so far:
+
+1. **The first real release, 1.2.0**: no tag has been pushed yet. Rerun the tests once Edge prints again (four PDF tests
+   failed on the owner's PC on 2026-12-25 because the installed Edge stopped writing PDFs), push `v1.2.0`, check the
+   draft release, send each friend the package for their system with their guide. The Windows friends' installer updates
+   their WPF install in place and keeps their data; the macOS friend's try finishes the macOS guide (steps marked "to
+   confirm").
+2. **Automatic updates** (D11): Velopack can update by itself from a public feed (a public releases-only repository or
+   a static host such as GitHub Pages); worth it once releases come often.
+3. **Left for later in phase 5** (all functional): a stat block in its own window to compare monsters; relinking an
+   encounter line whose monster was deleted to a monster of the same name; a summary of each saved encounter in Load
+   Encounter; a scroll position kept per monster in the Initiative Manager.
+4. **Rules for new work** stay those of this plan: the database changes only by migrations that never overwrite a
+   user's edit, the standards of section 4, tests with the code, an independent review before a change is called done,
+   and commits without pushing (the owner reviews and pushes).
