@@ -1869,7 +1869,15 @@ None at the moment. Answered on 2026-12-23:
 
 ## 14. What comes next
 
-Not planned as phases: what the owner and the friends ask for, in the order they ask. Known so far:
+Not planned as phases: what the owner and the friends ask for, in the order they ask.
+
+**What DM Tools is for** (the owner, 2026-12-25): a companion for the game master at the table; an editor of the game's
+content (monsters, races, classes, feats, items, house rules, homebrew included); a printer of that content as books to
+give to the players; and an app the players use too: they install it, and may one day create their characters in it.
+New work is weighed against all four: the editors and the book exports are features in their own right, the app stays
+easy for players who are not technical, and a player-facing feature never shows what is for the game master only.
+
+Known so far:
 
 1. **The first real release, 1.2.0**: no tag has been pushed yet. Rerun the tests once Edge prints again (four PDF tests
    failed on the owner's PC on 2026-12-25 because the installed Edge stopped writing PDFs), push `v1.2.0`, check the
@@ -1881,6 +1889,8 @@ Not planned as phases: what the owner and the friends ask for, in the order they
 3. **Left for later in phase 5** (all functional): a stat block in its own window to compare monsters; relinking an
    encounter line whose monster was deleted to a monster of the same name; a summary of each saved encounter in Load
    Encounter; a scroll position kept per monster in the Initiative Manager.
-4. **Rules for new work** stay those of this plan: the database changes only by migrations that never overwrite a
+4. **Character creation by the players** (one day): it would build on the races, classes, feats and house rules already
+   in the data. How it should work is the owner's to describe first.
+5. **Rules for new work** stay those of this plan: the database changes only by migrations that never overwrite a
    user's edit, the standards of section 4, tests with the code, an independent review before a change is called done,
    and commits without pushing (the owner reviews and pushes).

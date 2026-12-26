@@ -1,10 +1,16 @@
 # DM Tools
 
-A desktop companion for Dungeons & Dragons game masters: monsters, initiative, encounters, loot, races, classes,
-feats and house rules, with book-style PDF exports. It runs on Windows, macOS and Linux, on .NET 10 and Avalonia.
-How it was rebuilt, and why it is made the way it is: [the plan](DMTools/docs/cross-platform-plan.md).
+A Dungeons & Dragons app for a game master and their players. It is several things at once:
 
-This page is for whoever works on the code. Friends who install DM Tools read the install guides
+- **A companion at the table** for the game master: monsters and their stat blocks, initiative, encounters, loot.
+- **An editor** for the game's content, homebrew included: monsters, races, classes, feats, items, house rules.
+- **A book printer**: what is edited prints as a book, in the look of the rulebooks, to give to the players.
+- **An app the players use too**: they install it as well, and may one day create their characters in it.
+
+It runs on Windows, macOS and Linux, on .NET 10 and Avalonia. How it was rebuilt, and why it is made the way it is:
+[the plan](DMTools/docs/cross-platform-plan.md); what comes next: its last section.
+
+This page is for whoever works on the code. The players and friends who install DM Tools read the install guides
 (`DMTools/build/INSTALL-*.md`).
 
 ## What you need
