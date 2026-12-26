@@ -127,9 +127,10 @@ or by hand: the repository is private, and a macOS runner's minutes count ten ti
 To release: set `VersionPrefix`, write what the friends should know in `DMTools/build/release-notes/<version>.md`
 (English and French; without it the draft lists the commits), commit, then push a tag (`git tag v1.2.0`,
 `git push origin v1.2.0`). The Release workflow tests and packs on the three systems, then creates a draft GitHub
-release with that text, every package and the install guides (English and French). Check the draft, publish it, and share the file for the friend's system by a link (each
-is 60 to 70 MB, above Discord's upload limit) with the guide in the friend's language beside it. The app does not look
-for updates yet ([plan](DMTools/docs/cross-platform-plan.md), D11).
+release with that text, every package and the install guides (English and French). Check the draft, publish it, and
+share the file for the friend's system by a link (each is 60 to 70 MB, above Discord's upload limit) with the guide in
+the friend's language beside it. The app does not look for updates yet ([plan](DMTools/docs/cross-platform-plan.md),
+D11).
 
 ## What must never change
 
