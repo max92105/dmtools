@@ -5,7 +5,9 @@
 .DESCRIPTION
     Each runtime's files (from Pack.ps1) are in <Packages>/<runtime>. The files friends pick get plain names; Velopack's
     packages and release lists keep theirs (automatic updates will read them later). The expected files are checked
-    before anything is created; with -DryRun, the release is only described.
+    before anything is created; with -DryRun, the release is only described. The release's text is
+    build/release-notes/<version>.md when it exists (written for the friends, English and French), else GitHub's list
+    of changes.
 
 .EXAMPLE
     ./build/New-DraftRelease.ps1 -Tag v1.2.0 -Packages artifacts/packages
@@ -66,8 +68,10 @@ function Rename-Installers {
 $version = $Tag.TrimStart('v')
 $files = Get-ReleaseFiles
 $files | ForEach-Object { Write-Host "  $($_.Name)" }
+$notesFile = Join-Path $SolutionFolder "build/release-notes/$version.md"
+$notes = if (Test-Path $notesFile) { @('--notes-file', $notesFile) } else { @('--generate-notes') }
 if ($DryRun) {
-    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above (nothing was renamed)."
+    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above (nothing was renamed), and the text $($notes -join ' ')."
     return
 }
 
@@ -76,5 +80,5 @@ $paths = @($files | ForEach-Object Path)
 
 # A version with a label (1.2.0-beta.1) is marked as a pre-release.
 $prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
-gh release create $Tag --draft --verify-tag --generate-notes --title "DM Tools $version" @prerelease @paths
+gh release create $Tag --draft --verify-tag @notes --title "DM Tools $version" @prerelease @paths
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }

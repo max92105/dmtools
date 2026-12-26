@@ -1879,9 +1879,9 @@ easy for players who are not technical, and a player-facing feature never shows 
 
 Known so far:
 
-1. **The first real release, 1.2.0**: no tag has been pushed yet. Rerun the tests once Edge prints again (four PDF tests
-   failed on the owner's PC on 2026-12-25 because the installed Edge stopped writing PDFs), push `v1.2.0`, check the
-   draft release, send each friend the package for their system with their guide. The Windows friends' installer updates
+1. **The first real release, 1.2.0**: prepared on 2026-12-26 (the release notes in `build/release-notes/1.2.0.md`; the
+   PDF export fixed for Edge 159, which hands a print to another process and exits before the PDF is written). Push
+   `v1.2.0`, check the draft release, send each friend the package for their system with their guide. The Windows friends' installer updates
    their WPF install in place and keeps their data; the macOS friend's try finishes the macOS guide (steps marked "to
    confirm").
 2. **Automatic updates** (D11): Velopack can update by itself from a public feed (a public releases-only repository or
