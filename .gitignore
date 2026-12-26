@@ -30,21 +30,11 @@ _ReSharper*/
 #Nuget packages folder
 packages/
 *.dll
-*.dll
-*.exe
-*.pdb
-*.cache
-.vs/
-!CefSharp.BrowserSubprocess.exe
-!chrome_elf.dll
-!d3dcompiler_47.dll
-!libcef.dll
-!SQLite.Interop.dll
 
 # Reference material (copyrighted books), never committed
 DMTools/Reference/
 
-# Installers and published apps built by DMTools/build/Pack-Windows.ps1
+# Packages and published apps built by DMTools/build/Pack.ps1, and other local build output
 DMTools/artifacts/
 # The list of Git LFS files that CI writes to key its cache (.github/actions/pull-lfs-files)
 .lfs-assets-id

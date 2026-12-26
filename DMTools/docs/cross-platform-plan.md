@@ -1,8 +1,8 @@
 # DM Tools 2: Windows, macOS and Linux on .NET 10 — final plan
 
-Status: **agreed direction, ready to iterate**. Last revision: 2026-12-23.
+Status: **delivered** (phases 0 to 7). Last revision: 2026-12-25.
 This document is the working contract: decisions, standards, phases, and how each phase is delivered. Change it with
-each decision we take together; section 12 is the change log.
+each decision we take together; section 13 is the change log.
 
 ---
 
@@ -45,8 +45,8 @@ each decision we take together; section 12 is the change log.
 
 ## 4. Engineering standards
 
-These apply to all new and rewritten code. The WPF project, which is deleted in phase 7, only gets the minimum changes
-needed to keep working.
+These apply to all the code: the WPF project, which only got the minimum changes needed to keep working, was deleted
+in phase 7, and the 5e.tools importer was brought to them in the same phase.
 
 **Language and project settings** (one `Directory.Build.props` for the whole repo):
 - `net10.0`, C# latest, `Nullable` enabled, `ImplicitUsings` enabled, `TreatWarningsAsErrors` true,
@@ -105,12 +105,12 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
     DMTools.Core       net10.0   Use cases with no UI: book export (HTML + PDF), stat block rendering, loot
                                         generation, encounter difficulty, initiative tracking, monster import/export;
                                         the interfaces it needs from outside (IMonsterRepository, IPdfRenderer...)
-    DMTools.Infrastructure    net10.0   Operating-system adapters: Chromium PDF renderer (browser locator +
-                                        downloader), prerequisite checks, logging setup
+    DMTools.Infrastructure    net10.0   Operating-system adapters: Chromium PDF renderer (browser locator; no
+                                        downloader, decided in phase 6), prerequisite checks, logging setup
     DMTools.Presentation      net10.0   View models and the service interfaces they use (no Avalonia reference)
     DMTools.App               net10.0   Avalonia: views, theme, platform services, startup (host + DI)
-    DMTools.DatabaseBuilder   net10.0   Console tool (today's DatabaseCreationTool): builds the shipped database,
-                                        runs migrations, imports an old SQLite database
+    DMTools.DatabaseBuilder   net10.0   Console tool (formerly DatabaseCreationTool): migrates the shipped database,
+                                        builds one from nothing, compares two, imports an old SQLite database
   tests/
     DMTools.Domain.Tests          unit tests of the rules
     DMTools.Core.Tests     unit tests of the use cases (fakes for repositories, PDF renderer, clock, dice)
@@ -121,8 +121,6 @@ DMTools.slnx                  the solution (.NET 10 XML format); Directory.Build
     DMTools.App.Tests             Avalonia headless UI tests of whole screens
     DMTools.Regression.Tests      the regression baseline: today's outputs, approved files (section 5.2)
     DMTools.TestKit               shared test helpers: builders of test data, temporary database, fakes
-  legacy/
-    DMTools.Wpf               net10.0-windows   Today's WPF app, kept working until phase 7, then deleted
   database/                   DmToolDatabase.db, the database shipped with the app (Git LFS)
   build/                      Velopack packaging scripts, install guides
   docs/
@@ -181,6 +179,8 @@ Domain and Core aim at high coverage. Tests run on the Microsoft Testing Platfor
 Test names read as sentences: `Export_prints_each_feature_once`, `Migration_keeps_a_feat_edited_by_the_user`.
 
 ## 6. What goes where (from today's code)
+
+Kept as the map the rewrite followed: the code in the left column was deleted in phase 7.
 
 | Today | Becomes |
 |---|---|
@@ -1767,12 +1767,12 @@ maintained, cross-platform library). If nobody has an old SQLite database any mo
 | Risk | Mitigation |
 |---|---|
 | Effort grows | Gate in phase 4; no pixel-identical look; patterns written once and reused |
-| Two UIs for months | After the gate, new features only in Avalonia; WPF bug fixes only |
+| Two UIs for months | After the gate, new features only in Avalonia; WPF bug fixes only (ended in phase 7: the WPF app is deleted) |
 | Uninstall deletes data | packId `DMToolsApp`; uninstall test in phase 3 |
 | LFS pointer shipped instead of the database | LFS checkout in CI; test on the database size |
 | No Mac or Linux PC here | CI on the three systems; WSL2 for Linux UI; the friend checks each release; a short cloud-Mac rental if needed |
 | Linux without WebKitGTK | Detection + exact command; app usable without previews |
-| No Chromium for PDF | One-time download (not on Linux arm64) |
+| No Chromium for PDF | Edge is on every Windows; elsewhere the app says how to install Chrome (the owner chose this over a download, phase 6) |
 | Line endings differ between systems | Migration rule (phase 1) |
 | Avalonia 12 is recent | Versions pinned centrally |
 
@@ -1818,3 +1818,12 @@ None at the moment. Answered on 2026-12-23:
   the same data as the installed app (the preview's own copy ends; one DM Tools at a time) and that Markdown table
   separator lines are skipped.
 - 2026-12-24: step 5.1 delivered (see its "Delivered" notes).
+- 2026-12-24 and 25: steps 5.2 (Feats, Races, Classes, the book export), 5.3 (Loot Generator), 5.4 (Monster Manager,
+  import and export, the libraries), 5.5 (PC Manager, Encounter Builder) and 5.6 (Initiative Manager): each designed,
+  revised after a devil's-advocate review, delivered and reviewed (see their notes).
+- 2026-12-25: phase 6 detailed design, revised after a devil's-advocate review; the owner decides to switch Windows to
+  the new app now, that a friend tests macOS, and that a missing Chromium shows how to install Chrome; phase 6
+  delivered.
+- 2026-12-25: phase 7 detailed design, revised after a devil's-advocate review: the WPF app's documents recorded as a
+  test fixture and the archive format pinned before the deletion; the owner decides to bring the 5e.tools importer to
+  the standards in this phase, checked by building the database from nothing before and after each file.
