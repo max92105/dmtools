@@ -128,9 +128,10 @@ To release: set `VersionPrefix`, write what the friends should know in `DMTools/
 (English and French; without it the draft lists the commits), commit, then push a tag (`git tag v1.2.0`,
 `git push origin v1.2.0`). The Release workflow tests and packs on the three systems, then creates a draft GitHub
 release with that text, every package and the install guides (English and French). Check the draft, publish it, and
-share the file for the friend's system by a link (each is 60 to 70 MB, above Discord's upload limit) with the guide in
-the friend's language beside it. The app does not look for updates yet ([plan](DMTools/docs/cross-platform-plan.md),
-D11).
+share the file for the friend's system by a link (each is 60 to 70 MB, above Discord's upload limit), with the guide and
+the release notes in the friend's language: the repository is private, so friends cannot open the release page. The
+app does not look for updates yet ([plan](DMTools/docs/cross-platform-plan.md), D11). The notes are written one line per
+point, so they paste well into a message.
 
 ## What must never change
 

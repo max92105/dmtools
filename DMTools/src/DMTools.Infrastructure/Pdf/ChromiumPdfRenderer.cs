@@ -17,8 +17,11 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
 
     private const int ErrorLinesShown = 8;
 
-    /// <summary>How long a browser the started one handed the print to may take to take its profile.</summary>
-    private static readonly TimeSpan HandOffGrace = TimeSpan.FromSeconds(2);
+    /// <summary>
+    /// How long a browser the started one handed the print to may take to take its profile (a slow PC, a cold start, an
+    /// antivirus): only a print that fails waits it out.
+    /// </summary>
+    private static readonly TimeSpan HandOffGrace = TimeSpan.FromSeconds(10);
 
     private static readonly TimeSpan HandOffPollInterval = TimeSpan.FromMilliseconds(100);
 
@@ -136,7 +139,8 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
     /// <summary>
     /// Stops the browser and every process it started, and waits a moment for it to exit. A browser that exits by itself
     /// meanwhile, or cannot be stopped, does not hide why it was stopped (time-out or cancel). A browser the started one
-    /// handed the print to has left its tree: it ends by itself when its layout budget runs out.
+    /// handed the print to (Edge 159 and later) has left its tree and is not stopped: it usually ends with its layout
+    /// budget, and its temporary folder may stay behind.
     /// </summary>
     private static void StopBrowser(Process process)
     {

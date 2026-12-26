@@ -1,3 +1,4 @@
+using System.Globalization;
 using DMTools.Infrastructure.Pdf;
 using DMTools.TestKit;
 
@@ -22,12 +23,25 @@ public sealed class BrowserProfileTests : IDisposable
     }
 
     [Fact]
-    public void A_singleton_lock_means_a_browser_runs()
+    public void A_singleton_lock_of_a_running_process_means_a_browser_runs()
     {
-        File.WriteAllText(_profile.Combine("SingletonLock"), "");
+        SkipOnWindows();
+        File.CreateSymbolicLink(_profile.Combine("SingletonLock"), "host-" + Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
 
         Assert.True(BrowserProfile.IsInUse(_profile.Path));
     }
 
+    [Fact]
+    public void A_singleton_lock_left_by_a_crashed_browser_is_not_a_browser()
+    {
+        SkipOnWindows();
+        File.CreateSymbolicLink(_profile.Combine("SingletonLock"), "host-" + int.MaxValue.ToString(CultureInfo.InvariantCulture));
+
+        Assert.False(BrowserProfile.IsInUse(_profile.Path));
+    }
+
     public void Dispose() => _profile.Dispose();
+
+    /// <summary>Chromium makes the link on macOS and Linux only (and a link needs a privilege on Windows).</summary>
+    private static void SkipOnWindows() => Assert.SkipWhen(OperatingSystem.IsWindows(), "The SingletonLock link is made on macOS and Linux.");
 }

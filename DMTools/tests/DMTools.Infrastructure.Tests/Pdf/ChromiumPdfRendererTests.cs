@@ -48,7 +48,7 @@ public class ChromiumPdfRendererTests
     }
 
     [Fact]
-    public async Task A_print_cancelled_while_the_browser_works_stops()
+    public async Task A_print_cancelled_while_the_browser_works_is_given_up()
     {
         SkipWithoutABrowser();
         using TemporaryFile pdf = TemporaryFile.Create(".pdf");

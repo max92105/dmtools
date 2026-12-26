@@ -69,9 +69,12 @@ $version = $Tag.TrimStart('v')
 $files = Get-ReleaseFiles
 $files | ForEach-Object { Write-Host "  $($_.Name)" }
 $notesFile = Join-Path $SolutionFolder "build/release-notes/$version.md"
-$notes = if (Test-Path $notesFile) { @('--notes-file', $notesFile) } else { @('--generate-notes') }
+# @(...) around the if: an if returns a single item unwrapped, and a string splatted to a program goes letter by letter.
+$notes = @(if (Test-Path $notesFile) { '--notes-file', $notesFile } else { '--generate-notes' })
 if ($DryRun) {
-    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above (nothing was renamed), and the text $($notes -join ' ')."
+    Write-Host "Dry run: the draft release $Tag would have the $($files.Count) files above (nothing was renamed)."
+    Write-Host "Arguments of the text, one per line:"
+    $notes | ForEach-Object { Write-Host "  $_" }
     return
 }
 
@@ -79,6 +82,6 @@ Rename-Installers $files
 $paths = @($files | ForEach-Object Path)
 
 # A version with a label (1.2.0-beta.1) is marked as a pre-release.
-$prerelease = if ($version.Contains('-')) { @('--prerelease') } else { @() }
+$prerelease = @(if ($version.Contains('-')) { '--prerelease' })
 gh release create $Tag --draft --verify-tag @notes --title "DM Tools $version" @prerelease @paths
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed (exit code $LASTEXITCODE)." }
