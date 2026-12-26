@@ -1,3 +1,4 @@
+using System.Globalization;
 using DMTools.Domain;
 using DMTools.Domain.Monsters;
 
@@ -19,6 +20,10 @@ public static class ArchiveNumberLimits
     /// <exception cref="ArgumentException">A number does not fit.</exception>
     public static void EnsureFits(MonsterStatBlock statBlock) => ThrowIfAny(Problems(statBlock), nameof(statBlock));
 
+    /// <summary>"These numbers do not fit (from -32,768 to 32,767): Goblin: hit points (40000)".</summary>
+    public static string Describe(IEnumerable<string> problems) =>
+        string.Create(CultureInfo.InvariantCulture, $"These numbers do not fit (from {WholeNumbers.Min:N0} to {WholeNumbers.Max:N0}): ") + string.Join("; ", problems);
+
     private static List<string> ProblemsOf(string name, IEnumerable<(string What, int Value)> numbers) =>
         [.. numbers.Where(number => number.Value is < WholeNumbers.Min or > WholeNumbers.Max).Select(number => $"{name}: {number.What} ({number.Value})")];
 
@@ -26,7 +31,7 @@ public static class ArchiveNumberLimits
     {
         if (problems.Count > 0)
         {
-            throw new ArgumentException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems), parameterName);
+            throw new ArgumentException(Describe(problems), parameterName);
         }
     }
 

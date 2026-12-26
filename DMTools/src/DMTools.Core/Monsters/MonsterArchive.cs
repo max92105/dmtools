@@ -36,7 +36,7 @@ public sealed class MonsterArchive(IMonsterRepository monsters, IMonsterTypeRepo
         List<string> problems = [.. statBlocks.SelectMany(ArchiveNumberLimits.Problems)];
         if (problems.Count > 0)
         {
-            throw new InvalidDataException("These numbers are too large (the most is 32,767): " + string.Join("; ", problems));
+            throw new InvalidDataException(ArchiveNumberLimits.Describe(problems));
         }
 
         var types = new LookupList(monsterTypes.GetTypes());

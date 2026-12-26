@@ -23,15 +23,15 @@ public sealed partial class FiveEToolsImportCharacterisationTests
     public void A_monster_is_imported_as_approved(string name, string source)
     {
         string folder = FiveEToolsDataFolder.Find("5eTools - Bestiary", "DMTOOLS_BESTIARY_PATH");
-        List<JObject> monsters = [.. Directory.GetFiles(folder, "bestiary-*.json").Order(StringComparer.Ordinal).SelectMany(file => Array(file, "monster"))];
-        var resolver = new FiveEToolsCopyResolver(monsters, Array(Path.Combine(folder, "traits.json"), "trait"));
-        var groups = new FiveEToolsCopyResolver(Array(Path.Combine(folder, "meta.json"), "legendaryGroup"), null);
+        List<JObject> monsters = [.. FiveEToolsFiles.Entries(folder, "bestiary-*.json", "monster")];
+        var resolver = new FiveEToolsCopyResolver(monsters, FiveEToolsFiles.Entries(Path.Combine(folder, "traits.json"), "trait"));
+        var groups = new FiveEToolsCopyResolver(FiveEToolsFiles.Entries(Path.Combine(folder, "meta.json"), "legendaryGroup"), null);
         JObject monster = resolver.Resolve(Named(monsters, name, source));
         JObject? group = monster["legendaryGroup"] is JObject reference
-            ? groups.Resolve(Named(Array(Path.Combine(folder, "meta.json"), "legendaryGroup"), (string)reference["name"]!, (string)reference["source"]!))
+            ? groups.Resolve(Named(FiveEToolsFiles.Entries(Path.Combine(folder, "meta.json"), "legendaryGroup"), (string)reference["name"]!, (string)reference["source"]!))
             : null;
 
-        Verify(FiveEToolsMonsterMapper.Map(monster, group!), "fiveetools-monster-" + name);
+        Verify(FiveEToolsMonsterMapper.Map(monster, group), "fiveetools-monster-" + name);
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed partial class FiveEToolsImportCharacterisationTests
     public void A_spell_is_imported_as_approved(string name, string source)
     {
         string folder = FiveEToolsDataFolder.Find("5etools - Spells", "DMTOOLS_SPELLS_PATH");
-        List<JObject> spells = [.. Directory.GetFiles(folder, "spells-*.json").Order(StringComparer.Ordinal).SelectMany(file => Array(file, "spell"))];
+        List<JObject> spells = [.. FiveEToolsFiles.Entries(folder, "spells-*.json", "spell")];
 
         Verify(FiveEToolsSpellMapper.Map(Named(spells, name, source)), "fiveetools-spell-" + name);
     }
@@ -67,14 +67,14 @@ public sealed partial class FiveEToolsImportCharacterisationTests
     {
         string folder = FiveEToolsDataFolder.Find("5etools - Feats", "DMTOOLS_FEATS_PATH");
 
-        Verify(FiveEToolsFeatMapper.Map(Named(Array(Path.Combine(folder, "feats.json"), "feat"), name, source)), "fiveetools-feat-" + name);
+        Verify(FiveEToolsFeatMapper.Map(Named(FiveEToolsFiles.Entries(Path.Combine(folder, "feats.json"), "feat"), name, source)), "fiveetools-feat-" + name);
     }
 
     [Fact]
     public void A_class_and_its_subclass_are_imported_as_approved()
     {
         string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
-        JObject wizard = Named(Array(Path.Combine(folder, "class-wizard.json"), "class"), "Wizard", "PHB");
+        JObject wizard = Named(FiveEToolsFiles.Entries(Path.Combine(folder, "class-wizard.json"), "class"), "Wizard", "PHB");
         Domain.Classes.CharacterClass mapped = FiveEToolsClassMapper.MapClass(wizard);
         JObject evocation = ((JArray?)wizard["subclasses"] ?? []).OfType<JObject>().First(subclass => ((string?)subclass["name"] ?? "").Contains("Evocation", StringComparison.Ordinal));
 
@@ -87,8 +87,6 @@ public sealed partial class FiveEToolsImportCharacterisationTests
             NotAName().Replace(name, "-").ToLowerInvariant().Trim('-'),
             "json");
 
-    private static List<JObject> Array(string file, string property) =>
-        [.. ((JArray?)JObject.Parse(File.ReadAllText(file))[property] ?? []).OfType<JObject>()];
 
     private static JObject Named(IEnumerable<JObject> entries, string name, string source) =>
         entries.First(entry => (string?)entry["name"] == name && string.Equals((string?)entry["source"], source, StringComparison.OrdinalIgnoreCase));

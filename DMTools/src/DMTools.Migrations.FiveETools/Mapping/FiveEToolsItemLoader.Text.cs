@@ -88,7 +88,7 @@ public static partial class FiveEToolsItemLoader
                 return;
             }
 
-            warnings.Add($"{Label(item)}: shared description \"{reference.Groups[1].Value}\" not found.");
+            warnings.Add($"{FiveEToolsText.Label(item)}: shared description \"{reference.Groups[1].Value}\" not found.");
         }
 
         result.Add(line.DeepClone());

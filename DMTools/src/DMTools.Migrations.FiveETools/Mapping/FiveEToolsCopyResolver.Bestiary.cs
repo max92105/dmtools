@@ -45,7 +45,7 @@ public sealed partial class FiveEToolsCopyResolver
         switch (mode)
         {
             case "addSenses":
-                AddSenses(copyTo, JsonPath.AsArray(info["senses"]));
+                AddSenses(modification, JsonPath.AsArray(info["senses"]));
                 break;
             case "addSaves":
                 AddProficiencies(copyTo, "save", (JObject)info["saves"]!, ability => ability);
@@ -74,10 +74,10 @@ public sealed partial class FiveEToolsCopyResolver
             case "scalarMultXp":
                 break; // XP is not stored in DM Tools
             case "scalarAddHit":
-                WalkStrings(modification, text => HitTag().Replace(text, match => "{@hit " + Number(ParseInvariant(match.Groups[1].Value) + (int)info["scalar"]!) + "}"));
+                WalkStrings(modification, text => HitTag().Replace(text, match => "{@hit " + Number(FiveEToolsText.ParseInteger(match.Groups[1].Value) + (int)info["scalar"]!) + "}"));
                 break;
             case "scalarAddDc":
-                WalkStrings(modification, text => DcTag().Replace(text, match => "{@dc " + Number(ParseInvariant(match.Groups[1].Value) + (int)info["scalar"]!) + "}"));
+                WalkStrings(modification, text => DcTag().Replace(text, match => "{@dc " + Number(FiveEToolsText.ParseInteger(match.Groups[1].Value) + (int)info["scalar"]!) + "}"));
                 break;
             default:
                 Warnings.Add($"{modification.Who}: unsupported mode \"{mode}\" on \"{modification.Property}\".");
@@ -85,9 +85,10 @@ public sealed partial class FiveEToolsCopyResolver
         }
     }
 
-    /// <summary>Each sense, or a longer range for a sense the monster has ("darkvision 120 ft.").</summary>
-    private static void AddSenses(JObject copyTo, JArray added)
+    /// <summary>Each sense, or a longer range for a sense the monster has ("darkvision 120 ft."); a sense with no type is a warning.</summary>
+    private void AddSenses(Modification modification, JArray added)
     {
+        JObject copyTo = modification.Target;
         if (copyTo["senses"] is not JArray senses)
         {
             copyTo["senses"] = senses = [];
@@ -96,8 +97,14 @@ public sealed partial class FiveEToolsCopyResolver
         foreach (JToken sense in added)
         {
             string? type = (string?)sense["type"];
+            if (string.IsNullOrEmpty(type))
+            {
+                Warnings.Add($"{modification.Who}: addSenses has a sense without a type.");
+                continue;
+            }
+
             int range = (int)sense["range"]!;
-            var withRange = new Regex(Regex.Escape(type ?? "") + @" (\d+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            var withRange = new Regex(Regex.Escape(type) + @" (\d+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             int index = senses.ToList().FindIndex(present => withRange.IsMatch((string?)present ?? ""));
             if (index < 0)
             {
@@ -106,7 +113,7 @@ public sealed partial class FiveEToolsCopyResolver
             }
 
             Match present = withRange.Match((string?)senses[index] ?? "");
-            if (ParseInvariant(present.Groups[1].Value) < range)
+            if (FiveEToolsText.ParseInteger(present.Groups[1].Value) < range)
             {
                 senses[index] = $"{type} {Number(range)} ft.";
             }
@@ -130,7 +137,7 @@ public sealed partial class FiveEToolsCopyResolver
                 && current >= total;
             if (!higherPresent)
             {
-                target[proficiency.Name] = Signed(total);
+                target[proficiency.Name] = FiveEToolsText.Signed(total);
             }
         }
     }

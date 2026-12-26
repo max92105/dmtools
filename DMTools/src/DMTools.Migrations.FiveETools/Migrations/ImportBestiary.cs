@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using DMTools.Core.Monsters;
 using DMTools.Domain;
 using DMTools.Domain.Monsters;
 using DMTools.Migrations.FiveETools.Mapping;
@@ -29,7 +30,7 @@ public sealed partial class ImportBestiary : Migration
         ArgumentNullException.ThrowIfNull(database);
         var timer = Stopwatch.StartNew();
         string folder = FiveEToolsDataFolder.Find("5eTools - Bestiary", "DMTOOLS_BESTIARY_PATH");
-        LogFolder(logger, folder);
+        FiveEToolsImportLog.Folder(logger, "Data", folder);
 
         List<JObject> entries = [.. FiveEToolsFiles.Entries(folder, "bestiary-*.json", "monster")];
         List<JObject> templates = ReadArray(Path.Combine(folder, "traits.json"), "trait");
@@ -141,9 +142,6 @@ public sealed partial class ImportBestiary : Migration
         return "(log could not be written)";
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data folder: {Folder}")]
-    private static partial void LogFolder(ILogger logger, string folder);
-
     [LoggerMessage(Level = LogLevel.Information, Message = "{Monsters} monster entries, {Groups} legendary groups, {Templates} templates")]
     private static partial void LogLoaded(ILogger logger, int monsters, int groups, int templates);
 
@@ -211,7 +209,7 @@ public sealed partial class ImportBestiary : Migration
                 return;
             }
 
-            string label = $"{FiveEToolsText.ValueText(entry["name"])} ({FiveEToolsText.ValueText(entry["source"])})";
+            string label = FiveEToolsText.Label(entry);
             MappedMonster? mapped = SkipBadEntry.Map(
                 () =>
                 {
@@ -223,7 +221,19 @@ public sealed partial class ImportBestiary : Migration
                     Failed++;
                     Notes.Add($"{label}: NOT IMPORTED — {reason}");
                 });
-            if (mapped != null)
+            if (mapped == null)
+            {
+                return;
+            }
+
+            // A number DM Tools cannot keep (it could not be saved, nor given to a friend in an archive): left out.
+            IReadOnlyList<string> outOfRange = ArchiveNumberLimits.Problems(mapped.StatBlock());
+            if (outOfRange.Count > 0)
+            {
+                Failed++;
+                Notes.Add($"{label}: NOT IMPORTED — {ArchiveNumberLimits.Describe(outOfRange)}");
+            }
+            else
             {
                 Mapped.Add(mapped);
                 Notes.AddRange(mapped.Warnings.Select(warning => label + ": " + warning));

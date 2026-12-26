@@ -23,7 +23,7 @@ public sealed partial class ImportMissingItems : Migration
     {
         ArgumentNullException.ThrowIfNull(database);
         string folder = FiveEToolsItemLoader.FindDataFolder();
-        LogFolder(logger, folder);
+        FiveEToolsImportLog.Folder(logger, "Data", folder);
 
         ILiteCollection<Item> items = database.Items();
         var existing = new HashSet<string>(items.FindAll().Select(Key), StringComparer.OrdinalIgnoreCase);
@@ -37,7 +37,7 @@ public sealed partial class ImportMissingItems : Migration
         {
             Item? item = SkipBadEntry.Map(
                 () => FiveEToolsItemMapper.Map(entry),
-                reason => LogItemFailed(logger, (string?)entry["name"], (string?)entry["source"], reason));
+                reason => FiveEToolsImportLog.NotImported(logger, FiveEToolsText.Label(entry), reason));
             if (item == null)
             {
                 failed++;
@@ -48,7 +48,7 @@ public sealed partial class ImportMissingItems : Migration
             }
         }
 
-        warnings.ForEach(warning => LogLoaderWarning(logger, warning));
+        warnings.ForEach(warning => FiveEToolsImportLog.LoaderWarning(logger, warning));
         items.InsertBulk(missing);
         items.EnsureIndex(item => item.Name);
         int total = items.Count();
@@ -56,15 +56,6 @@ public sealed partial class ImportMissingItems : Migration
     }
 
     private static string Key(Item item) => FiveEToolsCopyResolver.Key(item.Name, item.Source);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data folder: {Folder}")]
-    private static partial void LogFolder(ILogger logger, string folder);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) NOT IMPORTED: {Reason}")]
-    private static partial void LogItemFailed(ILogger logger, string? name, string? source, string reason);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Warning}")]
-    private static partial void LogLoaderWarning(ILogger logger, string warning);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "5e.tools lists {Listed} items; {Present} were already in the database, {Added} added, {Failed} failed. The item library now holds {Total} items")]
     private static partial void LogImported(ILogger logger, int listed, int present, int added, int failed, int total);

@@ -49,11 +49,10 @@ public sealed class KeepClassBookLayoutTests : IDisposable
     private static JObject Wizard()
     {
         string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
-        return ((JArray)JObject.Parse(File.ReadAllText(Path.Combine(folder, "class-wizard.json")))["class"]!)
-            .OfType<JObject>().First(found => (string?)found["source"] == "PHB");
+        return FiveEToolsFiles.Entries(Path.Combine(folder, "class-wizard.json"), "class").First(found => (string?)found["source"] == "PHB");
     }
 
     private static JObject Evocation(JObject wizard) =>
-        ((JArray)wizard["subclasses"]!).OfType<JObject>()
+        FiveEToolsText.ArrayOf(wizard["subclasses"]).OfType<JObject>()
             .First(subclass => ((string?)subclass["name"] ?? "").Contains("Evocation", StringComparison.Ordinal));
 }

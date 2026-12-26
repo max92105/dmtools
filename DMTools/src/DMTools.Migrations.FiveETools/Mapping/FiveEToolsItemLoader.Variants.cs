@@ -72,7 +72,7 @@ public static partial class FiveEToolsItemLoader
                 values[property.Name] = InvariantText((JValue)property.Value);
             }
 
-            generic["entries"] = MapStrings(inherits["entries"]!, text => ApplyProperties(text, values, Label(generic), warnings));
+            generic["entries"] = MapStrings(inherits["entries"]!, text => ApplyProperties(text, values, FiveEToolsText.Label(generic), warnings));
         }
 
         if (inherits["propertyAdd"] is JArray added)
@@ -93,7 +93,7 @@ public static partial class FiveEToolsItemLoader
         {
             foreach (JObject generic in generics.Where(generic => Applies(generic, baseItem)))
             {
-                string who = $"{FiveEToolsText.ValueText(generic["name"])} applied to {Label(baseItem)}";
+                string who = $"{FiveEToolsText.ValueText(generic["name"])} applied to {FiveEToolsText.Label(baseItem)}";
                 try
                 {
                     JObject specific = CreateSpecificVariant(new Variant(baseItem, generic, (JObject)generic["inherits"]!, who, warnings));

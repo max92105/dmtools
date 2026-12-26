@@ -26,4 +26,17 @@ public sealed class MappedMonster
 
     /// <summary>What the import log notes about the monster ("Sense not mapped: ...").</summary>
     public List<string> Warnings { get; } = [];
+
+    /// <summary>The monster and its parts, as DM Tools loads and saves them.</summary>
+    public MonsterStatBlock StatBlock() => new(Monster)
+    {
+        AbilityScores = Characteristics,
+        Skills = Skills,
+        Traits = SpecialAbilities,
+        Actions = Actions,
+        Speeds = Speeds,
+        Senses = Senses,
+        DamageModifiers = DamageModifiers,
+        ArmorClasses = ArmorClassEntries,
+    };
 }

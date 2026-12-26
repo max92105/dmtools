@@ -79,7 +79,7 @@ public sealed partial class FiveEToolsCopyResolver
             "title_short_name" => ShortName(entity, true),
             "title_name" => FiveEToolsText.TitleCase((string?)entity["name"]) ?? "", // old data: "Sylvira Savikas can innately cast..."
             "dc" or "spell_dc" => Number(8 + AbilityMod(entity, detail) + CrToPb(entity["cr"])),
-            "to_hit" => Signed(CrToPb(entity["cr"]) + AbilityMod(entity, detail)),
+            "to_hit" => FiveEToolsText.Signed(CrToPb(entity["cr"]) + AbilityMod(entity, detail)),
             "damage_mod" => DamageModifierText(AbilityMod(entity, detail)),
             "damage_avg" => Number((int)Math.Floor(Evaluate(WithNumbers(detail, entity)))),
             "size_mult" => detail.Length == 0 ? Number(SizeMult(entity)) : Number((int)Math.Floor(SizeMult(entity) * Evaluate(detail))),
@@ -113,11 +113,6 @@ public sealed partial class FiveEToolsCopyResolver
     }
 
     private static string Number(int number) => number.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>"+3", "-1".</summary>
-    private static string Signed(int number) => number >= 0 ? "+" + Number(number) : Number(number);
-
-    private static int ParseInvariant(string number) => int.Parse(number, CultureInfo.InvariantCulture);
 
     [GeneratedRegex(@"<\$([^$]+)\$>")]
     private static partial Regex Variable();

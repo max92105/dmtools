@@ -93,14 +93,11 @@ public static partial class FiveEToolsItemLoader
             catch (Exception exception)
             {
                 // The data has no schema the code can trust: whatever the resolver throws, the entry is kept and noted.
-                warnings.Add($"{Label(entry)}: copy not resolved, imported incomplete — {exception.Message}");
+                warnings.Add($"{FiveEToolsText.Label(entry)}: copy not resolved, imported incomplete — {exception.Message}");
                 result.Add(entry);
             }
         }
 
         return result;
     }
-
-    /// <summary>"Longsword (PHB)", for warnings.</summary>
-    private static string Label(JObject entry) => $"{FiveEToolsText.ValueText(entry["name"])} ({FiveEToolsText.ValueText(entry["source"])})";
 }

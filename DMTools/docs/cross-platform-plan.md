@@ -1709,6 +1709,41 @@ review):
 - **Owner's data and local folders**: nothing deletes user data; the owner is told about `%LocalAppData%\DMTools\Preview`
   and DM Tools 1.1's database (no longer read).
 
+**Delivered (2026-12-25)**, with these choices made on the way:
+- The WPF app's documents recorded (`DmTools1UserDocuments.json`, checked equal by content to a database its data code
+  wrote) and the archive format pinned by approved files certified by its import, before `legacy/` was deleted.
+- The 5e.tools importer brought to the standards in fourteen commits, each checked the same way: its characterisation
+  tests (13 entries: monsters with copies and legendary groups, items with variants, spells, feats, a class and its
+  subclass), then a database built from nothing compared with one built before the rework (the builder's new `compare`
+  command: ids as the document they name, dates masked, indexes included) and the bestiary import log diffed. Every
+  step gave the same content and the same log. One difference was found and reverted on the way (the stored skill
+  names, which the first import wrote without spaces: "SleightOfHand"). A build from nothing never reaches the
+  migration that gives classes the book layout: a new test covers it, passing on the old code and the new.
+- Kept as the data has it: an optional text the 5e.tools data lacks (a feat's prerequisite, a class's proficiencies, an
+  SRD monster's fields...) stays null in the document, as the shipped database holds it, through one helper
+  (`FiveEToolsText.AsInData` / `NotInData`). Names, sources, treasure table fields and an unknown ability now default
+  to "" where the old code could have stored null: no entry of the data lacks them.
+- Behaviour that changed only for data the current files do not have (accepted after the review): a subclass with no
+  short name names its unnamed features after the subclass instead of ""; data files are read in ordinal order and a
+  spell's classes sorted ordinally (the culture order of this PC gave the same result); numbers are written the
+  invariant way ("1.5", not this PC's "1,5"); a few malformed copy modifications (a `null` name or property) no
+  longer throw.
+- The build-only migrations are named for what they do (`ImportBestiary`...); their versions and descriptions are
+  unchanged and pinned by a test. A bad entry is still logged and left out, through `SkipBadEntry`.
+- `IsLegacyCode` and the format check's exclusion removed: every project builds under the standards.
+- The owner keeps `GenerateRavageurs.ps1` and `GenerateRedMist.ps1` (their monster archives).
+- Review fixes: the bestiary import leaves out (and logs) a monster with a number outside 16 bits, which DM Tools could
+  neither save nor give in an archive (the old casts threw or wrapped); an `addSenses` without a sense type is a
+  warning instead of rewriting the first sense; the messages the build-only migrations share, the "Name (Source)"
+  label, integer parsing, signed numbers and the class/subclass text replacement are each written once; `loot.json` is
+  read once per migration; the archive's range message is built from `WholeNumbers`; tests for `compare` finding an
+  action moved to another monster and a missing file, and a round trip of the player character repository (its test
+  had gone with the WPF guards); the tests read the data files with the importer's own reader; the README corrected
+  on `LegacyTypeNameBinder` (it reads the `_type` names of user databases, not archives); the last WPF and legacy
+  leftovers in `Directory.Build.props`, `Directory.Packages.props` and the importer's project removed.
+- Four PDF printing tests failed on this PC at the end, for a reason outside the code: the installed Edge (159, an
+  update staged) exited without writing any PDF, even run by hand on a one-line page; they passed earlier the same day.
+
 
 ## 8. Prerequisites on the friends' machines
 

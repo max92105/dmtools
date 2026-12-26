@@ -51,6 +51,30 @@ public sealed class CommandTests
     }
 
     [Fact]
+    public void Compare_finds_an_action_moved_to_another_monster()
+    {
+        using TemporaryFile database = ShippedDatabase.CreateCopy();
+        using TemporaryFile copy = TemporaryFile.CopyOf(database.Path);
+        using (var changed = new LiteDatabase(copy.Path))
+        {
+            ILiteCollection<BsonDocument> actions = changed.GetCollection("actions");
+            BsonDocument action = actions.FindAll().First();
+            action["MonsterId"] = changed.GetCollection("monsters").FindAll().First(monster => monster["_id"] != action["MonsterId"])["_id"];
+            actions.Update(action);
+        }
+
+        Assert.Equal(ExitCodes.Failed, Program.Main(["compare", "--first", database.Path, "--second", copy.Path]));
+    }
+
+    [Fact]
+    public void Compare_fails_on_a_database_that_does_not_exist()
+    {
+        using TemporaryFile database = ShippedDatabase.CreateCopy();
+
+        Assert.Equal(ExitCodes.Failed, Program.Main(["compare", "--first", database.Path, "--second", database.Path + ".missing"]));
+    }
+
+    [Fact]
     public void Build_refuses_to_overwrite_a_database()
     {
         using TemporaryFile database = ShippedDatabase.CreateCopy();

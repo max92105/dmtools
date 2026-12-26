@@ -22,12 +22,12 @@ public sealed partial class ImportClasses : Migration
         ArgumentNullException.ThrowIfNull(database);
         if (database.CharacterClasses().Count(characterClass => characterClass.Source != "Homebrew") > 0)
         {
-            LogAlreadyPresent(logger);
+            FiveEToolsImportLog.AlreadyPresent(logger, "Classes");
             return;
         }
 
         string folder = FiveEToolsDataFolder.Find("5etools - Classes", "DMTOOLS_CLASSES_PATH");
-        LogFolder(logger, folder);
+        FiveEToolsImportLog.Folder(logger, "Classes", folder);
 
         var classes = new List<CharacterClass>();
         var subclasses = new List<Subclass>();
@@ -35,14 +35,14 @@ public sealed partial class ImportClasses : Migration
         {
             CharacterClass? characterClass = SkipBadEntry.Map(
                 () => FiveEToolsClassMapper.MapClass(fiveEToolsClass),
-                reason => LogClassFailed(logger, (string?)fiveEToolsClass["name"], (string?)fiveEToolsClass["source"], reason));
+                reason => FiveEToolsImportLog.NotImported(logger, FiveEToolsText.Label(fiveEToolsClass), reason));
             if (characterClass != null)
             {
                 classes.Add(characterClass);
                 subclasses.AddRange(FiveEToolsText.ArrayOf(fiveEToolsClass["subclasses"]).OfType<JObject>()
                     .Select(subclass => SkipBadEntry.Map(
                         () => FiveEToolsClassMapper.MapSubclass(subclass, characterClass),
-                        reason => LogSubclassFailed(logger, characterClass.Name, (string?)subclass["name"], (string?)subclass["source"], reason)))
+                        reason => FiveEToolsImportLog.NotImported(logger, characterClass.Name + ": " + FiveEToolsText.Label(subclass), reason)))
                     .OfType<Subclass>());
             }
         }
@@ -53,18 +53,6 @@ public sealed partial class ImportClasses : Migration
         database.Subclasses().EnsureIndex(subclass => subclass.ClassId);
         LogImported(logger, classes.Count, subclasses.Count);
     }
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Classes already present: skipped")]
-    private static partial void LogAlreadyPresent(ILogger logger);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Classes folder: {Folder}")]
-    private static partial void LogFolder(ILogger logger, string folder);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) not imported: {Reason}")]
-    private static partial void LogClassFailed(ILogger logger, string? name, string? source, string reason);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{ClassName}: {Name} ({Source}) not imported: {Reason}")]
-    private static partial void LogSubclassFailed(ILogger logger, string className, string? name, string? source, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Imported {Classes} classes and {Subclasses} subclasses")]
     private static partial void LogImported(ILogger logger, int classes, int subclasses);

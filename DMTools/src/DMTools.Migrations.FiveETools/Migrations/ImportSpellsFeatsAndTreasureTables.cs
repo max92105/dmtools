@@ -33,14 +33,14 @@ public sealed partial class ImportSpellsFeatsAndTreasureTables : Migration
         ILiteCollection<Spell> collection = database.Spells();
         if (collection.Count() > 0)
         {
-            LogAlreadyPresent(logger, "Spells");
+            FiveEToolsImportLog.AlreadyPresent(logger, "Spells");
             return;
         }
 
         string folder = FiveEToolsDataFolder.Find("5etools - Spells", "DMTOOLS_SPELLS_PATH");
-        LogFolder(logger, "Spells", folder);
+        FiveEToolsImportLog.Folder(logger, "Spells", folder);
         List<Spell> spells = SkipBadEntry.MapAll(
-            FiveEToolsFiles.Entries(folder, "spells-*.json", "spell"), FiveEToolsSpellMapper.Map, (entry, reason) => LogNotImported(logger, entry, reason));
+            FiveEToolsFiles.Entries(folder, "spells-*.json", "spell"), FiveEToolsSpellMapper.Map, (entry, reason) => FiveEToolsImportLog.NotImported(logger, FiveEToolsText.Label(entry), reason));
 
         collection.InsertBulk(spells);
         collection.EnsureIndex(spell => spell.Name);
@@ -53,14 +53,14 @@ public sealed partial class ImportSpellsFeatsAndTreasureTables : Migration
         ILiteCollection<Feat> collection = database.Feats();
         if (collection.Count(feat => feat.Source != "Homebrew") > 0)
         {
-            LogAlreadyPresent(logger, "Feats");
+            FiveEToolsImportLog.AlreadyPresent(logger, "Feats");
             return;
         }
 
         string folder = FiveEToolsDataFolder.Find("5etools - Feats", "DMTOOLS_FEATS_PATH");
-        LogFolder(logger, "Feats", folder);
+        FiveEToolsImportLog.Folder(logger, "Feats", folder);
         List<Feat> feats = SkipBadEntry.MapAll(
-            FiveEToolsFiles.Entries(Path.Combine(folder, "feats.json"), "feat"), FiveEToolsFeatMapper.Map, (entry, reason) => LogNotImported(logger, entry, reason));
+            FiveEToolsFiles.Entries(Path.Combine(folder, "feats.json"), "feat"), FiveEToolsFeatMapper.Map, (entry, reason) => FiveEToolsImportLog.NotImported(logger, FiveEToolsText.Label(entry), reason));
 
         collection.InsertBulk(feats);
         collection.EnsureIndex(feat => feat.Name);
@@ -72,11 +72,11 @@ public sealed partial class ImportSpellsFeatsAndTreasureTables : Migration
         ILiteCollection<TreasureTable> collection = database.TreasureTables();
         if (collection.Count() > 0)
         {
-            LogAlreadyPresent(logger, "Treasure tables");
+            FiveEToolsImportLog.AlreadyPresent(logger, "Treasure tables");
             return;
         }
 
-        string loot = Path.Combine(FiveEToolsDataFolder.Find("5etools - Items", "DMTOOLS_ITEMS_PATH"), "loot.json");
+        JObject loot = FiveEToolsFiles.Read(Path.Combine(FiveEToolsDataFolder.Find("5etools - Items", "DMTOOLS_ITEMS_PATH"), "loot.json"));
         List<TreasureTable> tables =
         [
             .. FiveEToolsFiles.Entries(loot, "individual").Select(table => FiveEToolsTreasureTableMapper.Map(table, TreasureTable.IndividualKind)),
@@ -86,18 +86,6 @@ public sealed partial class ImportSpellsFeatsAndTreasureTables : Migration
         collection.InsertBulk(tables);
         LogImported(logger, tables.Count, "treasure tables (individual and hoard)");
     }
-
-    private static void LogNotImported(ILogger logger, JObject entry, string reason) =>
-        LogNotImported(logger, (string?)entry["name"], (string?)entry["source"], reason);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "{Part} already present: skipped")]
-    private static partial void LogAlreadyPresent(ILogger logger, string part);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "{Part} folder: {Folder}")]
-    private static partial void LogFolder(ILogger logger, string part, string folder);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) not imported: {Reason}")]
-    private static partial void LogNotImported(ILogger logger, string? name, string? source, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Imported {Count} {What}")]
     private static partial void LogImported(ILogger logger, int count, string what);

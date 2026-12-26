@@ -184,7 +184,7 @@ public static partial class FiveEToolsMonsterMapper
             Match ranged = RangedSense().Match(sense);
             if (ranged.Success)
             {
-                AddSense(result, FiveEToolsText.TitleCase(ranged.Groups[1].Value), ParseInvariant(ranged.Groups[2].Value));
+                AddSense(result, FiveEToolsText.TitleCase(ranged.Groups[1].Value), FiveEToolsText.ParseInteger(ranged.Groups[2].Value));
             }
             else
             {
@@ -195,7 +195,7 @@ public static partial class FiveEToolsMonsterMapper
         Match passive = Number().Match((string?)monster["passive"] ?? "");
         if (passive.Success)
         {
-            AddSense(result, "Passive Perception", ParseInvariant(passive.Value));
+            AddSense(result, "Passive Perception", FiveEToolsText.ParseInteger(passive.Value));
         }
     }
 
@@ -216,7 +216,7 @@ public static partial class FiveEToolsMonsterMapper
                 MonsterId = result.Monster.Id,
                 AbilityId = ability.Ability.Id,
                 Score = score != null && score.Type == JTokenType.Integer ? (int)score : 10,
-                SavingThrowBonus = save.Success ? ParseInvariant(save.Value) : 0,
+                SavingThrowBonus = save.Success ? FiveEToolsText.ParseInteger(save.Value) : 0,
             };
         }));
     }
@@ -239,7 +239,7 @@ public static partial class FiveEToolsMonsterMapper
             Match bonus = SignedNumber().Match((string?)skill.Value ?? "");
             if (bonus.Success)
             {
-                result.Skills.Add(new MonsterSkill { Id = Guid.NewGuid(), MonsterId = result.Monster.Id, SkillId = skillId, Bonus = ParseInvariant(bonus.Value) });
+                result.Skills.Add(new MonsterSkill { Id = Guid.NewGuid(), MonsterId = result.Monster.Id, SkillId = skillId, Bonus = FiveEToolsText.ParseInteger(bonus.Value) });
             }
         }
     }

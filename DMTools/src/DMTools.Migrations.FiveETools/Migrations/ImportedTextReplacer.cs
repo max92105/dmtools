@@ -9,6 +9,9 @@ namespace DMTools.Migrations.FiveETools.Migrations;
 /// </summary>
 internal sealed class ImportedTextReplacer
 {
+    /// <summary>The texts of a class or subclass the import wrote: its description and its features.</summary>
+    public sealed record ClassTexts(string Description, IReadOnlyList<ClassFeature> Features);
+
     public int Updated { get; private set; }
 
     /// <summary>Texts that already were the replacement.</summary>
@@ -16,6 +19,14 @@ internal sealed class ImportedTextReplacer
 
     /// <summary>Texts edited in DM Tools, kept as they are.</summary>
     public int Kept { get; private set; }
+
+    /// <summary>The description and features of a class or subclass with their texts replaced; null when none is.</summary>
+    public ClassTexts? Replace(ClassTexts stored, ClassTexts imported, ClassTexts replacement)
+    {
+        bool descriptionReplaced = TryReplace(stored.Description, imported.Description, replacement.Description, out string? description);
+        bool featuresReplaced = TryReplaceFeatures(stored.Features, imported.Features, replacement.Features, out List<ClassFeature>? features);
+        return descriptionReplaced || featuresReplaced ? new ClassTexts(description ?? stored.Description, features ?? stored.Features) : null;
+    }
 
     /// <summary>True, with the replacement, when the stored text is still the imported one (null and empty are the same).</summary>
     public bool TryReplace(string? stored, string? imported, string? replacement, [NotNullWhen(true)] out string? replaced)

@@ -134,8 +134,8 @@ Installed copies and users' data depend on these. Changing one breaks updates or
 - The version of a migration once it is shipped, the shipped or the build-only ones: each is recorded in every
   database (`The_build_only_migrations_keep_their_versions_and_descriptions` pins the build-only ones).
 - The monster archive format (`.dmtm`): friends' archives must keep importing. Its numbers are 16-bit
-  (`ArchiveNumberLimits`), and its type names are read by `LegacyTypeNameBinder`; `MonsterArchiveRegressionTests`
-  pins the format.
+  (`ArchiveNumberLimits`, `WholeNumbers`); `MonsterArchiveRegressionTests` pins the format.
+- The `_type` names DM Tools 1.x wrote in users' database documents, which `LegacyTypeNameBinder` reads.
 - The ids of abilities and skills (`Abilities`, `Skills`): every database uses them.
 
 The user database of the earlier Windows app, which the tests upgrade (`DmTools1UserDatabase`), was recorded from

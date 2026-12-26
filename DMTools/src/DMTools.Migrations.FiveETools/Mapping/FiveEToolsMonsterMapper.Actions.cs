@@ -121,7 +121,7 @@ public static partial class FiveEToolsMonsterMapper
         Match attack = AttackRoll().Match(plain);
         if (attack.Success)
         {
-            action.AttackBonus = ParseInvariant(attack.Groups[2].Value);
+            action.AttackBonus = FiveEToolsText.ParseInteger(attack.Groups[2].Value);
             action.OverrideAttackBonus = true;
             action.Range = AttackRange(attack.Groups[1].Value.ToLowerInvariant(), plain) ?? action.Range;
         }
@@ -132,7 +132,7 @@ public static partial class FiveEToolsMonsterMapper
             action.DamageDice = hit.Groups[1].Value;
             if (hit.Groups[3].Success)
             {
-                action.DamageBonus = (hit.Groups[2].Value == "-" ? -1 : 1) * ParseInvariant(hit.Groups[3].Value);
+                action.DamageBonus = (hit.Groups[2].Value == "-" ? -1 : 1) * FiveEToolsText.ParseInteger(hit.Groups[3].Value);
             }
 
             action.DamageType = FiveEToolsText.AsInData(CanonicalDamageType(hit.Groups[4].Value));

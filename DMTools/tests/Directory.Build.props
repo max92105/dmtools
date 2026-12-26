@@ -1,20 +1,20 @@
 <Project>
   <!--
-    The solution's settings, then what the test projects share. A test project is a folder named *.Tests.
+    The solution's settings, then what the test projects share. A test project is a project named *.Tests.
   -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <IsTestFolder>$(ProjectFolderName.EndsWith('.Tests'))</IsTestFolder>
+    <IsTestProjectName>$(MSBuildProjectName.EndsWith('.Tests'))</IsTestProjectName>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(IsTestFolder)' == 'true'">
+  <PropertyGroup Condition="'$(IsTestProjectName)' == 'true'">
     <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsTestFolder)' == 'true'">
+  <ItemGroup Condition="'$(IsTestProjectName)' == 'true'">
     <Using Include="Xunit" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

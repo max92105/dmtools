@@ -44,15 +44,17 @@ public sealed partial class KeepClassBookLayout : Migration
     {
         PlainAndBook<CharacterClass>? mapped = SkipBadEntry.Map(
             () => new PlainAndBook<CharacterClass>(FiveEToolsClassMapper.MapClass(fiveEToolsClass, bookText: false), FiveEToolsClassMapper.MapClass(fiveEToolsClass, bookText: true)),
-            reason => LogClassSkipped(logger, (string?)fiveEToolsClass["name"], (string?)fiveEToolsClass["source"], reason));
+            reason => FiveEToolsImportLog.Skipped(logger, FiveEToolsText.Label(fiveEToolsClass), reason));
         CharacterClass? storedClass = mapped == null ? null : stored.Class(mapped.Plain);
         if (mapped == null || storedClass == null)
         {
             return;
         }
 
-        if (ReplaceTexts(storedClass, mapped, texts))
+        ImportedTextReplacer.ClassTexts? book = texts.Replace(Texts(storedClass), Texts(mapped.Plain), Texts(mapped.Book));
+        if (book != null)
         {
+            (storedClass.Description, storedClass.Features) = (book.Description, book.Features);
             stored.Update(storedClass);
         }
 
@@ -69,40 +71,27 @@ public sealed partial class KeepClassBookLayout : Migration
             () => new PlainAndBook<Subclass>(
                 FiveEToolsClassMapper.MapSubclass(fiveEToolsSubclass, plainClass, bookText: false),
                 FiveEToolsClassMapper.MapSubclass(fiveEToolsSubclass, plainClass, bookText: true)),
-            reason => LogSubclassSkipped(logger, plainClass.Name, (string?)fiveEToolsSubclass["name"], (string?)fiveEToolsSubclass["source"], reason));
+            reason => FiveEToolsImportLog.Skipped(logger, plainClass.Name + ": " + FiveEToolsText.Label(fiveEToolsSubclass), reason));
         Subclass? storedSubclass = mapped == null ? null : stored.Subclass(storedClass, mapped.Plain);
-        if (mapped != null && storedSubclass != null && ReplaceTexts(storedSubclass, mapped, texts))
+        if (mapped == null || storedSubclass == null)
         {
+            return;
+        }
+
+        ImportedTextReplacer.ClassTexts? book = texts.Replace(Texts(storedSubclass), Texts(mapped.Plain), Texts(mapped.Book));
+        if (book != null)
+        {
+            (storedSubclass.Description, storedSubclass.Features) = (book.Description, book.Features);
             stored.Update(storedSubclass);
         }
     }
 
-    private static bool ReplaceTexts(CharacterClass stored, PlainAndBook<CharacterClass> mapped, ImportedTextReplacer texts)
-    {
-        bool descriptionReplaced = texts.TryReplace(stored.Description, mapped.Plain.Description, mapped.Book.Description, out string? description);
-        bool featuresReplaced = texts.TryReplaceFeatures(stored.Features, mapped.Plain.Features, mapped.Book.Features, out List<ClassFeature>? features);
-        stored.Description = description ?? stored.Description;
-        stored.Features = features ?? stored.Features;
-        return descriptionReplaced || featuresReplaced;
-    }
+    private static ImportedTextReplacer.ClassTexts Texts(CharacterClass characterClass) => new(characterClass.Description, characterClass.Features);
 
-    private static bool ReplaceTexts(Subclass stored, PlainAndBook<Subclass> mapped, ImportedTextReplacer texts)
-    {
-        bool descriptionReplaced = texts.TryReplace(stored.Description, mapped.Plain.Description, mapped.Book.Description, out string? description);
-        bool featuresReplaced = texts.TryReplaceFeatures(stored.Features, mapped.Plain.Features, mapped.Book.Features, out List<ClassFeature>? features);
-        stored.Description = description ?? stored.Description;
-        stored.Features = features ?? stored.Features;
-        return descriptionReplaced || featuresReplaced;
-    }
+    private static ImportedTextReplacer.ClassTexts Texts(Subclass subclass) => new(subclass.Description, subclass.Features);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "No imported classes: nothing to do")]
     private static partial void LogNothingToDo(ILogger logger);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) skipped: {Reason}")]
-    private static partial void LogClassSkipped(ILogger logger, string? name, string? source, string reason);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{ClassName}: {Name} ({Source}) skipped: {Reason}")]
-    private static partial void LogSubclassSkipped(ILogger logger, string className, string? name, string? source, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Updated} texts updated, {Same} already right, {Kept} edited in DM Tools and kept as they are")]
     private static partial void LogDone(ILogger logger, int updated, int same, int kept);

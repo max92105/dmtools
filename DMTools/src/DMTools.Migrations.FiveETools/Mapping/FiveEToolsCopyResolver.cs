@@ -93,7 +93,7 @@ public sealed partial class FiveEToolsCopyResolver
 
     private void ApplyCopy(JObject copyFrom, JObject copyTo)
     {
-        string who = $"{FiveEToolsText.ValueText(copyTo["name"])} ({FiveEToolsText.ValueText(copyTo["source"])})";
+        string who = FiveEToolsText.Label(copyTo);
         var copyMeta = (JObject)copyTo["_copy"]!;
         List<JObject> templates = FindTemplates(copyMeta, who);
         JObject? modifications = WithTemplateModifications(NormaliseModifications(copyMeta["_mod"] as JObject), templates);

@@ -90,7 +90,7 @@ public static partial class FiveEToolsText
 
     private static string SignedNumber(string text) =>
         int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)
-            ? (number >= 0 ? "+" : "") + number.ToString(CultureInfo.InvariantCulture)
+            ? Signed(number)
             : text;
 
     private static string Recharge(string from)

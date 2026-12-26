@@ -37,6 +37,15 @@ public static partial class FiveEToolsText
     /// <summary>A text the data does not have, left out of the document (null): see <see cref="AsInData"/>.</summary>
     internal static string NotInData => null!;
 
+    /// <summary>"Goblin (MM)": an entry's name and source, for warnings.</summary>
+    internal static string Label(JObject entry) => $"{ValueText(entry["name"])} ({ValueText(entry["source"])})";
+
+    /// <summary>A whole number written the invariant way ("12", "-3").</summary>
+    internal static int ParseInteger(string number) => int.Parse(number, CultureInfo.InvariantCulture);
+
+    /// <summary>"+3", "-1", "+0".</summary>
+    internal static string Signed(int number) => (number >= 0 ? "+" : "") + number.ToString(CultureInfo.InvariantCulture);
+
     /// <summary>A JSON value as text, numbers written the invariant way ("13", "1.5").</summary>
     internal static string ValueText(JToken? token) => token is JValue value ? value.ToString(CultureInfo.InvariantCulture) : token?.ToString() ?? "";
 

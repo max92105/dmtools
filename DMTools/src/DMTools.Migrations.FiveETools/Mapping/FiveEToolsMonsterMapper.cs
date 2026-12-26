@@ -188,8 +188,6 @@ public static partial class FiveEToolsMonsterMapper
         return name.Length > 0 ? name : fallback;
     }
 
-    private static int ParseInvariant(string number) => int.Parse(number, CultureInfo.InvariantCulture);
-
     [GeneratedRegex(@"^\s*(\d+)")]
     private static partial Regex LeadingNumber();
 

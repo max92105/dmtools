@@ -3,6 +3,7 @@ using DMTools.Migrations.FiveETools.Mapping;
 using DMTools.Persistence.Documents;
 using LiteDB;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 
 namespace DMTools.Migrations.FiveETools.Migrations;
 
@@ -21,19 +22,19 @@ public sealed partial class ImportItemsAndLootTables : Migration
     {
         ArgumentNullException.ThrowIfNull(database);
         string folder = FiveEToolsItemLoader.FindDataFolder();
-        LogFolder(logger, folder);
+        FiveEToolsImportLog.Folder(logger, "Data", folder);
 
         List<Item> items = ImportItems(database, folder, logger);
         if (database.LootTables().Count(table => table.Source == LootTable.DungeonMastersGuideSource) > 0)
         {
-            LogLootTablesPresent(logger);
+            FiveEToolsImportLog.AlreadyPresent(logger, "DMG loot tables");
             return;
         }
 
         string loot = Path.Combine(folder, "loot.json");
         if (File.Exists(loot))
         {
-            ImportLootTables(database, loot, items, logger);
+            ImportLootTables(database, FiveEToolsFiles.Read(loot), items, logger);
         }
     }
 
@@ -43,7 +44,7 @@ public sealed partial class ImportItemsAndLootTables : Migration
         ILiteCollection<Item> collection = database.Items();
         if (collection.Count() > 0)
         {
-            LogItemsPresent(logger);
+            FiveEToolsImportLog.AlreadyPresent(logger, "Items");
             return [.. collection.FindAll()];
         }
 
@@ -51,8 +52,8 @@ public sealed partial class ImportItemsAndLootTables : Migration
         List<Item> items = SkipBadEntry.MapAll(
             FiveEToolsItemLoader.Load(folder, warnings),
             FiveEToolsItemMapper.Map,
-            (entry, reason) => LogItemNotImported(logger, (string?)entry["name"], (string?)entry["source"], reason));
-        warnings.ForEach(warning => LogLoaderWarning(logger, warning));
+            (entry, reason) => FiveEToolsImportLog.NotImported(logger, FiveEToolsText.Label(entry), reason));
+        warnings.ForEach(warning => FiveEToolsImportLog.LoaderWarning(logger, warning));
 
         collection.InsertBulk(items);
         collection.EnsureIndex(item => item.Name);
@@ -61,7 +62,7 @@ public sealed partial class ImportItemsAndLootTables : Migration
         return items;
     }
 
-    private static void ImportLootTables(ILiteDatabase database, string loot, List<Item> items, ILogger logger)
+    private static void ImportLootTables(ILiteDatabase database, JObject loot, List<Item> items, ILogger logger)
     {
         var builder = new FiveEToolsLootTableBuilder(items);
         builder.AddMagicItemTables(FiveEToolsFiles.Entries(loot, "magicitems"));
@@ -75,23 +76,8 @@ public sealed partial class ImportItemsAndLootTables : Migration
         LogLootTablesCreated(logger, builder.Tables.Count, builder.Entries.Count, linked);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data folder: {Folder}")]
-    private static partial void LogFolder(ILogger logger, string folder);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Items already present: item import skipped")]
-    private static partial void LogItemsPresent(ILogger logger);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Name} ({Source}) not imported: {Reason}")]
-    private static partial void LogItemNotImported(ILogger logger, string? name, string? source, string reason);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Warning}")]
-    private static partial void LogLoaderWarning(ILogger logger, string warning);
-
     [LoggerMessage(Level = LogLevel.Information, Message = "Imported {Count} items ({Magic} magic)")]
     private static partial void LogItemsImported(ILogger logger, int count, int magic);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "DMG loot tables already present: skipped")]
-    private static partial void LogLootTablesPresent(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Created {Tables} DMG loot tables ({Entries} entries, {Linked} linked to items)")]
     private static partial void LogLootTablesCreated(ILogger logger, int tables, int entries, int linked);
