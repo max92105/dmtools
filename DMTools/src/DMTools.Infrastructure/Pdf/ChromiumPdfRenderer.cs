@@ -17,6 +17,11 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
 
     private const int ErrorLinesShown = 8;
 
+    /// <summary>How long a browser the started one handed the print to may take to take its profile.</summary>
+    private static readonly TimeSpan HandOffGrace = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan HandOffPollInterval = TimeSpan.FromMilliseconds(100);
+
     /// <summary>How long a stopped browser may take to exit, so its files can be deleted.</summary>
     private static readonly TimeSpan ExitAfterStopTimeLimit = TimeSpan.FromSeconds(5);
 
@@ -70,7 +75,10 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
         return startInfo;
     }
 
-    /// <summary>Runs the browser until it exits; on time-out or cancel, stops it with every process it started.</summary>
+    /// <summary>
+    /// Runs the browser until it exits, then waits for a browser it handed the print to; on time-out or cancel, stops it
+    /// with every process it started.
+    /// </summary>
     /// <returns>What the browser wrote to its error output.</returns>
     private static async Task<string> RunBrowserAsync(string browser, PrintFolder folder, TimeSpan timeLimit, CancellationToken cancellationToken)
     {
@@ -97,6 +105,7 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
         try
         {
             await process.WaitForExitAsync(stop.Token).ConfigureAwait(false);
+            await WaitForHandedOffBrowserAsync(folder, stop.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -112,8 +121,22 @@ public sealed partial class ChromiumPdfRenderer(ChromiumLocator locator, ILogger
     }
 
     /// <summary>
+    /// Edge 159 and later hand the print to a browser process of their own and exit at once: the PDF comes when that
+    /// browser lets the profile go. A browser that printed in its own process has let it go already.
+    /// </summary>
+    private static async Task WaitForHandedOffBrowserAsync(PrintFolder folder, CancellationToken stop)
+    {
+        var sinceExit = Stopwatch.StartNew();
+        while (BrowserProfile.IsInUse(folder.Profile) || (!File.Exists(folder.Pdf) && sinceExit.Elapsed < HandOffGrace))
+        {
+            await Task.Delay(HandOffPollInterval, stop).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Stops the browser and every process it started, and waits a moment for it to exit. A browser that exits by itself
-    /// meanwhile, or cannot be stopped, does not hide why it was stopped (time-out or cancel).
+    /// meanwhile, or cannot be stopped, does not hide why it was stopped (time-out or cancel). A browser the started one
+    /// handed the print to has left its tree: it ends by itself when its layout budget runs out.
     /// </summary>
     private static void StopBrowser(Process process)
     {
